@@ -46,6 +46,10 @@ function App(){
   const [playerBackPage,setPlayerBackPage] = useState("home");
   const [search,setSearch] = useState("");
   const [query,setQuery] = useState("");
+  const [searchFilter,setSearchFilter] = useState("all");
+  const [searchPage,setSearchPage] = useState(1);
+  const [searchTotalPages,setSearchTotalPages] = useState(1);
+  const [searchMoreLoading,setSearchMoreLoading] = useState(false);
   const [youtubeSearchResults,setYoutubeSearchResults] = useState([]);
   const [youtubeSearchError,setYoutubeSearchError] = useState("");
   const [youtubeSearchLoading,setYoutubeSearchLoading] = useState(false);
@@ -272,7 +276,7 @@ function App(){
     e?.preventDefault();
     const q=(value??search).trim(); if(!q) return;
     setRecentSearches(current=>{const next=[q,...current.filter(x=>x.toLowerCase()!==q.toLowerCase())].slice(0,8);localStorage.setItem("zxh-recent-searches",JSON.stringify(next));return next;});
-    setLoading(true); setPage("search"); setQuery(q);
+    setLoading(true); setPage("search"); setQuery(q); setSearchFilter("all"); setSearchPage(1); setSearchTotalPages(1);
     setYoutubeSearchLoading(true); setYoutubeSearchError(""); setYoutubeSearchResults([]);
     window.scrollTo({top:0,behavior:"auto"});
     const [tmdbResult,youtubeResult]=await Promise.allSettled([
@@ -285,7 +289,9 @@ function App(){
     ]);
     if(tmdbResult.status==="fulfilled"){
       const data=tmdbResult.value;
-      setRows(r=>({...r,"Search Results":data.results?.filter(x=>(x.media_type==="movie"||x.media_type==="tv")&&x.poster_path)||[]}));
+      const results=data.results?.filter(x=>(x.media_type==="movie"||x.media_type==="tv")&&x.poster_path)||[];
+      setRows(r=>({...r,"Search Results":results}));
+      setSearchTotalPages(Math.min(Number(data.total_pages||1),500));
     }else{
       setRows(r=>({...r,"Search Results":[]}));
       setError("TMDB search failed.");
@@ -295,6 +301,20 @@ function App(){
       if(!youtubeResult.value.length) setYoutubeSearchError("No embeddable long-form YouTube videos found for this search.");
     }else setYoutubeSearchError(youtubeResult.reason?.message||"YouTube search is unavailable. Check YOUTUBE_API_KEY in Vercel Environment Variables.");
     setYoutubeSearchLoading(false); setLoading(false);
+  };
+
+  const loadMoreSearch=async()=>{
+    if(searchMoreLoading||searchPage>=searchTotalPages||!query)return;
+    const nextPage=searchPage+1;
+    setSearchMoreLoading(true);
+    try{
+      const data=await api("/search/multi",{query,include_adult:"false",page:String(nextPage)});
+      const more=(data.results||[]).filter(x=>(x.media_type==="movie"||x.media_type==="tv")&&x.poster_path);
+      setRows(current=>({...current,"Search Results":[...(current["Search Results"]||[]),...more]}));
+      setSearchPage(nextPage);
+      setSearchTotalPages(Math.min(Number(data.total_pages||searchTotalPages),500));
+    }catch(e){setError(e.message||"Could not load more search results.");}
+    finally{setSearchMoreLoading(false);}
   };
 
   const sectionData = useMemo(()=>{
@@ -320,7 +340,7 @@ function App(){
         {(page==="home"||page==="movie"||page==="tv"||page==="category") && (page==="home"?hero:page==="movie"?movieHero:page==="tv"?seriesHero:Object.values(categoryData).flat().find(x=>x?.backdrop_path)) && <Hero item={page==="home"?hero:page==="movie"?movieHero:page==="tv"?seriesHero:Object.values(categoryData).flat().find(x=>x?.backdrop_path)} openDetails={openDetails} toggleWatch={toggleWatch} saved={isSaved((page==="home"?hero:page==="movie"?movieHero:page==="tv"?seriesHero:Object.values(categoryData).flat().find(x=>x?.backdrop_path)).id)} onBrowse={go}/>}
         <main className={["home","movie","tv"].includes(page) ? "content home-content":"content"}>
           {page==="home" && <RankingModule api={api} openDetails={openDetails} go={go}/> }
-          {page==="search" && (query ? <div className="page-head"><div><span className="eyebrow">DISCOVER</span><h1>Results for “{query}”</h1></div><button className="glass-btn" onClick={()=>go("home")}><ArrowLeft size={16}/> Home</button></div> : <SearchLanding recent={recentSearches} clearRecent={()=>{setRecentSearches([]);localStorage.removeItem("zxh-recent-searches");}} setSearch={setSearch} searchNow={term=>doSearch(null,term)}/> )}
+          {page==="search" && (query ? <><div className="page-head search-results-head"><div><span className="eyebrow">ZXH SEARCH</span><h1>“{query}”</h1><p>{(rows["Search Results"]||[]).length} titles loaded · Movies & Series</p></div><button className="glass-btn" onClick={()=>go("home")}><ArrowLeft size={16}/> Home</button></div><div className="search-filter-bar" role="group" aria-label="Filter search results"><button type="button" className={searchFilter==="all"?"active":""} onClick={()=>setSearchFilter("all")}>All <span>{(rows["Search Results"]||[]).length}</span></button><button type="button" className={searchFilter==="movie"?"active":""} onClick={()=>setSearchFilter("movie")}>Movies <span>{(rows["Search Results"]||[]).filter(x=>x.media_type==="movie").length}</span></button><button type="button" className={searchFilter==="tv"?"active":""} onClick={()=>setSearchFilter("tv")}>Series <span>{(rows["Search Results"]||[]).filter(x=>x.media_type==="tv").length}</span></button></div></> : <SearchLanding recent={recentSearches} clearRecent={()=>{setRecentSearches([]);localStorage.removeItem("zxh-recent-searches");}} setSearch={setSearch} searchNow={term=>doSearch(null,term)}/> )}
           {page==="list" && <PageTitle icon={<Heart/>} title="My List" text="Your saved cinematic picks."/>}
           {page==="history" && <PageTitle icon={<History/>} title="History" text="Recently explored titles."/>}
           {page==="category" && <div className="page-head category-page-head"><div><span className="eyebrow">ZXH COLLECTION</span><h1>{categoryLabels[activeCategory]||"Trending"}</h1><p>{activeCategory==="midnight"?"Explore late-night movies and TV-MA series, with each title listed only once.":activeCategory==="series"?"Discover trending TV shows, web series, popular seasons and top-rated series.":"Explore separate trending, popular and top-rated picks in this collection."}</p></div></div>}
@@ -329,7 +349,8 @@ function App(){
           {page==="country" && <div className="page-head category-page-head"><div><span className="eyebrow">COUNTRY COLLECTION</span><h1>{countryOptions.find(x=>x[0]===countryCode)?.[1]||countryCode}</h1><p>Movies, genres, anime and television from your selected country.</p></div></div>}
           {page==="country"&&countryLoading&&<p className="country-loading">Loading country collections…</p>}
           {page==="country"&&countryError&&<p className="fak-error">{countryError}</p>}
-          {Object.entries(sectionData).map(([name,items])=><MovieRow key={name} title={name} items={items} openDetails={openDetails}/>)}
+          {page==="search"&&query&&<><div className="search-results-grid">{(rows["Search Results"]||[]).filter(item=>searchFilter==="all"||item.media_type===searchFilter).map((item,index)=><MovieCard key={item.media_type+"-"+item.id+"-"+index} item={item} openDetails={openDetails}/>)}</div>{searchPage<searchTotalPages&&<button type="button" className="search-load-more" onClick={loadMoreSearch} disabled={searchMoreLoading}>{searchMoreLoading?"Loading more…":"LOAD MORE RESULTS"} <ChevronRight size={16}/></button>}</>}
+          {page!=="search"&&Object.entries(sectionData).map(([name,items])=><MovieRow key={name} title={name} items={items} openDetails={openDetails}/>) }
           {page==="home" && <TmdbUniverse api={api} setRows={setRows} openDetails={openDetails} MovieRow={MovieRow}/>}
           {page==="search"&&<YouTubeSearchRow items={youtubeSearchResults} loading={youtubeSearchLoading} error={youtubeSearchError} openPlayer={openPlayer}/>}
           {Object.values(sectionData).every(a=>!a?.length) && !(page==="search"&&(youtubeSearchLoading||youtubeSearchResults.length)) && !(page==="category"&&categoryLoading) && !(page==="country"&&countryLoading) && page!=="home" && !(page==="search"&&!query) && <Empty page={page}/>}
@@ -359,7 +380,7 @@ function App(){
 function mediaTypeFor(x,fallback){return x.media_type||(x.first_air_date?"tv":fallback);}
 
 function SearchTopBar({search,setSearch,submit,onBack}){
-  return <div className="search-screen-topbar"><button type="button" onClick={onBack} aria-label="Back"><ArrowLeft/></button><form className="search-screen-input" onSubmit={submit}><Search size={20}/><input autoFocus value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search movies, series…"/>{search&&<button type="button" onClick={()=>setSearch("")}><X size={16}/></button>}<button className="search-submit" type="submit">Search</button></form></div>;
+  return <div className="search-screen-topbar"><button type="button" onClick={onBack} aria-label="Back"><ArrowLeft/></button><form className="search-screen-input" role="search" onSubmit={submit}><Search size={20}/><input autoFocus value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search movies, series, actors…"/>{search&&<button type="button" aria-label="Clear search" onClick={()=>setSearch("")}><X size={16}/></button>}<button className="search-submit" type="submit">Search</button></form></div>;
 }
 
 function SearchLanding({recent,clearRecent,setSearch,searchNow}){
