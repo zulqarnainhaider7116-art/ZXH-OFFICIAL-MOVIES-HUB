@@ -859,3 +859,9 @@ body { margin: 0; }
 .app .ranking-media-type{position:absolute;z-index:4;left:6px;top:7px;padding:4px 6px;border-radius:4px;background:rgba(5,12,9,.78);color:#9af0c7;font-size:8px;font-weight:950;letter-spacing:.65px}
 .app .search-error{color:#ff9c9c;border:1px solid rgba(255,100,100,.22);background:rgba(255,70,70,.07);padding:13px;border-radius:9px}
 .app .all-ranking-heading .eyebrow{color:#08c879}
+
+
+/* All Collection genre/category chip — keep media type and rank visible. */
+.app .all-ranking-grid .ranking-poster{position:relative}
+.app .all-ranking-grid .ranking-category-tag{position:absolute;left:6px;bottom:7px;z-index:5;max-width:calc(100% - 42px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 6px;border:1px solid rgba(255,255,255,.16);border-radius:4px;background:rgba(5,12,9,.84);color:#fff;font-size:8px;font-weight:900;letter-spacing:.45px;text-transform:uppercase;pointer-events:none}
+@media(max-width:700px){.app .all-ranking-grid .ranking-category-tag{left:4px;bottom:5px;padding:3px 5px;font-size:7px}}
