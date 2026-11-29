@@ -1157,6 +1157,7 @@ function PlayerScreen({entry,onBack,openDetails}){
       {playerTab==="comments"&&<div className="zxh-player-recommend-note">Comments are not available for this title yet.</div>}
       <p className="player-credit">ZXH-OFFICIAL · ZULQARNAIN X HAIDER</p>
     </section>
+    {showTrailerPlayer&&playerTrailer&&<TrailerAutoPlayer videoId={playerTrailer.key} title={playerTitle} onClose={closeTrailerPlayer}/>}
   </main>
 }
 
