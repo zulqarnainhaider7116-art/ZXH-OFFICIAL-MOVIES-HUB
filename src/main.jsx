@@ -60,7 +60,7 @@ function App(){
   const [youtubeRelatedMusicResults,setYoutubeRelatedMusicResults] = useState([]);
   const [youtubeRelatedVideoResults,setYoutubeRelatedVideoResults] = useState([]);
   const [youtubeExploreVideos,setYoutubeExploreVideos] = useState({music:[],fight:[],dubbed:[],shortTv:[]});
-  const [allCollection,setAllCollection]=useState({title:"",items:[],loading:false,error:""});
+  const [allCollection,setAllCollection]=useState({title:"",items:[],loading:false,error:"",page:0,totalPages:1,path:"",params:{}});
   const [youtubeExploreLoading,setYoutubeExploreLoading] = useState(false);
   const [youtubeExploreError,setYoutubeExploreError] = useState("");
   const [installPromptEvent,setInstallPromptEvent]=useState(null);
@@ -338,7 +338,7 @@ function App(){
     if(browseTarget){if(page!=="search")window.history.pushState({zxhPage:"search"},"","#search");setPage("search");setQuery("");setSearch(q);setBrowseFocus(browseTarget);setSearchLoading(false);setYoutubeSearchLoading(false);window.scrollTo({top:0,behavior:"auto"});return;}
     setBrowseFocus("");
     setRecentSearches(current=>{const next=[q,...current.filter(x=>x.toLowerCase()!==q.toLowerCase())].slice(0,8);localStorage.setItem("zxh-recent-searches",JSON.stringify(next));return next;});
-    if(page!=="search")window.history.pushState({zxhPage:"search"},"","#search"); setLoading(true); setSearchLoading(true); setError(""); setPage("search"); setQuery(q); setSearchFilter("all"); setSearchGenre("all"); setSearchSort("relevance"); setSearchPage(1); setSearchTotalPages(1);
+    if(page!=="search")window.history.pushState({zxhPage:"search"},"","#search"); setSearchLoading(true); setError(""); setPage("search"); setQuery(q); setSearchFilter("all"); setSearchGenre("all"); setSearchSort("relevance"); setSearchPage(1); setSearchTotalPages(1);
     setYoutubeSearchLoading(true); setYoutubeSearchError(""); setYoutubeSearchResults([]); setYoutubeRelatedMusicResults([]); setYoutubeRelatedVideoResults([]);
     window.scrollTo({top:0,behavior:"auto"});
     const youtubeRequest=(term,official=false,allowFallback=true)=>fetch("/api/youtube/search?q="+encodeURIComponent(term)+(official?"&official=1":"")+(allowFallback?"":"&fallback=0")).then(async response=>{
@@ -364,7 +364,7 @@ function App(){
       setSearchTotalPages(Math.min(Number(data.total_pages||1),500));
     }else{
       setRows(r=>({...r,"Search Results":[]}));
-      setError("TMDB search failed.");
+      setError(tmdbResult.reason?.message||"TMDB search failed. Please try again.");
     }
     if(youtubeResult.status==="fulfilled"){
       setYoutubeSearchResults(youtubeResult.value);
@@ -372,7 +372,7 @@ function App(){
     }else setYoutubeSearchError(youtubeResult.reason?.message||"YouTube search is unavailable.");
     setYoutubeRelatedMusicResults(musicResult.status==="fulfilled"?musicResult.value:[]);
     setYoutubeRelatedVideoResults(relatedVideoResult.status==="fulfilled"?relatedVideoResult.value:[]);
-    setYoutubeSearchLoading(false); setSearchLoading(false); setLoading(false);
+    setYoutubeSearchLoading(false); setSearchLoading(false);
   };
 
   const loadMoreSearch=async()=>{
@@ -401,23 +401,36 @@ function App(){
   const openAllCollection=async(title,items,tab)=>{
     window.history.pushState({zxhPage:"ranking"},"","#ranking");
     setPage("ranking");setMobileOpen(false);window.scrollTo({top:0,behavior:"auto"});
+    const seed=Array.isArray(items)?items:[];
+    const firstType=seed.some(item=>item.media_type==="tv"||item.first_air_date)?"tv":"movie";
     const configs={
-      "Trending This Week":["/trending/all/week",{}],"Trending Movies":["/trending/movie/week",{}],
-      "Trending Series":["/trending/tv/week",{}],"Popular Movies":["/movie/popular",{}],
-      "Popular Series":["/tv/popular",{}],"Top Rated":["/movie/top_rated",{}],
+      "Trending This Week":["/trending/all/week",{}],"Trending":["/trending/all/week",{}],
+      "Trending Movies":["/trending/movie/week",{}],"Trending Series":["/trending/tv/week",{}],
+      "Popular Movies":["/movie/popular",{}],"Popular Series":["/tv/popular",{}],
+      "Top Rated":["/movie/top_rated",{}],"Top Rated Series":["/tv/top_rated",{}],
       "Now Playing":["/movie/now_playing",{}],"On Air":["/tv/on_the_air",{}],
-      "Top Rated Series":["/tv/top_rated",{}],"Hindi Movies":["/discover/movie",{with_original_language:"hi",region:"IN"}],
-      "Hindi Series":["/discover/tv",{with_original_language:"hi"}],"Anime":["/discover/tv",{with_genres:"16",with_original_language:"ja"}]
+      "Currently Airing":["/tv/on_the_air",{}],"Hindi Movies":["/discover/movie",{with_original_language:"hi",region:"IN"}],
+      "Hindi Series":["/discover/tv",{with_original_language:"hi"}],"Anime":["/discover/tv",{with_genres:"16",with_original_language:"ja"}],
+      "Action":["/discover/movie",{with_genres:"28"}],"Comedy":["/discover/movie",{with_genres:"35"}],
+      "Horror":["/discover/movie",{with_genres:"27"}]
     };
-    let requestTitle=title,seed=Array.isArray(items)?items:[];
-    let config=configs[title];
+    let requestTitle=title,config=configs[title];
     if(title==="Ranking"){
       requestTitle=tab+" Ranking";
       config=tab==="TV Series"?["/tv/top_rated",{}]:tab==="Anime"?["/discover/tv",{with_genres:"16",with_original_language:"ja",sort_by:"vote_average.desc","vote_count.gte":"20"}]:tab==="Trending"?["/trending/all/week",{}]:["/movie/top_rated",{region:"US"}];
-      seed=[];
     }
-    if(!config){setAllCollection({title:requestTitle,items:seed,loading:false,error:""});return;}
-    setAllCollection({title:requestTitle,items:seed,loading:true,error:""});
+    if(!config){
+      const tv=seed.length>0&&seed.every(item=>item.media_type==="tv"||item.first_air_date);
+      const mixed=seed.some(item=>item.media_type==="tv"||item.first_air_date)&&seed.some(item=>item.media_type==="movie"||item.release_date);
+      config=mixed?["/trending/all/week",{}]:[tv?"/discover/tv":"/discover/movie",{sort_by:"popularity.desc"}];
+      if(/anime/i.test(title))config=["/discover/tv",{with_genres:"16",with_original_language:"ja",sort_by:"popularity.desc"}];
+      else if(/series|shows|tv|airing/i.test(title))config=["/discover/tv",{sort_by:"popularity.desc"}];
+      else if(/hindi|bollywood/i.test(title))config=[tv?"/discover/tv":"/discover/movie",{with_original_language:"hi",region:"IN",sort_by:"popularity.desc"}];
+      else if(/korean/i.test(title))config=["/discover/tv",{with_original_language:"ko",sort_by:"popularity.desc"}];
+      else if(/turkish/i.test(title))config=["/discover/tv",{with_original_language:"tr",sort_by:"popularity.desc"}];
+      else if(/pakistani/i.test(title))config=["/discover/movie",{with_original_language:"ur",sort_by:"popularity.desc"}];
+    }
+    setAllCollection({title:requestTitle,items:[],loading:true,error:"",page:0,totalPages:1,path:config[0],params:config[1]});
     try{
       const pages=await Promise.all([1,2,3,4,5].map(page=>api(config[0],{...config[1],page:String(page)})));
       const seen=new Set();
@@ -426,8 +439,26 @@ function App(){
         const type=item.media_type||(item.first_air_date?"tv":"movie");
         const key=type+":"+item.id;if(seen.has(key))return false;seen.add(key);return true;
       }).map(item=>({...item,media_type:item.media_type||(item.first_air_date?"tv":"movie")}));
-      setAllCollection({title:requestTitle,items:results,loading:false,error:""});
-    }catch(error){setAllCollection({title:requestTitle,items:seed,loading:false,error:error.message||"Unable to load this collection."});}
+      const totalPages=Math.min(500,Math.max(1,...pages.map(data=>Number(data.total_pages||1))));
+      setAllCollection({title:requestTitle,items:results,loading:false,error:"",page:Math.min(5,totalPages),totalPages,path:config[0],params:config[1]});
+    }catch(error){setAllCollection(current=>({...current,loading:false,error:error.message||"Unable to load this collection."}));}
+  };
+  const loadMoreAllCollection=async()=>{
+    if(allCollection.loading||allCollection.page>=allCollection.totalPages)return;
+    const nextPages=Array.from({length:Math.min(5,allCollection.totalPages-allCollection.page)},(_,i)=>allCollection.page+i+1);
+    setAllCollection(current=>({...current,loading:true,error:""}));
+    try{
+      const pages=await Promise.all(nextPages.map(page=>api(allCollection.path,{...allCollection.params,page:String(page)})));
+      setAllCollection(current=>{
+        const seen=new Set(current.items.map(item=>(item.media_type||"movie")+":"+item.id));
+        const more=pages.flatMap(data=>data.results||[]).filter(item=>{
+          if(!item.id||!item.poster_path)return false;
+          const type=item.media_type||(item.first_air_date?"tv":"movie"),key=type+":"+item.id;
+          if(seen.has(key))return false;seen.add(key);return true;
+        }).map(item=>({...item,media_type:item.media_type||(item.first_air_date?"tv":"movie")}));
+        return {...current,items:[...current.items,...more],page:nextPages[nextPages.length-1],loading:false,totalPages:Math.min(500,Math.max(current.totalPages,...pages.map(data=>Number(data.total_pages||1))))};
+      });
+    }catch(error){setAllCollection(current=>({...current,loading:false,error:error.message||"Unable to load more titles."}));}
   };
 
   const sectionData = useMemo(()=>{
@@ -470,7 +501,7 @@ function App(){
           {page==="ranking" && <div className="page-head category-page-head all-ranking-heading"><div><span className="eyebrow">ZXH COLLECTION · FULL LIST</span><h1>{allCollection.title||"Ranking"}</h1><p>{allCollection.items.length} available titles · numbered continuously</p></div><button type="button" className="glass-btn" onClick={()=>window.history.back()}><ArrowLeft size={16}/> Back</button></div>}
           {page==="ranking"&&allCollection.loading&&<p className="country-loading">Loading all available titles…</p>}
           {page==="ranking"&&allCollection.error&&<p className="fak-error">{allCollection.error}</p>}
-          {page==="ranking"&&!allCollection.loading&&!allCollection.error&&<div className="all-ranking-page"><MovieRow title={allCollection.title||"Ranking"} items={allCollection.items} openDetails={openDetails}/></div>}
+          {page==="ranking"&&!allCollection.error&&<div className="all-ranking-page"><AllCollectionGrid items={allCollection.items} openDetails={openDetails}/>{allCollection.page<allCollection.totalPages&&<button type="button" className="all-ranking-load-more" onClick={loadMoreAllCollection} disabled={allCollection.loading}>{allCollection.loading?"Loading…":"LOAD MORE TITLES"}</button>}</div>}
           {page==="category" && <div className="page-head category-page-head"><div><span className="eyebrow">ZXH COLLECTION</span><h1>{categoryLabels[activeCategory]||"Trending"}</h1><p>{activeCategory==="midnight"?"Explore late-night movies and TV-MA series, with each title listed only once.":activeCategory==="series"?"Discover trending TV shows, web series, popular seasons and top-rated series.":"Explore separate trending, popular and top-rated picks in this collection."}</p></div></div>}
           {page==="category"&&categoryLoading&&<p className="country-loading">Building your {categoryLabels[activeCategory]||"category"} collection…</p>}
           {page==="category"&&categoryError&&<p className="fak-error">{categoryError}</p>}
@@ -658,7 +689,7 @@ function RankingModule({api,openDetails,onAll}){
 function MovieRow({title,items,openDetails,id,onAll}){
   if(!items?.length) return null;
   return <section className="row-section home-ranking-collection" id={id}>
-    <div className="ranking-head"><div><span className="eyebrow">CATEGORY · {items.length} TITLES</span><h2>{title}</h2></div>{onAll&&<button type="button" className="ranking-all" onClick={()=>onAll(title,items)}>All <ChevronRight size={15}/></button>}</div>
+    <div className="ranking-head"><div><span className="eyebrow">TOP PICKS · {title.toUpperCase()}</span><h2>{title}</h2></div>{onAll&&<button type="button" className="ranking-all" onClick={()=>onAll(title,items)}>All <ChevronRight size={15}/></button>}</div>
     <div className="ranking-list">
       {items.map((item,index)=><button type="button" className="ranking-card" key={item.media_type+"-"+item.id+"-"+index} onClick={()=>openDetails(item)} aria-label={"Open "+title+" rank "+(index+1)+": "+titleOf(item)}>
         <div className="ranking-poster"><img src={img(item.poster_path,"w500")} alt={titleOf(item)} loading="lazy" decoding="async"/><span className={"ranking-number rank-"+(index+1)}>{index+1}</span><span className="ranking-score"><Star size={10} fill="currentColor"/>{scoreOf(item)}</span></div>
@@ -666,6 +697,13 @@ function MovieRow({title,items,openDetails,id,onAll}){
       </button>)}
     </div>
   </section>;
+}
+function AllCollectionGrid({items,openDetails}){
+  if(!items?.length)return <p className="search-status">No titles found in this collection.</p>;
+  return <div className="all-ranking-grid">{items.map((item,index)=><button type="button" className="ranking-card" key={(item.media_type||"movie")+"-"+item.id+"-"+index} onClick={()=>openDetails(item)} aria-label={"Open rank "+(index+1)+": "+titleOf(item)}>
+    <div className="ranking-poster"><img src={img(item.poster_path,"w500")} alt={titleOf(item)} loading="lazy" decoding="async"/><span className={"ranking-number rank-"+(index+1)}>{index+1}</span><span className="ranking-score"><Star size={10} fill="currentColor"/>{scoreOf(item)}</span></div>
+    <span className="ranking-title">{titleOf(item)}</span>
+  </button>)}</div>;
 }
 function MovieCard({item,openDetails}){
   const isSeries=item.media_type==="tv"||!!item.first_air_date;
