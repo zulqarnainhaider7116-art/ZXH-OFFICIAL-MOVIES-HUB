@@ -771,3 +771,46 @@ body { margin: 0; }
  .app[data-page="search"] .moviebox-rank-copy strong { font-size:14px; }
  .app[data-page="search"] .moviebox-rank-copy small { font-size:11px; }
 }
+
+/* Search screen reference layout — scoped only to Search. */
+.app[data-page="search"] .search-screen-topbar{position:sticky;top:0;z-index:90;background:#08090c;padding:10px 14px;display:flex;gap:12px;align-items:center;border-bottom:1px solid rgba(255,255,255,.08)}
+.app[data-page="search"] .search-landing.search-moviebox{padding:18px 14px 110px!important;width:100%;max-width:100%}
+.app[data-page="search"] .search-chip-section{margin:0 0 20px}
+.app[data-page="search"] .search-chip-heading h2{font-size:19px;font-weight:850;margin:0 0 12px}
+.app[data-page="search"] .trending-searches{display:flex;flex-wrap:wrap;gap:9px;overflow:visible}
+.app[data-page="search"] .trending-searches button{background:#25272a;color:#eee;border:0;border-radius:7px;padding:9px 13px;max-width:49%;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app[data-page="search"] .moviebox-tabs{display:flex;gap:25px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;border-bottom:1px solid rgba(255,255,255,.08);padding:0 0 12px;margin:23px 0 15px}
+.app[data-page="search"] .moviebox-tabs button{position:relative;flex:0 0 auto;background:none;border:0;color:#b8b8b8;font-size:15px;padding:0 2px}
+.app[data-page="search"] .moviebox-tabs button.active{color:#fff;font-weight:850}
+.app[data-page="search"] .moviebox-tabs button.active:after{content:"";position:absolute;left:0;right:0;bottom:-13px;height:3px;background:#fff;border-radius:3px}
+.app[data-page="search"] .moviebox-ranking-list{display:flex;flex-direction:column;gap:14px;width:100%}
+.app[data-page="search"] .moviebox-rank-item{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:15px;width:100%;min-height:136px;padding:0;border:0;background:transparent;color:#f5f5f5;text-align:left}
+.app[data-page="search"] .moviebox-rank-poster{position:relative;display:block;width:96px;height:136px;overflow:hidden;border-radius:7px;background:#242629}
+.app[data-page="search"] .moviebox-rank-poster img{width:100%;height:100%;object-fit:cover}
+.app[data-page="search"] .moviebox-rank-number{position:absolute;left:0;top:0;min-width:22px;height:26px;padding:2px 6px;border-radius:0 0 6px 0;background:#ee2786;color:#fff;font-size:16px;font-weight:900;text-align:center}
+.app[data-page="search"] .moviebox-rank-number.rank-2{background:#ff6c36}
+.app[data-page="search"] .moviebox-rank-number.rank-3{background:#f0a52b}
+.app[data-page="search"] .moviebox-lang-tag{position:absolute;bottom:0;left:0;right:0;padding:4px;background:rgba(0,0,0,.65);color:#fff;text-align:center;font-size:10px}
+.app[data-page="search"] .moviebox-rank-copy{min-width:0;display:flex;flex-direction:column;gap:9px}
+.app[data-page="search"] .moviebox-rank-copy strong{font-size:16px;line-height:1.35;font-weight:800}
+.app[data-page="search"] .moviebox-rank-copy small{color:#929796;font-size:12px;line-height:1.5}
+.app[data-page="search"] .moviebox-rank-copy small b{color:#e2b400}
+.app[data-page="search"] .moviebox-ranking-list .search-status{padding:16px 0;color:#9ba09d}
+.app[data-page="home"] .home-ranking-collection{width:calc(100% - 26px);margin:18px auto 24px}
+.app[data-page="home"] .home-ranking-collection .ranking-head{margin-bottom:12px}
+.app[data-page="home"] .home-ranking-collection .ranking-list{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px}
+.app[data-page="home"] .home-ranking-collection .ranking-list::-webkit-scrollbar{display:none}
+.app[data-page="home"] .home-ranking-collection .ranking-card{flex:0 0 108px;width:108px}
+.app[data-page="home"] .home-ranking-collection .ranking-poster{width:108px;height:154px}
+.app[data-page="home"] .home-ranking-collection .ranking-title{display:block;margin-top:7px;font-size:11px;line-height:1.35}
+@media(max-width:700px){
+ .app[data-page="search"] .search-landing.search-moviebox{padding:17px 14px 105px!important}
+ .app[data-page="search"] .search-chip-heading h2{font-size:19px}
+ .app[data-page="search"] .trending-searches button{font-size:12px;padding:9px 12px}
+ .app[data-page="search"] .moviebox-tabs{gap:24px}
+ .app[data-page="search"] .moviebox-tabs button{font-size:15px}
+ .app[data-page="search"] .moviebox-rank-item{grid-template-columns:96px minmax(0,1fr);gap:15px;min-height:136px}
+ .app[data-page="search"] .moviebox-rank-poster{width:96px;height:136px}
+ .app[data-page="search"] .moviebox-rank-copy strong{font-size:15px}
+ .app[data-page="home"] .home-ranking-collection .ranking-card{flex-basis:108px!important}
+}
