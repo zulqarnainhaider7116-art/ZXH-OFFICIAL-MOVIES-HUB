@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from "react";
 
 /* Extra discovery rows load only as the visitor approaches them. */
-export default function TmdbUniverse({api,setRows,MovieRow,openDetails}){
+export default function TmdbUniverse({api,setRows,MovieRow,openDetails,onAll}){
  const [groups,setGroups]=useState([]);
  const [loading,setLoading]=useState(false);
  const sentinelRef=useRef(null);
@@ -81,6 +81,6 @@ export default function TmdbUniverse({api,setRows,MovieRow,openDetails}){
  },[api,setRows]);
  return <section ref={sentinelRef} className="universe-loader" aria-live="polite">
   {loading&&<p className="country-loading">Loading more collections…</p>}
-  {groups.map(group=><MovieRow key={group.label} title={group.label} items={group.items} openDetails={openDetails}/>)}
+  {groups.map(group=><MovieRow key={group.label} title={group.label} items={group.items} openDetails={openDetails} onAll={onAll}/>)}
  </section>;
 }
