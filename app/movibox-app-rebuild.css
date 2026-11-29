@@ -936,3 +936,15 @@ body { margin: 0; }
  .app .zxh-player-for-you .row-section{padding:0 13px}
  .app .details-more-like-this .ranking-head h2{font-size:20px}
 }
+
+/* For You: fixed three-poster grid, wrapping into new rows (not a horizontal carousel). */
+.app .zxh-player-for-you{margin:0;padding-top:14px}
+.app .zxh-recommend-heading{margin:0 0 13px}
+.app .zxh-recommend-heading h2{font-size:22px;line-height:1.25;margin:4px 0 0;font-weight:760}
+.app .zxh-recommend-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 12px;width:100%;overflow:visible}
+.app .zxh-recommend-grid .ranking-card{width:100%;min-width:0;display:block;text-align:left}
+.app .zxh-recommend-grid .ranking-poster{width:100%;aspect-ratio:2/3;overflow:hidden;border-radius:9px;position:relative}
+.app .zxh-recommend-grid .ranking-poster img{width:100%;height:100%;object-fit:cover;display:block}
+.app .zxh-recommend-grid .ranking-title{display:block;margin-top:7px;font-size:12px;line-height:1.35;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+@media(min-width:900px){.app .zxh-recommend-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 16px}.app .zxh-recommend-grid .ranking-title{font-size:14px}}
+@media(max-width:700px){.app .zxh-recommend-heading h2{font-size:20px}.app .zxh-recommend-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 9px}.app .zxh-recommend-grid .ranking-title{font-size:11px}}
