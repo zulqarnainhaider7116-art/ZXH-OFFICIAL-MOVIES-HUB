@@ -1,5 +1,5 @@
 "use client";
-import React, {Suspense, useEffect, useMemo, useRef, useState} from "react";
+import React, {Suspense, useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {
   Search, Home, Film, Tv, Heart, Clock3, UserRound, Menu, X, Play, Globe2,
   Plus, Check, Star, ChevronRight, ChevronLeft, Info, Share2, Download, Maximize2, SlidersHorizontal,
