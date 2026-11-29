@@ -731,3 +731,8 @@ body { margin: 0; }
   .app[data-page="search"] .search-landing > .row-section .row-head h2 { font-size: 15px; }
   .app[data-page="search"] .search-landing > .youtube-search-section { padding-top: 13px; }
 }
+
+.app[data-page="search"] .search-landing > .row-section,
+.app[data-page="search"] .search-landing > .youtube-search-section {
+  scroll-margin-top: 88px;
+}
