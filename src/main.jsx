@@ -858,7 +858,7 @@ function Details({item,close,toggleWatch,saved,openDetails,openPlayer}){
       {id:"11",name:"SERVER 11",movie:id=>imdbId?"https://www.2embed.cc/embed/"+imdbId:"",tv:(id,s,e)=>imdbId?"https://www.2embed.cc/embedtv/"+imdbId+"&s="+s+"&e="+e:""}
     ];
     const makeUrl=(server)=>isSeries?server.tv(item.id,season,episode):server.movie(item.id);
-    openPlayer({kind:"stream",source:"direct-servers",serverIndex:0,servers,tmdbId:item.id,mediaType:isSeries?"tv":"movie",season,episode,seasons:(item.seasons||[]).filter(x=>Number.isInteger(x.season_number)&&x.season_number>=0).map(x=>({number:x.season_number,name:x.name})),title:titleOf(item),poster:img(item.poster_path,"w780"),description:item.overview||""});
+    openPlayer({kind:"stream",source:"direct-servers",serverIndex:0,servers,tmdbId:item.id,mediaType:isSeries?"tv":"movie",detail:item,season,episode,seasons:(item.seasons||[]).filter(x=>Number.isInteger(x.season_number)&&x.season_number>=0).map(x=>({number:x.season_number,name:x.name})),title:titleOf(item),poster:img(item.poster_path,"w780"),description:item.overview||""});
     setAutoWatchLoading(false);
   };
   const trailer=item.videos?.results?.find(v=>v.site==="YouTube"&&v.type==="Trailer"&&v.key)
@@ -969,6 +969,23 @@ function YouTubeAutoPlayer({entry}){
 }
 
 function PlayerScreen({entry,onBack,openDetails}){
+  const [showPlayerInfo,setShowPlayerInfo]=useState(false);
+  const [activeCastMember,setActiveCastMember]=useState(null);
+  const [castWorks,setCastWorks]=useState([]);
+  const [castWorksLoading,setCastWorksLoading]=useState(false);
+  const [castWorksError,setCastWorksError]=useState("");
+  const [downloadNotice,setDownloadNotice]=useState("");
+  const downloadNoticeTimer=useRef(null);
+  const playerCast=entry.detail?.credits?.cast||entry.detail?.cast||[];
+  const loadCastWorks=async(person)=>{
+    if(activeCastMember?.id===person.id){setActiveCastMember(null);setCastWorks([]);return;}
+    setActiveCastMember(person);setCastWorks([]);setCastWorksError("");setCastWorksLoading(true);
+    try{const data=await api(`/person/${person.id}/combined_credits`);const works=[...(data.cast||[]),...(data.crew||[])].filter(x=>x.id&&x.poster_path).sort((a,b)=>(b.popularity||0)-(a.popularity||0));const seen=new Set();setCastWorks(works.filter(x=>{const k=x.id+":"+(x.media_type||"");if(seen.has(k))return false;seen.add(k);return true;}).slice(0,30));}
+    catch(error){setCastWorksError(error.message||"Unable to load credits.");}
+    finally{setCastWorksLoading(false);}
+  };
+  const flashDownloadNotice=message=>{setDownloadNotice(message);if(downloadNoticeTimer.current)clearTimeout(downloadNoticeTimer.current);downloadNoticeTimer.current=setTimeout(()=>setDownloadNotice(""),2200);};
+  useEffect(()=>()=>{if(downloadNoticeTimer.current)clearTimeout(downloadNoticeTimer.current);},[]);
   const detail=entry.detail||{};
   const [activeServerIndex,setActiveServerIndex]=useState(Math.max(0,Number(entry.serverIndex)||0));
   const [selectedSeason,setSelectedSeason]=useState(Number(entry.season||1));
@@ -1002,8 +1019,7 @@ function PlayerScreen({entry,onBack,openDetails}){
     const url=window.location.href;
     try{if(navigator.share)await navigator.share({title:playerTitle,url});else if(navigator.clipboard)await navigator.clipboard.writeText(url);}catch{}
   };
-  const scrollToDownloads=()=>{const target=document.getElementById("zxh-player-downloads")||document.getElementById("zxh-player-download-source")||document.getElementById("zxh-player-resources");target?.scrollIntoView({behavior:"smooth",block:"center"});};
-  const scrollToPlayerInfo=()=>document.getElementById("zxh-player-resources")?.scrollIntoView({behavior:"smooth",block:"center"});
+  const scrollToDownloads=()=>{const hasDirect=downloads.length>0||!!(server7Data?.download?.download_url||server7Data?.download?.download_page);if(!hasDirect){flashDownloadNotice("Download not available — streaming only.");return;}const target=document.getElementById("zxh-player-downloads")||document.getElementById("zxh-player-download-source");target?.scrollIntoView({behavior:"smooth",block:"center"});};
   useEffect(()=>{
     if(entry.source!=="direct-servers"||entry.mediaType!=="tv")return;
     let cancelled=false;
@@ -1083,7 +1099,7 @@ function PlayerScreen({entry,onBack,openDetails}){
       {entry.source==="archive" ? <video ref={nativeVideoRef} className="archive-video" controls autoPlay playsInline poster={poster||undefined}><source src={entry.streamUrl} type={entry.format==="MPEG4"?"video/mp4":entry.format==="WebM"?"video/webm":undefined}/>Your browser cannot play this video format.</video> : entry.source==="youtube" ? <YouTubeAutoPlayer key={entry.youtubeId} entry={entry}/> : activeServer?.id==="7" ? (server7Loading?<div className="server7-status">Connecting to SERVER 7…</div>:server7Error?<div className="server7-status server7-error">{server7Error}</div>:server7SelectedUrl?<iframe key={server7SelectedUrl} src={server7SelectedUrl} title={playerTitle} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen loading="eager" referrerPolicy="strict-origin-when-cross-origin"/>:<div className="server7-status">Choose an available source below.</div>) : <iframe key={entry.source==="direct-servers"?directEmbedUrl:embedPath} src={entry.source==="direct-servers"?directEmbedUrl:embedPath} title={playerTitle+" · ZXH OFFICIAL"} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen loading="eager" referrerPolicy="strict-origin-when-cross-origin"/>}
     </section>
     <section className="zxh-player-details">
-      <div className="zxh-player-titleline"><div><h1>{playerTitle}</h1><span className="zxh-info-link" onClick={scrollToPlayerInfo} role="button" tabIndex={0}>Info <ChevronRight size={19}/></span></div></div>
+      <div className="zxh-player-titleline"><div><h1>{playerTitle}</h1><button type="button" className="zxh-info-link" onClick={()=>setShowPlayerInfo(value=>!value)} aria-expanded={showPlayerInfo}>Info <ChevronRight size={19}/></button></div></div>
       <div className="zxh-player-meta"><span>◉</span>{playerRating&&<><span className="zxh-rating">★ {Number(playerRating).toFixed(1)}</span><i>|</i></>}{playerYear&&<><span>{playerYear}</span><i>|</i></>}{playerCountry&&<><span>{playerCountry}</span><i>|</i></>}{playerGenre&&<span>{playerGenre}</span>}</div>
       <div className="zxh-player-actions">
         <button type="button" onClick={toggleMyList}><Plus size={21}/>{savedToList?"Added to list":"Add to list"}</button>
@@ -1091,6 +1107,7 @@ function PlayerScreen({entry,onBack,openDetails}){
         <button type="button" onClick={scrollToDownloads}><Download size={21}/>Download</button>
         <button type="button" onClick={togglePlayerFullscreen}><Maximize2 size={20}/>View</button>
       </div>
+      {showPlayerInfo&&<section className="zxh-player-info-panel" id="zxh-player-info-panel"><div className="zxh-info-panel-head"><h2>About & Cast</h2><button type="button" onClick={()=>setShowPlayerInfo(false)}>CLOSE</button></div><p>{detail.overview||entry.description||"No description available."}</p>{playerCast.length>0&&<><h3>Cast & Crew</h3><div className="zxh-cast-strip">{playerCast.slice(0,16).map(person=><button type="button" key={person.id} className={activeCastMember?.id===person.id?"active":""} onClick={()=>loadCastWorks(person)}><img src={img(person.profile_path,"w185")} alt={person.name}/><strong>{person.name}</strong><small>{person.character||person.known_for_department||"Cast"}</small></button>)}</div></>}{activeCastMember&&<div className="zxh-person-works"><h3>{activeCastMember.name} · Filmography</h3>{castWorksLoading&&<p>Loading titles…</p>}{castWorksError&&<p>{castWorksError}</p>}<div className="zxh-person-works-grid">{castWorks.map((work,index)=><button type="button" key={work.id+"-"+index} onClick={()=>openDetails({...work,media_type:work.media_type||"movie"})}><img src={img(work.poster_path,"w342")} alt={titleOf(work)}/><span>{titleOf(work)}</span></button>)}</div></div>}</section>}
       <section className="zxh-player-resources" id="zxh-player-resources">
         <div className="zxh-resource-heading"><h2>Resources</h2><span>Available playback sources</span></div>
         {entry.source==="direct-servers"&&<div className={"player-playback-selectors"+(entry.mediaType==="tv"?" is-series":"")} aria-label="Playback selection">
@@ -1109,7 +1126,7 @@ function PlayerScreen({entry,onBack,openDetails}){
       {entry.source==="youtube"&&<p className="youtube-note">Now playing inside ZXH OFFICIAL.</p>}
       
       {downloads.length>0&&<section className="player-data-block zxh-player-downloads" id="zxh-player-downloads"><div className="player-download-list">{downloads.map((d,i)=><a key={d.url||i} href={d.url} download={d.filename||undefined}>{d.label||"Download "+(i+1)} <Download size={16}/></a>)}</div></section>}
-      {downloads.length===0&&!(entry.source==="direct-servers"&&activeServer?.id==="7"&&server7Data?.download?.download_url)&&<p className="zxh-player-download-error" id="zxh-player-downloads" role="status">Download unavailable for this title.</p>}
+      {downloadNotice&&<p className="zxh-player-download-error zxh-download-flash" role="status">{downloadNotice}</p>}
       <div className="zxh-player-tabs"><button className={playerTab==="for-you"?"active":""} onClick={()=>setPlayerTab("for-you")}>For you</button><button className={playerTab==="comments"?"active":""} onClick={()=>setPlayerTab("comments")}>Comments</button></div>
       {playerTab==="for-you"&&<section className="zxh-player-for-you">{recommendationsLoading&&<p className="zxh-player-recommend-note">Loading recommendations…</p>}{recommendationsError&&<p className="zxh-player-recommend-note">{recommendationsError}</p>}{playerRecommendations.length>0&&<><div className="zxh-recommend-heading"><span className="eyebrow">ZXH OFFICIAL · FOR YOU</span><h2>Recommended for you</h2></div><div className="zxh-recommend-grid">{playerRecommendations.map((item,index)=><button type="button" className="ranking-card" key={(item.media_type||"movie")+"-"+item.id+"-"+index} onClick={()=>openDetails(item)} aria-label={"Open recommendation "+titleOf(item)}><div className="ranking-poster"><img src={img(item.poster_path,"w500")} alt={titleOf(item)} loading="lazy" decoding="async"/><span className="ranking-media-type">{item.media_type==="tv"||item.first_air_date?"SERIES":"MOVIE"}</span><span className="ranking-category-tag">{genreLabelOf(item)}</span><span className="ranking-score"><Star size={10} fill="currentColor"/>{scoreOf(item)}</span></div><span className="ranking-title">{titleOf(item)}</span></button>)}</div></>}{!recommendationsLoading&&!recommendationsError&&!playerRecommendations.length&&<p className="zxh-player-recommend-note">No recommendations available for this title yet.</p>}</section>}
       {playerTab==="comments"&&<div className="zxh-player-recommend-note">Comments are not available for this title yet.</div>}
