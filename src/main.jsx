@@ -132,7 +132,7 @@ function App(){
     const load=async()=>{
       try{
         setLoading(true); setError("");
-        const [trending,popularM,popularTV,topM,nowM,airTV,trendingM,trendingTV,hindiMovies,hindiTV,animeTV,topTV] = await Promise.all([
+        const [trending,popularM,popularTV,topM,nowM,airTV,trendingM,trendingTV] = await Promise.all([
           api("/trending/all/week"),
           api("/movie/popular",{region:"US"}),
           api("/tv/popular"),
@@ -140,12 +140,15 @@ function App(){
           api("/movie/now_playing",{region:"US"}),
           api("/tv/on_the_air"),
           api("/trending/movie/week"),
-          api("/trending/tv/week"),
+          api("/trending/tv/week")
+        ]);
+        const optionalShelves=await Promise.allSettled([
           api("/discover/movie",{with_original_language:"hi",region:"IN",sort_by:"popularity.desc",language:"hi-IN"}),
           api("/discover/tv",{with_original_language:"hi",sort_by:"popularity.desc",language:"hi-IN"}),
           api("/discover/tv",{with_genres:"16",with_original_language:"ja",sort_by:"popularity.desc"}),
           api("/tv/top_rated")
         ]);
+        const [hindiMovies,hindiTV,animeTV,topTV]=optionalShelves.map(result=>result.status==="fulfilled"?result.value:{results:[]});
         const clean=a=>a.results?.filter(x=>x.poster_path) || [];
         const trend=clean(trending);
         setHeroItems(trend.slice(0,5));
