@@ -466,35 +466,46 @@ function SearchTopBar({search,setSearch,submit,clearSearch,onBack}){
 }
 
 function SearchLanding({recent,clearRecent,setSearch,searchNow,browseRows,exploreVideos,exploreLoading,exploreError,browseLoading,focusShelf,openDetails,openPlayer}){
-  const trendingItems=(browseRows["Trending This Week"]||[]).slice(0,10);
+  const [activeTab,setActiveTab]=useState("Movie");
+  const [communityItems]=useState(["Game of Thrones [Hindi]","Naruto: Shippuden [Hindi]","Money Heist [Hindi]","Bigg Boss [Hindi]"]);
+  const trending=(browseRows["Trending Movies"]||browseRows["Trending This Week"]||[]).slice(0,10);
+  const series=(browseRows["Trending Series"]||[]).slice(0,10);
+  const shortTV=(browseRows["Popular Series"]||[]).filter(x=>(x.episode_run_time||[]).some(n=>n<=30)).slice(0,10);
+  const videos=activeTab==="Music"?(exploreVideos.music||[]):activeTab==="Community"?(exploreVideos.fight||[]):[];
   const pick=value=>{setSearch(value);searchNow(value);};
-  useEffect(()=>{if(focusShelf)document.getElementById(focusShelf)?.scrollIntoView({behavior:"smooth",block:"start"});},[focusShelf]);
-  return <section className="search-landing">
-    <div className="search-landing-head"><span className="eyebrow">ZXH OFFICIAL · EXPLORE</span><h1>Discover what’s trending</h1><p>Fresh movies, TV series, Hindi cinema, music and fight highlights—ready before you search.</p></div>
-    {recent.length>0&&<div className="search-chip-section"><div className="search-chip-heading"><h2>Recent Searches</h2><button type="button" onClick={clearRecent}>Clear <X size={14}/></button></div><div className="search-chips">{recent.map((term,index)=><button type="button" key={term+index} onClick={()=>pick(term)}>{term}</button>)}</div></div>}
-    <div className="search-chip-section"><div className="search-chip-heading"><h2>🔥 Everyone is searching</h2><span className="fak-powered">TRENDING NOW</span></div><div className="search-chips trending-searches">{trendingItems.map(item=><button type="button" key={item.id+"-"+item.media_type} onClick={()=>pick(titleOf(item))}>{titleOf(item)}</button>)}</div></div>
-    <div className="search-category-tabs"><span>✦</span><button className="active" type="button" onClick={()=>document.getElementById("shelf-trending")?.scrollIntoView({behavior:"smooth",block:"start"})}>Trending</button><button type="button" onClick={()=>document.getElementById("shelf-movies")?.scrollIntoView({behavior:"smooth",block:"start"})}>Movies</button><button type="button" onClick={()=>document.getElementById("shelf-series")?.scrollIntoView({behavior:"smooth",block:"start"})}>TV Series</button><button type="button" onClick={()=>document.getElementById("shelf-anime")?.scrollIntoView({behavior:"smooth",block:"start"})}>Anime</button><button type="button" onClick={()=>document.getElementById("shelf-hindi")?.scrollIntoView({behavior:"smooth",block:"start"})}>Hindi</button><button type="button" onClick={()=>document.getElementById("shelf-music")?.scrollIntoView({behavior:"smooth",block:"start"})}>Music</button><button type="button" onClick={()=>document.getElementById("shelf-fightzone")?.scrollIntoView({behavior:"smooth",block:"start"})}>FightZone</button></div>
-    {browseLoading&&!trendingItems.length&&<div className="search-status" role="status">Loading trending movies and series…</div>}
-    <MovieRow title="🔥 Trending Now" id="shelf-trending" items={browseRows["Trending This Week"]||[]} openDetails={openDetails}/>
-    <MovieRow title="🎬 Trending Movies" id="shelf-movies" items={browseRows["Trending Movies"]||[]} openDetails={openDetails}/>
-    <MovieRow title="⭐ Popular Movies" items={browseRows["Popular Movies"]||[]} openDetails={openDetails}/>
-    <MovieRow title="🏆 Top Rated Movies" items={browseRows["Top Rated"]||[]} openDetails={openDetails}/>
-    <MovieRow title="🍿 Now Playing" items={browseRows["Now Playing"]||[]} openDetails={openDetails}/>
-    <MovieRow title="📺 Trending TV Series" id="shelf-series" items={browseRows["Trending Series"]||[]} openDetails={openDetails}/>
-    <MovieRow title="🌟 Popular TV Series" items={browseRows["Popular Series"]||[]} openDetails={openDetails}/>
-    <MovieRow title="🏅 Top Rated TV Series" items={browseRows["Top Rated Series"]||[]} openDetails={openDetails}/>
-    <MovieRow title="📡 Currently Airing" items={browseRows["On Air"]||[]} openDetails={openDetails}/>
-    <MovieRow title="🇮🇳 Hindi Movies" id="shelf-hindi" items={browseRows["Hindi Movies"]||[]} openDetails={openDetails}/>
-    <MovieRow title="🇮🇳 Hindi TV Series" items={browseRows["Hindi Series"]||[]} openDetails={openDetails}/>
-    <MovieRow title="🎌 Anime" id="shelf-anime" items={browseRows["Anime"]||[]} openDetails={openDetails}/>
-    {exploreLoading&&<div className="search-status" role="status">Loading music, Hindi-dubbed picks and FightZone videos…</div>}
-    {exploreError&&<div className="search-status" role="status">{exploreError}</div>}
-    <YouTubeSearchRow title="🎵 Music" id="shelf-music" items={exploreVideos.music||[]} loading={exploreLoading} error="" openPlayer={openPlayer}/>
-    <YouTubeSearchRow title="🇮🇳 Hindi Dubbed Trailers & Clips" id="shelf-hindi-dubbed" items={exploreVideos.dubbed||[]} loading={exploreLoading} error="" openPlayer={openPlayer}/>
-    <YouTubeSearchRow title="🥊 FightZone · WWE Highlights" id="shelf-fightzone" items={exploreVideos.fight||[]} loading={exploreLoading} error="" openPlayer={openPlayer}/>
+  const activeItems=activeTab==="Movie"?trending:activeTab==="Series"?series:activeTab==="Short TV"?shortTV:[];
+  useEffect(()=>{if(focusShelf){const target=focusShelf==="shelf-series"?"Series":focusShelf==="shelf-music"?"Music":focusShelf==="shelf-fightzone"?"Community":focusShelf==="shelf-anime"||focusShelf==="shelf-hindi"?"Movie":"Movie";setActiveTab(target);}},[focusShelf]);
+  return <section className="search-landing search-moviebox">
+    <div className="search-chip-section">
+      <div className="search-chip-heading"><h2>🔥 Everyone is searching</h2></div>
+      <div className="search-chips trending-searches">{(trending.length?trending.slice(0,4).map(titleOf):communityItems).map((term,index)=><button type="button" key={term+index} onClick={()=>pick(term)}>{term}</button>)}</div>
+    </div>
+    {recent.length>0&&<div className="search-chip-section recent-searches"><div className="search-chip-heading"><h2>Recent Searches</h2><button type="button" onClick={clearRecent}>Clear <X size={14}/></button></div><div className="search-chips">{recent.map((term,index)=><button type="button" key={term+index} onClick={()=>pick(term)}>{term}</button>)}</div></div>}
+    <div className="search-category-tabs moviebox-tabs" role="tablist" aria-label="Explore categories">
+      {["Movie","Series","Short TV","Music","Community"].map((name,index)=><button type="button" role="tab" aria-selected={activeTab===name} className={activeTab===name?"active":""} key={name} onClick={()=>setActiveTab(name)}>{index===0?"♟ ": ""}{name}</button>)}
+    </div>
+    {browseLoading&&!trending.length?<div className="search-status">Loading ranked titles…</div>:null}
+    {activeTab==="Movie"||activeTab==="Series"||activeTab==="Short TV"?(
+      <section className="moviebox-ranking-list">
+        {(activeItems.length?activeItems:activeTab==="Short TV"?series:[]).slice(0,10).map((item,index)=><button type="button" className="moviebox-rank-item" key={item.id+"-"+index} onClick={()=>openDetails(item)}>
+          <span className={"moviebox-rank-number rank-"+(index+1)}>{index+1}</span>
+          <span className="moviebox-rank-poster"><img src={img(item.poster_path,"w342")} alt={titleOf(item)} loading="lazy"/></span>
+          <span className="moviebox-rank-copy"><strong>{titleOf(item)}</strong><small>🎞️ <b>★ {scoreOf(item)}</b> <i/> {yearOf(item)||"—"} <i/> {item.media_type==="tv"||item.first_air_date?"Series":"Movie"}</small></span>
+        </button>)}
+        {!activeItems.length&&!browseLoading&&<p className="search-status">No titles available in this section yet.</p>}
+      </section>
+    ):(
+      <section className="moviebox-ranking-list">
+        {exploreLoading&&!videos.length&&<p className="search-status">Loading {activeTab.toLowerCase()}…</p>}
+        {(activeTab==="Music"?videos:videos).slice(0,10).map((video,index)=><button type="button" className="moviebox-rank-item" key={video.id+"-"+index} onClick={()=>openPlayer({kind:"youtube",source:"youtube",youtubeId:video.id,title:video.title,poster:video.thumbnail,channel:video.channel,duration:video.duration,description:video.description,youtubeQueue:videos,youtubeIndex:index})}>
+          <span className="moviebox-rank-number">{index+1}</span><span className="moviebox-rank-poster video"><img src={video.thumbnail||""} alt={video.title} loading="lazy"/></span><span className="moviebox-rank-copy"><strong>{video.title}</strong><small>{video.channel||"ZXH Community"} · {video.duration||"Video"}</small></span>
+        </button>)}
+        {activeTab==="Community"&&!videos.length&&!exploreLoading&&communityItems.map((term,index)=><button type="button" className="moviebox-rank-item community-rank" key={term} onClick={()=>pick(term)}><span className="moviebox-rank-number">{index+1}</span><span className="moviebox-rank-copy"><strong>{term}</strong><small>Popular community search</small></span></button>)}
+        {!videos.length&&activeTab==="Music"&&!exploreLoading&&<p className="search-status">Music list is temporarily unavailable.</p>}
+      </section>
+    )}
   </section>;
 }
-
 function YouTubeSearchRow({items,loading,error,openPlayer,title="YouTube Search Results",id}){
   if(!loading&&!error&&!items.length)return null;
   return <section className="row-section youtube-search-section" id={id}>
@@ -597,15 +608,16 @@ function RankingModule({api,openDetails,go}){
 }
 
 function MovieRow({title,items,openDetails,id}){
+  const [offset,setOffset]=useState(0);
   if(!items?.length) return null;
+  const move=d=>setOffset(v=>Math.max(0,Math.min(Math.max(items.length-5,0),v+d)));
   return <section className="row-section" id={id}>
-    <div className="row-head"><div><h2>{title}</h2><span className="section-count">TOP 10</span></div></div>
-    <div className="cards-viewport"><div className="cards">
-      {items.slice(0,10).map((item,i)=><MovieCard key={`${item.id}-${i}`} item={item} openDetails={openDetails}/>)}
+    <div className="row-head"><div><h2>{title}</h2></div><div className="row-controls"><button onClick={()=>move(-4)} aria-label="Previous titles"><ChevronLeft/></button><button onClick={()=>move(4)} aria-label="Next titles"><ChevronRight/></button></div></div>
+    <div className="cards-viewport"><div className="cards" style={{transform:`translateX(calc(-${offset} * (var(--card-w) + var(--gap))))`}}>
+      {items.map((item,i)=><MovieCard key={`${item.id}-${i}`} item={item} openDetails={openDetails}/>)}
     </div></div>
   </section>
 }
-
 function MovieCard({item,openDetails}){
   const isSeries=item.media_type==="tv"||!!item.first_air_date;
   const seasonCount=Number(item.number_of_seasons||item.seasons?.filter(season=>season.season_number>0).length||0);
