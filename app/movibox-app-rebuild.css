@@ -413,3 +413,242 @@ body { margin: 0; }
 .app .search-status{display:flex;align-items:center;justify-content:center;min-height:112px;margin:8px 0 24px;padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--muted);font-size:13px;font-weight:700;text-align:center;line-height:1.6}
 .app .search-status[role="status"]{overflow-wrap:anywhere}
 @media(max-width:700px){.app .search-status{min-height:96px;margin:8px 0 20px;padding:18px 14px;font-size:12px}}
+
+
+/* MovieBox native-style Explore / Search layout */
+.app[data-page="search"] {
+  --mb-green: #12c879;
+  background: #090d0c;
+}
+.app[data-page="search"] .search-screen-topbar {
+  background: rgba(7,11,10,.98) !important;
+  border-bottom: 1px solid rgba(18,200,121,.18) !important;
+  padding-top: max(12px, env(safe-area-inset-top)) !important;
+}
+.app[data-page="search"] .search-screen-input {
+  height: 50px;
+  border: 1px solid rgba(18,200,121,.42);
+  border-radius: 12px;
+  background: #171d1a;
+  box-shadow: 0 0 0 3px rgba(18,200,121,.045);
+}
+.app[data-page="search"] .search-screen-input:focus-within {
+  border-color: var(--mb-green);
+  box-shadow: 0 0 0 3px rgba(18,200,121,.12);
+}
+.app[data-page="search"] .search-screen-input .search-submit {
+  background: var(--mb-green);
+  color: #04140c;
+  border-radius: 9px;
+}
+.app[data-page="search"] .search-results-head {
+  align-items: flex-start;
+  margin: 10px 0 17px;
+}
+.app[data-page="search"] .search-results-head .eyebrow {
+  color: var(--mb-green);
+  letter-spacing: 1.7px;
+}
+.app[data-page="search"] .search-results-head h1 {
+  margin: 7px 0 6px;
+  font-size: clamp(21px, 3vw, 30px);
+  letter-spacing: -.65px;
+}
+.app[data-page="search"] .search-filter-bar {
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+  padding: 0 0 12px;
+  margin: 0 0 13px;
+  border-bottom: 1px solid rgba(255,255,255,.1);
+}
+.app[data-page="search"] .search-filter-bar button {
+  position: relative;
+  min-height: 36px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #9ca8a1;
+  font-size: 13px;
+  font-weight: 750;
+}
+.app[data-page="search"] .search-filter-bar button span {
+  color: #758078;
+  font-size: 10px;
+}
+.app[data-page="search"] .search-filter-bar button.active {
+  background: transparent;
+  color: #fff;
+}
+.app[data-page="search"] .search-filter-bar button.active::after {
+  position: absolute;
+  right: 0;
+  bottom: -13px;
+  left: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--mb-green);
+  content: "";
+}
+.app[data-page="search"] .search-genre-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 5px 0 12px;
+  scrollbar-width: none;
+}
+.app[data-page="search"] .search-genre-bar::-webkit-scrollbar,
+.app[data-page="search"] .search-sort-bar::-webkit-scrollbar { display: none; }
+.app[data-page="search"] .search-genre-bar > span {
+  flex: 0 0 auto;
+  margin-right: 2px;
+  color: #748078;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+.app[data-page="search"] .search-genre-bar button {
+  flex: 0 0 auto;
+  min-height: 31px;
+  padding: 0 12px;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 7px;
+  background: #171d1a;
+  color: #b6c0b9;
+  font-size: 10px;
+  font-weight: 700;
+}
+.app[data-page="search"] .search-genre-bar button.active {
+  border-color: rgba(18,200,121,.5);
+  background: rgba(18,200,121,.14);
+  color: #38df99;
+}
+.app[data-page="search"] .search-sort-bar {
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+  padding: 1px 0 15px;
+  scrollbar-width: none;
+}
+.app[data-page="search"] .search-sort-bar button {
+  flex: 0 0 auto;
+  padding: 3px 0;
+  border: 0;
+  background: transparent;
+  color: #77847c;
+  font-size: 11px;
+  font-weight: 750;
+}
+.app[data-page="search"] .search-sort-bar button.active {
+  color: #fff;
+}
+.app[data-page="search"] .search-sort-bar button.active::before {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin: 0 6px 1px 0;
+  border-radius: 50%;
+  background: var(--mb-green);
+  content: "";
+}
+.app[data-page="search"] .search-results-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 21px 14px;
+}
+.app[data-page="search"] .search-results-grid .poster {
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 8px;
+  background: #151b18;
+  box-shadow: 0 5px 15px rgba(0,0,0,.2);
+}
+.app[data-page="search"] .search-results-grid .card-info strong {
+  color: #f0f4f1;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.app[data-page="search"] .search-results-grid .card-info span { color: #87948b; }
+.app[data-page="search"] .search-landing {
+  padding-top: 22px;
+}
+.app[data-page="search"] .search-landing-head {
+  margin-bottom: 24px;
+}
+.app[data-page="search"] .search-landing-head .eyebrow { color: var(--mb-green); }
+.app[data-page="search"] .search-landing-head h1 {
+  font-size: clamp(23px, 4vw, 32px);
+  letter-spacing: -.7px;
+}
+.app[data-page="search"] .search-category-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 20px;
+  overflow-x: auto;
+  margin: 24px 0 20px;
+  padding: 0 0 13px;
+  scrollbar-width: none;
+}
+.app[data-page="search"] .search-category-tabs button {
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 0 1px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #9ba79f;
+  font-size: 12px;
+}
+.app[data-page="search"] .search-category-tabs button.active {
+  position: relative;
+  background: transparent;
+  color: #fff;
+}
+.app[data-page="search"] .search-category-tabs button.active::after {
+  position: absolute;
+  right: 0;
+  bottom: -14px;
+  left: 0;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--mb-green);
+  content: "";
+}
+.app[data-page="search"] .search-discovery-note {
+  border-color: rgba(18,200,121,.16);
+  background: rgba(18,200,121,.045);
+}
+@media (max-width: 900px) {
+  .app[data-page="search"] .search-results-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .app[data-page="search"] .search-screen-topbar {
+    gap: 8px;
+    padding: 8px 10px !important;
+  }
+  .app[data-page="search"] .search-screen-input {
+    height: 44px;
+    border-radius: 10px;
+  }
+  .app[data-page="search"] .search-landing {
+    padding: 18px 0 35px !important;
+  }
+  .app[data-page="search"] .search-landing-head h1 { font-size: 25px !important; }
+  .app[data-page="search"] .search-results-head {
+    display: block;
+    margin: 5px 0 13px;
+  }
+  .app[data-page="search"] .search-results-head .glass-btn { display: none; }
+  .app[data-page="search"] .search-results-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 17px 9px;
+  }
+  .app[data-page="search"] .search-results-grid .poster { border-radius: 6px; }
+  .app[data-page="search"] .search-results-grid .card-info { padding: 6px 1px 0; }
+  .app[data-page="search"] .search-results-grid .card-info strong { font-size: 10px; }
+  .app[data-page="search"] .search-results-grid .card-info span { font-size: 9px; }
+  .app[data-page="search"] .search-genre-bar { margin-top: 2px; }
+}
+@media (max-width: 360px) {
+  .app[data-page="search"] .search-results-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
