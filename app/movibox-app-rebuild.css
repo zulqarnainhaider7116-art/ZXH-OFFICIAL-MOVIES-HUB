@@ -948,3 +948,34 @@ body { margin: 0; }
 .app .zxh-recommend-grid .ranking-title{display:block;margin-top:7px;font-size:12px;line-height:1.35;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 @media(min-width:900px){.app .zxh-recommend-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 16px}.app .zxh-recommend-grid .ranking-title{font-size:14px}}
 @media(max-width:700px){.app .zxh-recommend-heading h2{font-size:20px}.app .zxh-recommend-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 9px}.app .zxh-recommend-grid .ranking-title{font-size:11px}}
+
+
+/* Final player fit: compact action pills and concise download states. */
+.app .zxh-player-actions{display:flex;flex-wrap:nowrap;gap:7px;overflow-x:auto;scrollbar-width:none;padding:12px 0 16px}
+.app .zxh-player-actions button{flex:0 1 auto;min-width:0;min-height:38px;padding:0 11px;gap:6px;font-size:12px;border-radius:22px;white-space:nowrap}
+.app .zxh-player-actions button svg{width:16px;height:16px;flex:0 0 auto}
+.app .zxh-resource-heading>span{display:none!important}
+.app .zxh-player-downloads{margin:12px 0!important}
+.app .zxh-player-downloads .player-download-list{display:flex;flex-wrap:wrap;gap:8px}
+.app .zxh-player-downloads .player-download-list a,.app .server7-download-panel>a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:39px;padding:0 14px;border-radius:22px;background:linear-gradient(100deg,#123744,#125238);color:#d7fff0;text-decoration:none;font-size:12px;font-weight:750}
+.app .zxh-player-download-error{margin:12px 0!important;padding:10px 12px;border:1px solid rgba(255,90,90,.28);border-radius:8px;color:#ff8585;background:rgba(110,20,20,.12);font-size:12px}
+.app .zxh-cinverse-player .player-info-row{display:none!important}
+.app .zxh-cinverse-player .server7-download-panel{margin:10px 0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.app .zxh-cinverse-player .server7-download-panel>a{width:max-content}
+.app .details-more-like-this{padding:0!important;margin:24px 0 0!important;border:0!important;background:transparent!important}
+.app .details-more-like-this .zxh-more-like-heading{margin:0 0 12px}
+.app .details-more-like-this .zxh-more-like-heading h3{margin:0;font-size:22px;font-weight:760}
+.app .details-more-like-this .zxh-more-like-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 12px;width:100%;overflow:visible}
+.app .details-more-like-this .zxh-more-like-grid .ranking-card{display:block;width:100%;min-width:0;text-align:left}
+.app .details-more-like-this .zxh-more-like-grid .ranking-poster{width:100%;aspect-ratio:2/3;overflow:hidden;border-radius:9px;position:relative}
+.app .details-more-like-this .zxh-more-like-grid .ranking-poster img{width:100%;height:100%;object-fit:cover;display:block}
+.app .details-more-like-this .zxh-more-like-grid .ranking-title{display:block;margin-top:7px;font-size:12px;line-height:1.35;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+@media(min-width:900px){.app .details-more-like-this .zxh-more-like-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 16px}.app .details-more-like-this .zxh-more-like-grid .ranking-title{font-size:14px}}
+@media(max-width:700px){
+ .app .zxh-player-actions{gap:6px;padding:11px 0 14px}
+ .app .zxh-player-actions button{min-height:35px;padding:0 9px;gap:5px;font-size:11px}
+ .app .zxh-player-actions button svg{width:14px;height:14px}
+ .app .details-more-like-this .zxh-more-like-heading h3{font-size:20px}
+ .app .details-more-like-this .zxh-more-like-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 9px}
+ .app .details-more-like-this .zxh-more-like-grid .ranking-title{font-size:11px}
+}
