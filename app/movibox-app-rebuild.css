@@ -853,3 +853,9 @@ body { margin: 0; }
  .app .all-ranking-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:17px 10px}
  .app .all-ranking-grid .ranking-title{font-size:11px;line-height:1.35}
 }
+
+
+/* Collection category labels and clear search failure state. */
+.app .ranking-media-type{position:absolute;z-index:4;left:6px;top:7px;padding:4px 6px;border-radius:4px;background:rgba(5,12,9,.78);color:#9af0c7;font-size:8px;font-weight:950;letter-spacing:.65px}
+.app .search-error{color:#ff9c9c;border:1px solid rgba(255,100,100,.22);background:rgba(255,70,70,.07);padding:13px;border-radius:9px}
+.app .all-ranking-heading .eyebrow{color:#08c879}
