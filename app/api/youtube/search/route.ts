@@ -81,6 +81,7 @@ export async function GET(request: NextRequest) {
       const official = await officialYoutubeSearch(q).catch(() => []);
       if (official.length) return json(200, { api: "YouTube Data API", count: official.length, results: official });
     }
+    const allowOfficialFallback = request.nextUrl.searchParams.get("fallback") !== "0";
     const url = new URL(SEARCH_API);
     url.searchParams.set("q", q);
     const response = await fetch(url, {
@@ -91,7 +92,7 @@ export async function GET(request: NextRequest) {
     const payload = await response.json().catch(() => null);
     let results = response.ok && payload?.success !== false ? normalizeVideos(payload) : [];
     let provider = "ZXH Video Search";
-    if (!results.length) {
+    if (!results.length && allowOfficialFallback && !officialFirst) {
       const official = await officialYoutubeSearch(q).catch(() => []);
       if (official.length) {
         results = official;
