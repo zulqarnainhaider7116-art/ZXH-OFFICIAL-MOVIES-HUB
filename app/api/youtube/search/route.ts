@@ -76,6 +76,11 @@ export async function GET(request: NextRequest) {
   const q = (request.nextUrl.searchParams.get("q") || "").trim().slice(0, 120);
   if (q.length < 2) return json(400, { error: { code: "invalid_query", message: "Provide a title to search." } });
   try {
+    const officialFirst = request.nextUrl.searchParams.get("official") === "1";
+    if (officialFirst) {
+      const official = await officialYoutubeSearch(q).catch(() => []);
+      if (official.length) return json(200, { api: "YouTube Data API", count: official.length, results: official });
+    }
     const url = new URL(SEARCH_API);
     url.searchParams.set("q", q);
     const response = await fetch(url, {
