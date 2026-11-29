@@ -340,6 +340,15 @@ function App(){
     return rows;
   },[page,rows,watchlist,history,activeCategory,categoryData,countryRows]);
 
+  const visibleSearchResults = useMemo(()=>{
+    const items=(rows["Search Results"]||[]).filter(item=>{
+      const typeMatch=searchFilter==="all"||item.media_type===searchFilter||(searchFilter==="anime"&&(item.genre_ids||[]).includes(16));
+      const genreMatch=searchGenre==="all"||(item.genre_ids||[]).includes(Number(searchGenre));
+      return typeMatch&&genreMatch;
+    });
+    return items.sort((a,b)=>searchSort==="latest"?String(b.release_date||b.first_air_date||"").localeCompare(String(a.release_date||a.first_air_date||"")):searchSort==="rating"?Number(b.vote_average||0)-Number(a.vote_average||0):Number(b.popularity||0)-Number(a.popularity||0));
+  },[rows,searchFilter,searchGenre,searchSort]);
+
   return <div className="app" data-theme={theme} data-page={page}>
     <div className="ambient a1"/><div className="ambient a2"/><div className="grain"/>
     {!selected && page!=="player" && page!=="search" && <Header search={search} setSearch={setSearch} submit={doSearch} openSearch={()=>go("search")} open={mobileOpen} setOpen={setMobileOpen} go={go} page={page} activeCategory={activeCategory} chooseCategory={chooseCategory} theme={theme} toggleTheme={toggleTheme} countryCode={countryCode} countryOptions={countryOptions} loadCountry={loadCountry}/>}
@@ -361,7 +370,7 @@ function App(){
           {page==="country" && <div className="page-head category-page-head"><div><span className="eyebrow">COUNTRY COLLECTION</span><h1>{countryOptions.find(x=>x[0]===countryCode)?.[1]||countryCode}</h1><p>Movies, genres, anime and television from your selected country.</p></div></div>}
           {page==="country"&&countryLoading&&<p className="country-loading">Loading country collections…</p>}
           {page==="country"&&countryError&&<p className="fak-error">{countryError}</p>}
-          {page==="search"&&query&&<>{searchLoading&&!(rows["Search Results"]||[]).length?<div className="search-status" role="status" aria-live="polite">Searching movies and series…</div>:null}<div className="search-results-grid">{(rows["Search Results"]||[]).filter(item=>{const typeMatch=searchFilter==="all"||item.media_type===searchFilter||(searchFilter==="anime"&&(item.genre_ids||[]).includes(16));const genreMatch=searchGenre==="all"||(item.genre_ids||[]).includes(Number(searchGenre));return typeMatch&&genreMatch;}).sort((a,b)=>searchSort==="latest"?String(b.release_date||b.first_air_date||"").localeCompare(String(a.release_date||a.first_air_date||"")):searchSort==="rating"?Number(b.vote_average||0)-Number(a.vote_average||0):Number(b.popularity||0)-Number(a.popularity||0)).map((item,index)=><MovieCard key={item.media_type+"-"+item.id+"-"+index} item={item} openDetails={openDetails}/>)}</div>{!searchLoading&&!(rows["Search Results"]||[]).length&&<div className="search-status" role="status">No movie or series results found for “{query}”. Try another title.</div>}{searchPage<searchTotalPages&&<button type="button" className="search-load-more" onClick={loadMoreSearch} disabled={searchMoreLoading}>{searchMoreLoading?"Loading more…":"LOAD MORE RESULTS"} <ChevronRight size={16}/></button>}</>}
+          {page==="search"&&query&&<>{searchLoading&&!(rows["Search Results"]||[]).length?<div className="search-status" role="status" aria-live="polite">Searching movies and series…</div>:null}<div className="search-results-grid">{visibleSearchResults.map((item,index)=><MovieCard key={item.media_type+"-"+item.id+"-"+index} item={item} openDetails={openDetails}/>)}</div>{!searchLoading&&!visibleSearchResults.length&&<div className="search-status" role="status">No movie or series results found for “{query}”. Try another title.</div>}{searchPage<searchTotalPages&&<button type="button" className="search-load-more" onClick={loadMoreSearch} disabled={searchMoreLoading}>{searchMoreLoading?"Loading more…":"LOAD MORE RESULTS"} <ChevronRight size={16}/></button>}</>}
           {page!=="search"&&Object.entries(sectionData).map(([name,items])=><MovieRow key={name} title={name} items={items} openDetails={openDetails}/>) }
           {page==="home" && <TmdbUniverse api={api} setRows={setRows} openDetails={openDetails} MovieRow={MovieRow}/>}
           {page==="search"&&<YouTubeSearchRow items={youtubeSearchResults} loading={youtubeSearchLoading} error={youtubeSearchError} openPlayer={openPlayer}/>}
