@@ -21,6 +21,17 @@ const backdrop = (path, size="original") => path ? `${IMG_BASE}/${size}${path}` 
 const titleOf = x => x?.title || x?.name || x?.original_title || x?.original_name || "Untitled";
 const yearOf = x => (x?.release_date || x?.first_air_date || "").slice(0,4);
 const scoreOf = x => Number(x?.vote_average || 0).toFixed(1);
+const GENRE_LABELS = {
+  28:"Action",12:"Adventure",16:"Animation",35:"Comedy",80:"Crime",99:"Documentary",
+  18:"Drama",10751:"Family",14:"Fantasy",36:"History",27:"Horror",10402:"Music",
+  9648:"Mystery",10749:"Romance",878:"Sci-Fi",10770:"TV Movie",53:"Thriller",
+  10752:"War",37:"Western",10759:"Action",10762:"Kids",10763:"News",10764:"Reality",
+  10765:"Sci-Fi",10766:"Soap",10767:"Talk",10768:"War & Politics"
+};
+const genreLabelOf = item => {
+  const ids=Array.isArray(item?.genre_ids)?item.genre_ids:[];
+  return GENRE_LABELS[ids[0]] || (item?.media_type==="tv"||item?.first_air_date?"TV Series":"Movie");
+};
 
 const navItems = [
   ["Home", Home, "home"], ["Movies", Film, "movie"], ["Series", Tv, "tv"],
@@ -508,7 +519,7 @@ function App(){
           {page==="search" && (query ? <><div className="page-head search-results-head"><div><span className="eyebrow">MOVIEBOX · EXPLORE</span><h1>Filter, Explore and Search</h1><p>Results for “{query}” · {(rows["Search Results"]||[]).length} titles</p></div><button className="glass-btn" onClick={()=>go("home")}><ArrowLeft size={16}/> Home</button></div><div className="search-filter-bar" role="group" aria-label="Content type"><button type="button" className={searchFilter==="all"?"active":""} onClick={()=>setSearchFilter("all")}>All <span>{(rows["Search Results"]||[]).length}</span></button><button type="button" className={searchFilter==="movie"?"active":""} onClick={()=>setSearchFilter("movie")}>Movie <span>{(rows["Search Results"]||[]).filter(x=>x.media_type==="movie").length}</span></button><button type="button" className={searchFilter==="tv"?"active":""} onClick={()=>setSearchFilter("tv")}>Series <span>{(rows["Search Results"]||[]).filter(x=>x.media_type==="tv").length}</span></button><button type="button" className={searchFilter==="anime"?"active":""} onClick={()=>setSearchFilter("anime")}>Anime <span>{(rows["Search Results"]||[]).filter(x=>(x.genre_ids||[]).includes(16)).length}</span></button></div><div className="search-genre-bar" role="group" aria-label="Genre filters"><span>GENRE</span>{[["all","All"],["28","Action"],["35","Comedy"],["18","Drama"],["99","Documentary"],["27","Horror"],["53","Thriller"]].map(([id,label])=><button type="button" key={id} className={searchGenre===id?"active":""} onClick={()=>setSearchGenre(id)}>{label}</button>)}</div><div className="search-sort-bar" role="group" aria-label="Sort results"><button type="button" className={searchSort==="relevance"?"active":""} onClick={()=>setSearchSort("relevance")}>Best match</button><button type="button" className={searchSort==="popular"?"active":""} onClick={()=>setSearchSort("popular")}>For you</button><button type="button" className={searchSort==="latest"?"active":""} onClick={()=>setSearchSort("latest")}>Latest</button><button type="button" className={searchSort==="rating"?"active":""} onClick={()=>setSearchSort("rating")}>Rating</button></div></> : <SearchLanding recent={recentSearches} clearRecent={()=>{setRecentSearches([]);localStorage.removeItem("zxh-recent-searches");}} setSearch={setSearch} searchNow={term=>doSearch(null,term)} browseRows={rows} exploreVideos={youtubeExploreVideos} exploreLoading={youtubeExploreLoading} exploreError={youtubeExploreError} browseLoading={loading} focusShelf={browseFocus} openDetails={openDetails} openPlayer={openPlayer}/> )}
           {page==="list" && <PageTitle icon={<Heart/>} title="My List" text="Your saved cinematic picks."/>}
           {page==="history" && <PageTitle icon={<History/>} title="History" text="Recently explored titles."/>}
-          {page==="ranking" && <div className="page-head category-page-head all-ranking-heading"><div><span className="eyebrow">ZXH COLLECTION · FULL LIST</span><h1>{allCollection.title||"Ranking"}</h1><p>{allCollection.items.length} available titles · numbered continuously</p></div><button type="button" className="glass-btn" onClick={()=>window.history.back()}><ArrowLeft size={16}/> Back</button></div>}
+          {page==="ranking" && <div className="page-head category-page-head all-ranking-heading"><div><span className="eyebrow">ZXH COLLECTION · {(allCollection.title||"RANKING").toUpperCase()}</span><h1>{allCollection.title||"Ranking"}</h1><p>{allCollection.items.length} available titles · numbered continuously</p></div><button type="button" className="glass-btn" onClick={()=>window.history.back()}><ArrowLeft size={16}/> Back</button></div>}
           {page==="ranking"&&allCollection.loading&&<p className="country-loading">Loading all available titles…</p>}
           {page==="ranking"&&allCollection.error&&<p className="fak-error">{allCollection.error}</p>}
           {page==="ranking"&&!allCollection.error&&<div className="all-ranking-page"><AllCollectionGrid items={allCollection.items} openDetails={openDetails}/>{allCollection.page<allCollection.totalPages&&<button type="button" className="all-ranking-load-more" onClick={loadMoreAllCollection} disabled={allCollection.loading}>{allCollection.loading?"Loading…":"LOAD MORE TITLES"}</button>}</div>}
@@ -702,7 +713,7 @@ function MovieRow({title,items,openDetails,id,onAll}){
     <div className="ranking-head"><div><span className="eyebrow">TOP PICKS · {title.toUpperCase()}</span><h2>{title}</h2></div>{onAll&&<button type="button" className="ranking-all" onClick={()=>onAll(title,items)}>All <ChevronRight size={15}/></button>}</div>
     <div className="ranking-list">
       {items.map((item,index)=><button type="button" className="ranking-card" key={item.media_type+"-"+item.id+"-"+index} onClick={()=>openDetails(item)} aria-label={"Open "+title+" rank "+(index+1)+": "+titleOf(item)}>
-        <div className="ranking-poster"><img src={img(item.poster_path,"w500")} alt={titleOf(item)} loading="lazy" decoding="async"/><span className="ranking-media-type">{item.media_type==="tv"||item.first_air_date?"SERIES":"MOVIE"}</span><span className={"ranking-number rank-"+(index+1)}>{index+1}</span><span className="ranking-score"><Star size={10} fill="currentColor"/>{scoreOf(item)}</span></div>
+        <div className="ranking-poster"><img src={img(item.poster_path,"w500")} alt={titleOf(item)} loading="lazy" decoding="async"/><span className="ranking-media-type">{item.media_type==="tv"||item.first_air_date?"SERIES":"MOVIE"}</span><span className="ranking-category-tag">{genreLabelOf(item)}</span><span className={"ranking-number rank-"+(index+1)}>{index+1}</span><span className="ranking-score"><Star size={10} fill="currentColor"/>{scoreOf(item)}</span></div>
         <span className="ranking-title">{titleOf(item)}</span>
       </button>)}
     </div>
