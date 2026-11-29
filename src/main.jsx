@@ -208,7 +208,7 @@ function App(){
     return ()=>{document.body.style.overflow="";window.removeEventListener("keydown",onKey)};
   },[selected]);
 
-  const go = key => { setPage(key); setMobileOpen(false); setSearch(""); setQuery(""); setPlayer(null); if(key!=="category"&&key!=="live")setActiveCategory(""); window.scrollTo({top:0,behavior:"auto"}); };
+  const go = key => { setPage(key); setMobileOpen(false); setSearch(""); setQuery(""); setBrowseFocus(""); setPlayer(null); if(key!=="category"&&key!=="live")setActiveCategory(""); window.scrollTo({top:0,behavior:"auto"}); };
   const [activeCategory,setActiveCategory]=useState("");
   const [categoryData,setCategoryData]=useState({});
   const [categoryLoading,setCategoryLoading]=useState(false);
@@ -319,9 +319,9 @@ function App(){
   const doSearch=async(e,value)=>{
     e?.preventDefault();
     const q=(value??search).trim(); if(!q) return;
-    const browseAliases={trending:"shelf-trending",hot:"shelf-trending",popular:"shelf-trending",movie:"shelf-movies",movies:"shelf-movies",tv:"shelf-series",series:"shelf-series","tv series":"shelf-series",anime:"shelf-anime",hindi:"shelf-hindi","hindi movies":"shelf-hindi","hindi dubbed":"shelf-hindi-dubbed",music:"shelf-music",songs:"shelf-music",wwe:"shelf-fightzone",wrestling:"shelf-fightzone",fight:"shelf-fightzone",fightzone:"shelf-fightzone"};
+    const browseAliases={trending:"shelf-trending",hot:"shelf-trending",popular:"shelf-trending",movie:"shelf-movies",movies:"shelf-movies",tv:"shelf-series",series:"shelf-series","tv series":"shelf-series","tv shows":"shelf-series",shorttv:"shelf-series","short tv":"shelf-series",anime:"shelf-anime",hindi:"shelf-hindi","hindi movies":"shelf-hindi","hindi dubbed":"shelf-hindi-dubbed","hindi dubbed movies":"shelf-hindi-dubbed",music:"shelf-music",songs:"shelf-music",wwe:"shelf-fightzone",wrestling:"shelf-fightzone",fight:"shelf-fightzone",fightzone:"shelf-fightzone"};
     const browseTarget=browseAliases[q.toLowerCase()];
-    if(browseTarget){setPage("search");setQuery("");setSearch(q);setBrowseFocus(browseTarget);setSearchLoading(false);setYoutubeSearchLoading(false);setLoading(false);window.scrollTo({top:0,behavior:"auto"});return;}
+    if(browseTarget){setPage("search");setQuery("");setSearch(q);setBrowseFocus(browseTarget);setSearchLoading(false);setYoutubeSearchLoading(false);window.scrollTo({top:0,behavior:"auto"});return;}
     setBrowseFocus("");
     setRecentSearches(current=>{const next=[q,...current.filter(x=>x.toLowerCase()!==q.toLowerCase())].slice(0,8);localStorage.setItem("zxh-recent-searches",JSON.stringify(next));return next;});
     setLoading(true); setSearchLoading(true); setError(""); setPage("search"); setQuery(q); setSearchFilter("all"); setSearchGenre("all"); setSearchSort("relevance"); setSearchPage(1); setSearchTotalPages(1);
@@ -432,7 +432,7 @@ function App(){
           {page==="search"&&query&&<YouTubeSearchRow title="YouTube Videos" items={youtubeSearchResults} loading={youtubeSearchLoading} error={youtubeSearchError} openPlayer={openPlayer}/>}
           {page==="search"&&query&&<YouTubeSearchRow title="Related Music" items={youtubeRelatedMusicResults} loading={youtubeSearchLoading} error="" openPlayer={openPlayer}/>}
           {page==="search"&&query&&<YouTubeSearchRow title="Related Videos & Clips" items={youtubeRelatedVideoResults} loading={youtubeSearchLoading} error="" openPlayer={openPlayer}/>} 
-          {Object.values(sectionData).every(a=>!a?.length) && !(page==="search"&&(youtubeSearchLoading||youtubeSearchResults.length)) && !(page==="category"&&categoryLoading) && !(page==="country"&&countryLoading) && page!=="home" && !(page==="search"&&!query) && <Empty page={page}/>}
+          {Object.values(sectionData).every(a=>!a?.length) && !(page==="search"&&(youtubeSearchLoading||youtubeSearchResults.length||youtubeRelatedMusicResults.length||youtubeRelatedVideoResults.length)) && !(page==="category"&&categoryLoading) && !(page==="country"&&countryLoading) && page!=="home" && !(page==="search"&&!query) && <Empty page={page}/>}
         </main>
         {!selected && page!=="search" && <Footer/>}
         </>}
