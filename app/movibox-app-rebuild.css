@@ -865,3 +865,58 @@ body { margin: 0; }
 .app .all-ranking-grid .ranking-poster{position:relative}
 .app .all-ranking-grid .ranking-category-tag{position:absolute;left:6px;bottom:7px;z-index:5;max-width:calc(100% - 42px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 6px;border:1px solid rgba(255,255,255,.16);border-radius:4px;background:rgba(5,12,9,.84);color:#fff;font-size:8px;font-weight:900;letter-spacing:.45px;text-transform:uppercase;pointer-events:none}
 @media(max-width:700px){.app .all-ranking-grid .ranking-category-tag{left:4px;bottom:5px;padding:3px 5px;font-size:7px}}
+
+
+/* Cinematic mobile player — inspired by the supplied reference layout. */
+.app .zxh-cinverse-player{background:#090909;color:#f5f5f5;padding-bottom:34px}
+.app .zxh-cinverse-player .player-topbar{padding:9px 14px!important;background:#080808}
+.app .zxh-cinverse-player .player-shell{width:100%!important;max-width:none!important;aspect-ratio:16/9!important;min-height:0!important;max-height:none!important;border:0!important;border-radius:0!important;background:#000!important;box-shadow:none!important;overflow:hidden}
+.app .zxh-cinverse-player .player-shell iframe,.app .zxh-cinverse-player .player-shell video{width:100%!important;height:100%!important;display:block;object-fit:contain}
+.app .zxh-player-details{width:100%;max-width:980px;margin:0 auto;padding:17px 24px 26px;box-sizing:border-box}
+.app .zxh-player-titleline>div{display:flex;align-items:center;gap:10px;min-width:0}
+.app .zxh-player-titleline h1{font-size:clamp(20px,3vw,30px);font-weight:750;line-height:1.25;margin:0;min-width:0;overflow-wrap:anywhere}
+.app .zxh-info-link{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;color:#aaa;font-size:15px;cursor:pointer}
+.app .zxh-player-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#aaa;font-size:14px;margin-top:8px}
+.app .zxh-player-meta i{font-style:normal;color:#555}
+.app .zxh-player-meta .zxh-rating{color:#f3c642}
+.app .zxh-player-actions{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;padding:16px 0 19px}
+.app .zxh-player-actions::-webkit-scrollbar{display:none}
+.app .zxh-player-actions button{flex:0 0 auto;min-height:48px;padding:0 17px;border:0;border-radius:28px;background:#292929;color:#f5f5f5;display:flex;align-items:center;justify-content:center;gap:9px;font-size:14px;font-weight:650;white-space:nowrap}
+.app .zxh-player-actions button:active{transform:scale(.97);background:#3a3a3a}
+.app .zxh-player-resources{padding-top:2px}
+.app .zxh-resource-heading{display:flex;align-items:baseline;gap:9px;margin:4px 0 12px}
+.app .zxh-resource-heading h2{font-size:22px;margin:0;font-weight:750}
+.app .zxh-resource-heading>span{font-size:13px;color:#888}
+.app .zxh-cinverse-player .player-playback-selectors{width:100%!important;margin:0 0 13px!important;padding:0!important;display:flex!important;flex-wrap:wrap;gap:9px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.app .zxh-cinverse-player .player-playback-selectors label{min-width:115px;flex:1 1 130px;padding:9px 11px;border:1px solid #444;border-radius:9px;background:#111}
+.app .zxh-cinverse-player .player-playback-selectors label span{display:block;font-size:9px;letter-spacing:1px;color:#999;margin-bottom:5px}
+.app .zxh-cinverse-player .player-playback-selectors select{width:100%;max-width:100%;background:#111;color:#eee;border:0;outline:0;font-size:14px}
+.app .zxh-resource-list{display:grid;gap:9px}
+.app .zxh-resource-list button{min-height:62px;width:100%;border:1px solid #273b36;border-radius:9px;padding:12px 15px;background:linear-gradient(105deg,#12313b,#10442d);color:#43d9d0;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;font-weight:750}
+.app .zxh-resource-list button.active{border-color:#1e7252;background:linear-gradient(105deg,#12313b,#10442d)}
+.app .zxh-resource-list button small{font-size:10px;letter-spacing:.8px;color:#9fffd0}
+.app .zxh-cinverse-player .server7-source-panel,.app .zxh-cinverse-player .server7-download-panel,.app .zxh-cinverse-player .player-info-row,.app .zxh-cinverse-player .player-data-block{width:100%!important;margin:17px 0!important}
+.app .zxh-player-tabs{display:flex;gap:28px;border-bottom:1px solid #292929;margin:27px -24px 0;padding:0 24px}
+.app .zxh-player-tabs button{position:relative;padding:12px 0 13px;border:0;background:none;color:#aaa;font-size:17px;font-weight:650}
+.app .zxh-player-tabs button.active{color:#fff}
+.app .zxh-player-tabs button.active:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:#fff;border-radius:3px}
+.app .zxh-player-recommend-note{padding:22px 0;color:#888;font-size:13px}
+.app .zxh-cinverse-player .player-credit{text-align:center;color:#555;font-size:10px;margin-top:26px}
+@media(max-width:700px){
+ .app .zxh-cinverse-player{padding-bottom:20px}
+ .app .zxh-cinverse-player .player-topbar{padding:7px 10px!important}
+ .app .zxh-cinverse-player .player-topbar .fak-powered{display:none}
+ .app .zxh-cinverse-player .player-controls{justify-content:flex-start!important}
+ .app .zxh-cinverse-player .player-shell{aspect-ratio:16/9!important}
+ .app .zxh-player-details{padding:15px 13px 22px}
+ .app .zxh-player-titleline h1{font-size:19px}
+ .app .zxh-info-link{font-size:14px}
+ .app .zxh-player-meta{font-size:12px;gap:7px;margin-top:7px}
+ .app .zxh-player-actions{gap:8px;padding:14px 0 18px}
+ .app .zxh-player-actions button{min-height:44px;padding:0 14px;font-size:13px}
+ .app .zxh-resource-heading h2{font-size:20px}
+ .app .zxh-resource-heading>span{font-size:11px}
+ .app .zxh-cinverse-player .player-playback-selectors label{flex:1 1 calc(50% - 8px)}
+ .app .zxh-player-tabs{margin:24px -13px 0;padding:0 13px;gap:25px}
+ .app .zxh-player-tabs button{font-size:16px}
+}
