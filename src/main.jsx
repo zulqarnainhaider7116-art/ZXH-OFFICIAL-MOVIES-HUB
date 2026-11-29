@@ -332,47 +332,57 @@ function App(){
 
   const doSearch=async(e,value)=>{
     e?.preventDefault();
-    const q=(value??search).trim(); if(!q) return;
+    const q=(value??search).trim();
+    if(!q)return;
     const browseAliases={trending:"shelf-trending",hot:"shelf-trending",popular:"shelf-trending",movie:"shelf-movies",movies:"shelf-movies",tv:"shelf-series",series:"shelf-series","tv series":"shelf-series","tv shows":"shelf-series",shorttv:"shelf-shorttv","short tv":"shelf-shorttv",anime:"shelf-anime",hindi:"shelf-hindi","hindi movies":"shelf-hindi","hindi dubbed":"shelf-hindi-dubbed","hindi dubbed movies":"shelf-hindi-dubbed",music:"shelf-music",songs:"shelf-music",wwe:"shelf-fightzone",wrestling:"shelf-fightzone",fight:"shelf-fightzone",fightzone:"shelf-fightzone"};
     const browseTarget=browseAliases[q.toLowerCase()];
-    if(browseTarget){if(page!=="search")window.history.pushState({zxhPage:"search"},"","#search");setPage("search");setQuery("");setSearch(q);setBrowseFocus(browseTarget);setSearchLoading(false);setYoutubeSearchLoading(false);window.scrollTo({top:0,behavior:"auto"});return;}
+    if(browseTarget){
+      if(page!=="search")window.history.pushState({zxhPage:"search"},"","#search");
+      setPage("search");setQuery("");setSearch(q);setBrowseFocus(browseTarget);
+      setSearchLoading(false);setYoutubeSearchLoading(false);window.scrollTo({top:0,behavior:"auto"});return;
+    }
     setBrowseFocus("");
     setRecentSearches(current=>{const next=[q,...current.filter(x=>x.toLowerCase()!==q.toLowerCase())].slice(0,8);localStorage.setItem("zxh-recent-searches",JSON.stringify(next));return next;});
-    if(page!=="search")window.history.pushState({zxhPage:"search"},"","#search"); setSearchLoading(true); setError(""); setPage("search"); setQuery(q); setSearchFilter("all"); setSearchGenre("all"); setSearchSort("relevance"); setSearchPage(1); setSearchTotalPages(1);
-    setYoutubeSearchLoading(true); setYoutubeSearchError(""); setYoutubeSearchResults([]); setYoutubeRelatedMusicResults([]); setYoutubeRelatedVideoResults([]);
+    if(page!=="search")window.history.pushState({zxhPage:"search"},"","#search");
+    setSearch(q);setPage("search");setQuery(q);setSearchFilter("all");setSearchGenre("all");setSearchSort("relevance");
+    setSearchPage(1);setSearchTotalPages(1);setSearchLoading(true);setError("");
+    setRows(current=>({...current,"Search Results":[]}));setYoutubeSearchLoading(true);setYoutubeSearchError("");
+    setYoutubeSearchResults([]);setYoutubeRelatedMusicResults([]);setYoutubeRelatedVideoResults([]);
     window.scrollTo({top:0,behavior:"auto"});
-    const youtubeRequest=(term,official=false,allowFallback=true)=>fetch("/api/youtube/search?q="+encodeURIComponent(term)+(official?"&official=1":"")+(allowFallback?"":"&fallback=0")).then(async response=>{
+    const youtubeRequest=(term,official=false)=>fetch("/api/youtube/search?q="+encodeURIComponent(term)+(official?"&official=1":"")).then(async response=>{
       const payload=await response.json().catch(()=>({}));
       if(!response.ok||payload.error)throw new Error(payload.error?.message||payload.error||"YouTube search failed.");
       return Array.isArray(payload.results)?payload.results:[];
     });
-    const [tmdbResult,hiTmdbResult,youtubeResult,musicResult,relatedVideoResult]=await Promise.allSettled([
-      api("/search/multi",{query:q,include_adult:"false"}),
-      api("/search/multi",{query:q,include_adult:"false",language:"hi-IN"}),
+    // YouTube discovery runs independently so a slow video provider cannot block TMDB search results.
+    Promise.allSettled([
       youtubeRequest(q,true),
-      youtubeRequest(q+" soundtrack songs official music",false,true),
-      youtubeRequest(q+" official video clips trailer",false,true)
-    ]);
-    if(tmdbResult.status==="fulfilled"){
+      youtubeRequest(q+" soundtrack songs official music"),
+      youtubeRequest(q+" official video clips trailer")
+    ]).then(results=>{
+      setYoutubeSearchResults(results[0].status==="fulfilled"?results[0].value:[]);
+      if(results[0].status==="rejected")setYoutubeSearchError(results[0].reason?.message||"YouTube search is unavailable.");
+      setYoutubeRelatedMusicResults(results[1].status==="fulfilled"?results[1].value:[]);
+      setYoutubeRelatedVideoResults(results[2].status==="fulfilled"?results[2].value:[]);
+      setYoutubeSearchLoading(false);
+    });
+    try{
+      const [tmdbResult,hiTmdbResult]=await Promise.allSettled([
+        api("/search/multi",{query:q,include_adult:"false"}),
+        api("/search/multi",{query:q,include_adult:"false",language:"hi-IN"})
+      ]);
+      if(tmdbResult.status!=="fulfilled")throw tmdbResult.reason||new Error("TMDB search failed.");
       const data=tmdbResult.value;
-      const primary=data.results?.filter(x=>(x.media_type==="movie"||x.media_type==="tv")&&x.poster_path)||[];
-      const localized=hiTmdbResult.status==="fulfilled"?(hiTmdbResult.value.results||[]).filter(x=>(x.media_type==="movie"||x.media_type==="tv")&&x.poster_path):[];
+      const primary=(data.results||[]).filter(item=>(item.media_type==="movie"||item.media_type==="tv")&&item.poster_path);
+      const localized=hiTmdbResult.status==="fulfilled"?(hiTmdbResult.value.results||[]).filter(item=>(item.media_type==="movie"||item.media_type==="tv")&&item.poster_path):[];
       const seen=new Set(primary.map(item=>String(item.media_type)+":"+item.id));
       const localizedUnique=localized.filter(item=>{const key=String(item.media_type)+":"+item.id;if(seen.has(key))return false;seen.add(key);return true;});
-      const results=[...primary,...localizedUnique];
-      setRows(r=>({...r,"Search Results":results}));
+      setRows(current=>({...current,"Search Results":[...primary,...localizedUnique]}));
       setSearchTotalPages(Math.min(Number(data.total_pages||1),500));
-    }else{
-      setRows(r=>({...r,"Search Results":[]}));
-      setError(tmdbResult.reason?.message||"TMDB search failed. Please try again.");
-    }
-    if(youtubeResult.status==="fulfilled"){
-      setYoutubeSearchResults(youtubeResult.value);
-      if(!youtubeResult.value.length)setYoutubeSearchError("No matching YouTube videos were returned for this search.");
-    }else setYoutubeSearchError(youtubeResult.reason?.message||"YouTube search is unavailable.");
-    setYoutubeRelatedMusicResults(musicResult.status==="fulfilled"?musicResult.value:[]);
-    setYoutubeRelatedVideoResults(relatedVideoResult.status==="fulfilled"?relatedVideoResult.value:[]);
-    setYoutubeSearchLoading(false); setSearchLoading(false);
+    }catch(error){
+      setRows(current=>({...current,"Search Results":[]}));
+      setError(error?.message||"Search failed. Please try again.");
+    }finally{setSearchLoading(false);}
   };
 
   const loadMoreSearch=async()=>{
