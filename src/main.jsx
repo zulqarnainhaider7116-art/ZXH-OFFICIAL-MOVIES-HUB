@@ -336,8 +336,25 @@ function App(){
     try{
       const type=item.media_type || (item.first_air_date ? "tv":"movie");
       const data=await api(`/${type}/${item.id}`,{append_to_response:"credits,videos,recommendations"});
-      setSelected({...data,media_type:type});
-      addHistory({...item,media_type:type});
+      let imdbId=data.imdb_id||"";
+      try{const ids=await api(`/${type}/${item.id}/external_ids`);imdbId=ids.imdb_id||imdbId;}catch{}
+      const servers=[
+        {id:"1",name:"SERVER 1",movie:id=>"https://vidlink.pro/movie/"+id,tv:(id,s,e)=>"https://vidlink.pro/tv/"+id+"/"+s+"/"+e},
+        {id:"2",name:"SERVER 2",movie:id=>"https://player.vidzee.wtf/embed/movie/"+id,tv:(id,s,e)=>"https://player.vidzee.wtf/embed/tv/"+id+"/"+s+"/"+e},
+        {id:"3",name:"SERVER 3",movie:id=>"https://vidrock.net/embed/movie/"+id,tv:(id,s,e)=>"https://vidrock.net/embed/tv/"+id+"/"+s+"/"+e},
+        {id:"4",name:"SERVER 4",movie:id=>"https://vidnest.fun/movie/"+id,tv:(id,s,e)=>"https://vidnest.fun/tv/"+id+"/"+s+"/"+e},
+        {id:"5",name:"SERVER 5",movie:id=>"https://cinesrc.st/embed/movie/"+id,tv:(id,s,e)=>"https://cinesrc.st/embed/tv/"+id+"?s="+s+"&e="+e},
+        {id:"6",name:"SERVER 6",movie:id=>"https://anyplay.stream/embed/movie/68ca4cf7203ee8afe6ee44cf/"+id,tv:(id,s,e)=>"https://anyplay.stream/embed/movie/68ca4cf7203ee8afe6ee44cf/"+id+"/"+s+"/"+e},
+        {id:"7",name:"SERVER 7",dynamic:true,movie:()=>"",tv:()=>""},
+        {id:"8",name:"SERVER 8",movie:id=>"https://multiembed.mov/?video_id="+id+"&tmdb=1",tv:(id,s,e)=>"https://multiembed.mov/?video_id="+id+"&tmdb=1&s="+s+"&e="+e},
+        {id:"9",name:"SERVER 9",movie:id=>"https://vidsrcme.su/embed/movie/"+id,tv:(id,s,e)=>"https://vidsrcme.su/embed/tv/"+id+"/"+s+"/"+e},
+        {id:"10",name:"SERVER 10",movie:id=>imdbId?"https://autoembed.co/movie/imdb/"+imdbId:"",tv:(id,s,e)=>imdbId?"https://autoembed.co/tv/imdb/"+imdbId+"-"+s+"-"+e:""},
+        {id:"11",name:"SERVER 11",movie:id=>imdbId?"https://www.2embed.cc/embed/"+imdbId:"",tv:(id,s,e)=>imdbId?"https://www.2embed.cc/embedtv/"+imdbId+"&s="+s+"&e="+e:""}
+      ];
+      const seasons=(data.seasons||[]).filter(x=>Number.isInteger(x.season_number)&&x.season_number>=0).map(x=>({number:x.season_number,name:x.name}));
+      const season=Number(seasons.find(x=>x.number>0)?.number||1);
+      addHistory({...item,media_type:type});setSelected(null);
+      openPlayer({kind:"stream",source:"direct-servers",serverIndex:0,servers,tmdbId:data.id,mediaType:type,detail:{...data,media_type:type},season,episode:1,seasons,title:titleOf(data),poster:img(data.poster_path,"w780"),description:data.overview||"",imdbId});
     }catch(e){setError("Could not open this title.");}
   };
 
@@ -541,7 +558,7 @@ function App(){
         </>}
       </>
     }
-    {selected && <Details item={selected} close={()=>setSelected(null)} toggleWatch={toggleWatch} saved={isSaved(selected.id)} openDetails={openDetails} openPlayer={openPlayer}/>}
+
     {!selected && !["player","search","live"].includes(page) && <MobileNav page={page} go={go}/>}
     <div id="installPromptOverlay" className="install-overlay" hidden={!showInstallPrompt} role="dialog" aria-modal="true" aria-labelledby="install-title">
       <div className="install-card">
@@ -968,8 +985,16 @@ function YouTubeAutoPlayer({entry}){
   </div>;
 }
 
+function TrailerAutoPlayer({videoId,title,onClose}){
+ const hostRef=useRef(null),playerRef=useRef(null);
+ useEffect(()=>{let cancelled=false;const mount=()=>{if(cancelled||!hostRef.current||!window.YT?.Player)return;playerRef.current=new window.YT.Player(hostRef.current,{videoId,playerVars:{autoplay:1,rel:0,playsinline:1,modestbranding:1},events:{onStateChange:event=>{if(event.data===window.YT.PlayerState.ENDED)onClose();},onError:()=>onClose()}});};
+ if(window.YT?.Player)mount();else{if(!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')){const script=document.createElement("script");script.src="https://www.youtube.com/iframe_api";document.head.appendChild(script);}const previous=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{if(typeof previous==="function")previous();mount();};}
+ return()=>{cancelled=true;if(playerRef.current){try{playerRef.current.destroy()}catch{}playerRef.current=null;}};},[videoId,onClose]);
+ return <div className="zxh-trailer-overlay" role="dialog" aria-modal="true" aria-label={title+" trailer"}><div className="zxh-trailer-box"><button type="button" className="zxh-trailer-close" onClick={onClose}>×</button><div ref={hostRef} className="zxh-trailer-host"/></div></div>;
+}
+
 function PlayerScreen({entry,onBack,openDetails}){
-  const [showPlayerInfo,setShowPlayerInfo]=useState(false);
+  const [showPlayerInfo,setShowPlayerInfo]=useState(false);\n  const [showTrailerPlayer,setShowTrailerPlayer]=useState(false);
   const [activeCastMember,setActiveCastMember]=useState(null);
   const [castWorks,setCastWorks]=useState([]);
   const [castWorksLoading,setCastWorksLoading]=useState(false);
@@ -1006,7 +1031,7 @@ function PlayerScreen({entry,onBack,openDetails}){
   const playerYear=(detail.release_date||detail.first_air_date||entry.year||"").slice(0,4);
   const playerCountry=detail.production_countries?.[0]?.name||detail.origin_country?.[0]||"";
   const playerGenre=detail.genres?.[0]?.name||entry.genre||"";
-  const playerRating=detail.vote_average||entry.rating||"";
+  const playerRating=detail.vote_average||entry.rating||"";\n  const playerTrailer=detail.videos?.results?.find(v=>v.site==="YouTube"&&v.type==="Trailer"&&v.key)||detail.videos?.results?.find(v=>v.site==="YouTube"&&v.type==="Teaser"&&v.key);\n  const closeTrailerPlayer=useCallback(()=>setShowTrailerPlayer(false),[]);
   const toggleMyList=()=>{
     try{
       const list=JSON.parse(localStorage.getItem("zxh-my-list")||"[]");
@@ -1101,13 +1126,13 @@ function PlayerScreen({entry,onBack,openDetails}){
     <section className="zxh-player-details">
       <div className="zxh-player-titleline"><div><h1>{playerTitle}</h1><button type="button" className="zxh-info-link" onClick={()=>setShowPlayerInfo(value=>!value)} aria-expanded={showPlayerInfo}>Info <ChevronRight size={19}/></button></div></div>
       <div className="zxh-player-meta"><span>◉</span>{playerRating&&<><span className="zxh-rating">★ {Number(playerRating).toFixed(1)}</span><i>|</i></>}{playerYear&&<><span>{playerYear}</span><i>|</i></>}{playerCountry&&<><span>{playerCountry}</span><i>|</i></>}{playerGenre&&<span>{playerGenre}</span>}</div>
-      <div className="zxh-player-actions">
+      <div className="zxh-primary-title-actions"><button type="button" className="zxh-watch-primary" onClick={()=>document.querySelector(".player-shell")?.scrollIntoView({behavior:"smooth",block:"start"})}><Play size={17} fill="currentColor"/> WATCH</button>{playerTrailer&&<button type="button" className="zxh-trailer-primary" onClick={()=>setShowTrailerPlayer(true)}><Play size={16}/> TRAILER</button>}</div>\n      <div className="zxh-player-actions">
         <button type="button" onClick={toggleMyList}><Plus size={21}/>{savedToList?"Added to list":"Add to list"}</button>
         <button type="button" onClick={sharePlayer}><Share2 size={21}/>Share</button>
         <button type="button" onClick={scrollToDownloads}><Download size={21}/>Download</button>
         <button type="button" onClick={togglePlayerFullscreen}><Maximize2 size={20}/>View</button>
       </div>
-      {showPlayerInfo&&<section className="zxh-player-info-panel" id="zxh-player-info-panel"><div className="zxh-info-panel-head"><h2>About & Cast</h2><button type="button" onClick={()=>setShowPlayerInfo(false)}>CLOSE</button></div><p>{detail.overview||entry.description||"No description available."}</p>{playerCast.length>0&&<><h3>Cast & Crew</h3><div className="zxh-cast-strip">{playerCast.slice(0,16).map(person=><button type="button" key={person.id} className={activeCastMember?.id===person.id?"active":""} onClick={()=>loadCastWorks(person)}><img src={img(person.profile_path,"w185")} alt={person.name}/><strong>{person.name}</strong><small>{person.character||person.known_for_department||"Cast"}</small></button>)}</div></>}{activeCastMember&&<div className="zxh-person-works"><h3>{activeCastMember.name} · Filmography</h3>{castWorksLoading&&<p>Loading titles…</p>}{castWorksError&&<p>{castWorksError}</p>}<div className="zxh-person-works-grid">{castWorks.map((work,index)=><button type="button" key={work.id+"-"+index} onClick={()=>openDetails({...work,media_type:work.media_type||"movie"})}><img src={img(work.poster_path,"w342")} alt={titleOf(work)}/><span>{titleOf(work)}</span></button>)}</div></div>}</section>}
+      {showPlayerInfo&&<section className="zxh-player-info-panel" id="zxh-player-info-panel"><div className="zxh-info-panel-head"><h2>{playerTitle}</h2><button type="button" onClick={()=>setShowPlayerInfo(false)}>CLOSE</button></div><div className="zxh-info-facts"><span>{entry.mediaType==="tv"?"TV SERIES":"MOVIE"}</span>{playerYear&&<span>{playerYear}</span>}{playerCountry&&<span>{playerCountry}</span>}{playerRating&&<span>★ {Number(playerRating).toFixed(1)}</span>}</div><div className="genres">{(detail.genres||[]).map(g=><span key={g.id}>{g.name}</span>)}</div><p>{detail.overview||entry.description||"No description available."}</p>{playerCast.length>0&&<><h3>Cast & Crew</h3><div className="zxh-cast-strip">{playerCast.slice(0,16).map(person=><button type="button" key={person.id} className={activeCastMember?.id===person.id?"active":""} onClick={()=>loadCastWorks(person)}><img src={img(person.profile_path,"w185")} alt={person.name}/><strong>{person.name}</strong><small>{person.character||person.known_for_department||"Cast"}</small></button>)}</div></>}{activeCastMember&&<div className="zxh-person-works"><h3>{activeCastMember.name} · Filmography</h3>{castWorksLoading&&<p>Loading titles…</p>}{castWorksError&&<p>{castWorksError}</p>}<div className="zxh-person-works-grid">{castWorks.map((work,index)=><button type="button" key={work.id+"-"+index} onClick={()=>openDetails({...work,media_type:work.media_type||"movie"})}><img src={img(work.poster_path,"w342")} alt={titleOf(work)}/><span>{titleOf(work)}</span></button>)}</div></div>}{(detail.recommendations?.results||[]).filter(x=>x.poster_path).length>0&&<div className="zxh-info-recommendations"><h3>More Like This</h3><div className="zxh-person-works-grid">{detail.recommendations.results.filter(x=>x.poster_path).slice(0,12).map((work,index)=><button type="button" key={work.id+"-rec-"+index} onClick={()=>openDetails({...work,media_type:entry.mediaType})}><img src={img(work.poster_path,"w342")} alt={titleOf(work)}/><span>{titleOf(work)}</span></button>)}</div></div>}</section>}
       <section className="zxh-player-resources" id="zxh-player-resources">
         <div className="zxh-resource-heading"><h2>Resources</h2><span>Available playback sources</span></div>
         {entry.source==="direct-servers"&&<div className={"player-playback-selectors"+(entry.mediaType==="tv"?" is-series":"")} aria-label="Playback selection">
