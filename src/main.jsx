@@ -179,7 +179,7 @@ function App(){
     if(page!=="search"||query)return;
     let active=true;
     const searchVideos=async term=>{
-      const response=await fetch("/api/youtube/search?q="+encodeURIComponent(term));
+      const response=await fetch("/api/youtube/search?q="+encodeURIComponent(term)+"&fallback=0");
       const payload=await response.json().catch(()=>({}));
       if(!response.ok||payload.error)throw new Error(payload.error?.message||payload.error||"Video discovery unavailable.");
       return Array.isArray(payload.results)?payload.results:[];
@@ -330,7 +330,7 @@ function App(){
     setLoading(true); setSearchLoading(true); setError(""); setPage("search"); setQuery(q); setSearchFilter("all"); setSearchGenre("all"); setSearchSort("relevance"); setSearchPage(1); setSearchTotalPages(1);
     setYoutubeSearchLoading(true); setYoutubeSearchError(""); setYoutubeSearchResults([]); setYoutubeRelatedMusicResults([]); setYoutubeRelatedVideoResults([]);
     window.scrollTo({top:0,behavior:"auto"});
-    const youtubeRequest=(term,official=false)=>fetch("/api/youtube/search?q="+encodeURIComponent(term)+(official?"&official=1":"")).then(async response=>{
+    const youtubeRequest=(term,official=false,allowFallback=true)=>fetch("/api/youtube/search?q="+encodeURIComponent(term)+(official?"&official=1":"")+(allowFallback?"":"&fallback=0")).then(async response=>{
       const payload=await response.json().catch(()=>({}));
       if(!response.ok||payload.error)throw new Error(payload.error?.message||payload.error||"YouTube search failed.");
       return Array.isArray(payload.results)?payload.results:[];
@@ -339,8 +339,8 @@ function App(){
       api("/search/multi",{query:q,include_adult:"false"}),
       api("/search/multi",{query:q,include_adult:"false",language:"hi-IN"}),
       youtubeRequest(q,true),
-      youtubeRequest(q+" soundtrack songs official music"),
-      youtubeRequest(q+" official video clips trailer")
+      youtubeRequest(q+" soundtrack songs official music",false,false),
+      youtubeRequest(q+" official video clips trailer",false,false)
     ]);
     if(tmdbResult.status==="fulfilled"){
       const data=tmdbResult.value;
