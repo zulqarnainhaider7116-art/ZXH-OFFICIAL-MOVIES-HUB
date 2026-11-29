@@ -501,7 +501,7 @@ function YouTubeSearchRow({items,loading,error,openPlayer,title="YouTube Search 
     <div className="row-head"><div><span className="eyebrow">WATCH INSIDE ZXH</span><h2>{title}</h2></div><span className="fak-powered">YouTube videos</span></div>
     {loading&&!items.length&&<p>Loading videos…</p>}
     {error&&<p className="fak-error">{error}</p>}
-    {items.length>0&&<div className="mini-grid">{items.map((video,index)=><button className="movie-card" key={video.id+"-"+index} onClick={()=>openPlayer({kind:"youtube",source:"youtube",youtubeId:video.id,title:video.title,poster:video.thumbnail,channel:video.channel,duration:video.duration,description:video.description,youtubeQueue:items,youtubeIndex:index})}>
+    {items.length>0&&<div className="mini-grid">{items.slice(0,10).map((video,index)=><button className="movie-card" key={video.id+"-"+index} onClick={()=>openPlayer({kind:"youtube",source:"youtube",youtubeId:video.id,title:video.title,poster:video.thumbnail,channel:video.channel,duration:video.duration,description:video.description,youtubeQueue:items,youtubeIndex:index})}>
       <div className="poster"><img src={video.thumbnail||""} alt={video.title} loading="lazy"/><span className="card-play"><Play size={18} fill="currentColor"/></span></div>
       <div className="card-info"><strong>{video.title}</strong><span>{video.channel||"YouTube"} · {video.duration||"Duration unavailable"}</span></div>
     </button>)}</div>}
@@ -565,7 +565,7 @@ function RankingModule({api,openDetails,go}){
         const results=(data.results||[]).filter(item=>item.poster_path).map(item=>({
           ...item,media_type:item.media_type||(tab==="TV Series"||tab==="Anime"?"tv":"movie")
         }));
-        if(active)setItems(results.slice(0,12));
+        if(active)setItems(results.slice(0,10));
       }catch(e){if(active){setItems([]);setError(e.message||"Ranking is temporarily unavailable.");}}
       finally{if(active)setLoading(false);}
     };
@@ -597,13 +597,11 @@ function RankingModule({api,openDetails,go}){
 }
 
 function MovieRow({title,items,openDetails,id}){
-  const [offset,setOffset]=useState(0);
   if(!items?.length) return null;
-  const move=d=>setOffset(v=>Math.max(0,Math.min(Math.max(items.length-5,0),v+d)));
   return <section className="row-section" id={id}>
-    <div className="row-head"><div><h2>{title}</h2></div><div className="row-controls"><button onClick={()=>move(-4)}><ChevronLeft/></button><button onClick={()=>move(4)}><ChevronRight/></button></div></div>
-    <div className="cards-viewport"><div className="cards" style={{transform:`translateX(calc(-${offset} * (var(--card-w) + var(--gap))))`}}>
-      {items.map((item,i)=><MovieCard key={`${item.id}-${i}`} item={item} openDetails={openDetails}/>)}
+    <div className="row-head"><div><h2>{title}</h2><span className="section-count">TOP 10</span></div></div>
+    <div className="cards-viewport"><div className="cards">
+      {items.slice(0,10).map((item,i)=><MovieCard key={`${item.id}-${i}`} item={item} openDetails={openDetails}/>)}
     </div></div>
   </section>
 }
