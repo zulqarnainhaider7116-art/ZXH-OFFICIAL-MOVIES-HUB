@@ -652,3 +652,82 @@ body { margin: 0; }
 @media (max-width: 360px) {
   .app[data-page="search"] .search-results-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 }
+
+
+/* Preloaded MovieBox Explore shelves */
+.app[data-page="search"] .search-landing > .row-section {
+  margin: 0 0 25px;
+  padding: 0;
+}
+.app[data-page="search"] .search-landing > .row-section .row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 11px;
+}
+.app[data-page="search"] .search-landing > .row-section .row-head h2 {
+  margin: 0;
+  color: #f4f7f5;
+  font-size: clamp(15px, 2vw, 19px);
+  font-weight: 850;
+  letter-spacing: -.25px;
+}
+.app[data-page="search"] .search-landing > .row-section .cards-viewport {
+  overflow: hidden;
+}
+.app[data-page="search"] .search-landing > .youtube-search-section {
+  margin-top: 8px;
+  padding-top: 17px;
+  border-top: 1px solid rgba(255,255,255,.075);
+}
+.app[data-page="search"] .search-landing > .youtube-search-section .row-head h2 {
+  color: #f4f7f5;
+}
+.app[data-page="search"] .search-landing > .youtube-search-section .mini-grid {
+  margin-left: -2px;
+  margin-right: -2px;
+}
+.app[data-page="search"] .search-landing > .youtube-search-section .mini-grid .movie-card {
+  flex-basis: clamp(118px, 32vw, 158px) !important;
+  width: clamp(118px, 32vw, 158px) !important;
+  min-width: clamp(118px, 32vw, 158px) !important;
+}
+.app[data-page="search"] .search-landing > .youtube-search-section .poster {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 9px;
+}
+.app[data-page="search"] .search-landing > .youtube-search-section .poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.app[data-page="search"] .search-landing > .youtube-search-section .card-info strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal;
+}
+.app[data-page="search"] .search-landing .search-chip-section {
+  margin-bottom: 18px;
+}
+.app[data-page="search"] .search-landing .trending-searches {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 2px 0 8px;
+  scrollbar-width: none;
+}
+.app[data-page="search"] .search-landing .trending-searches::-webkit-scrollbar { display: none; }
+.app[data-page="search"] .search-landing .trending-searches button {
+  flex: 0 0 auto;
+  border-radius: 8px;
+  border-color: rgba(18,200,121,.2);
+  background: rgba(18,200,121,.055);
+}
+@media (max-width: 700px) {
+  .app[data-page="search"] .search-landing > .row-section { margin-bottom: 20px; }
+  .app[data-page="search"] .search-landing > .row-section .row-head { margin-bottom: 8px; }
+  .app[data-page="search"] .search-landing > .row-section .row-head h2 { font-size: 15px; }
+  .app[data-page="search"] .search-landing > .youtube-search-section { padding-top: 13px; }
+}
