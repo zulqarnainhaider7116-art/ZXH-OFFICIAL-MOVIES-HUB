@@ -403,7 +403,7 @@ function App(){
   return <div className="app" data-theme={theme} data-page={page}>
     <div className="ambient a1"/><div className="ambient a2"/><div className="grain"/>
     {!selected && page!=="player" && page!=="search" && <Header search={search} setSearch={setSearch} submit={doSearch} openSearch={()=>go("search")} open={mobileOpen} setOpen={setMobileOpen} go={go} page={page} activeCategory={activeCategory} chooseCategory={chooseCategory} theme={theme} toggleTheme={toggleTheme} countryCode={countryCode} countryOptions={countryOptions} loadCountry={loadCountry}/>}
-    {!selected && page==="search" && <SearchTopBar search={search} setSearch={setSearch} submit={doSearch} onBack={()=>go("home")}/>}
+    {!selected && page==="search" && <SearchTopBar search={search} setSearch={setSearch} submit={doSearch} clearSearch={()=>{setSearch("");setQuery("");}} onBack={()=>go("home")}/>}
     {error && <div className="toast"><AlertCircle size={17}/>{error}<button onClick={()=>setError("")}><X size={15}/></button></div>}
     {loading && !hero && page!=="home" ? <div className="loading-screen" role="status" aria-live="polite"><div className="loading-mark"><span className="brand-mark">Z</span><span className="loading-progress"><i/></span></div><strong>ZXH OFFICIAL</strong><span>Preparing your cinema experience…</span></div> :
       <>
@@ -453,8 +453,8 @@ function App(){
 
 function mediaTypeFor(x,fallback){return x.media_type||(x.first_air_date?"tv":fallback);}
 
-function SearchTopBar({search,setSearch,submit,onBack}){
-  return <div className="search-screen-topbar"><button type="button" onClick={onBack} aria-label="Back"><ArrowLeft/></button><form className="search-screen-input" role="search" onSubmit={submit}><Search size={20}/><input autoFocus value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search movies, series, actors…"/>{search&&<button type="button" aria-label="Clear search" onClick={()=>setSearch("")}><X size={16}/></button>}<button className="search-submit" type="submit">Search</button></form></div>;
+function SearchTopBar({search,setSearch,submit,clearSearch,onBack}){
+  return <div className="search-screen-topbar"><button type="button" onClick={onBack} aria-label="Back"><ArrowLeft/></button><form className="search-screen-input" role="search" onSubmit={submit}><Search size={20}/><input autoFocus value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search movies, series, actors…"/>{search&&<button type="button" aria-label="Clear search" onClick={clearSearch}><X size={16}/></button>}<button className="search-submit" type="submit">Search</button></form></div>;
 }
 
 function SearchLanding({recent,clearRecent,setSearch,searchNow,browseRows,exploreVideos,exploreLoading,exploreError,browseLoading,openDetails,openPlayer}){
@@ -464,31 +464,31 @@ function SearchLanding({recent,clearRecent,setSearch,searchNow,browseRows,explor
     <div className="search-landing-head"><span className="eyebrow">ZXH OFFICIAL · EXPLORE</span><h1>Discover what’s trending</h1><p>Fresh movies, TV series, Hindi cinema, music and fight highlights—ready before you search.</p></div>
     {recent.length>0&&<div className="search-chip-section"><div className="search-chip-heading"><h2>Recent Searches</h2><button type="button" onClick={clearRecent}>Clear <X size={14}/></button></div><div className="search-chips">{recent.map((term,index)=><button type="button" key={term+index} onClick={()=>pick(term)}>{term}</button>)}</div></div>}
     <div className="search-chip-section"><div className="search-chip-heading"><h2>🔥 Everyone is searching</h2><span className="fak-powered">TRENDING NOW</span></div><div className="search-chips trending-searches">{trendingItems.map(item=><button type="button" key={item.id+"-"+item.media_type} onClick={()=>pick(titleOf(item))}>{titleOf(item)}</button>)}</div></div>
-    <div className="search-category-tabs"><span>✦</span><button className="active" type="button" onClick={()=>pick("trending")}>Trending</button><button type="button" onClick={()=>pick("popular movies")}>Movies</button><button type="button" onClick={()=>pick("popular TV series")}>TV Series</button><button type="button" onClick={()=>pick("anime")}>Anime</button><button type="button" onClick={()=>pick("Hindi dubbed movies")}>Hindi</button><button type="button" onClick={()=>pick("WWE highlights")}>FightZone</button></div>
+    <div className="search-category-tabs"><span>✦</span><button className="active" type="button" onClick={()=>document.getElementById("shelf-trending")?.scrollIntoView({behavior:"smooth",block:"start"})}>Trending</button><button type="button" onClick={()=>document.getElementById("shelf-movies")?.scrollIntoView({behavior:"smooth",block:"start"})}>Movies</button><button type="button" onClick={()=>document.getElementById("shelf-series")?.scrollIntoView({behavior:"smooth",block:"start"})}>TV Series</button><button type="button" onClick={()=>document.getElementById("shelf-anime")?.scrollIntoView({behavior:"smooth",block:"start"})}>Anime</button><button type="button" onClick={()=>document.getElementById("shelf-hindi")?.scrollIntoView({behavior:"smooth",block:"start"})}>Hindi</button><button type="button" onClick={()=>document.getElementById("shelf-music")?.scrollIntoView({behavior:"smooth",block:"start"})}>Music</button><button type="button" onClick={()=>document.getElementById("shelf-fightzone")?.scrollIntoView({behavior:"smooth",block:"start"})}>FightZone</button></div>
     {browseLoading&&!trendingItems.length&&<div className="search-status" role="status">Loading trending movies and series…</div>}
-    <MovieRow title="🔥 Trending Now" items={browseRows["Trending This Week"]||[]} openDetails={openDetails}/>
-    <MovieRow title="🎬 Trending Movies" items={browseRows["Trending Movies"]||[]} openDetails={openDetails}/>
+    <MovieRow title="🔥 Trending Now" id="shelf-trending" items={browseRows["Trending This Week"]||[]} openDetails={openDetails}/>
+    <MovieRow title="🎬 Trending Movies" id="shelf-movies" items={browseRows["Trending Movies"]||[]} openDetails={openDetails}/>
     <MovieRow title="⭐ Popular Movies" items={browseRows["Popular Movies"]||[]} openDetails={openDetails}/>
     <MovieRow title="🏆 Top Rated Movies" items={browseRows["Top Rated"]||[]} openDetails={openDetails}/>
     <MovieRow title="🍿 Now Playing" items={browseRows["Now Playing"]||[]} openDetails={openDetails}/>
-    <MovieRow title="📺 Trending TV Series" items={browseRows["Trending Series"]||[]} openDetails={openDetails}/>
+    <MovieRow title="📺 Trending TV Series" id="shelf-series" items={browseRows["Trending Series"]||[]} openDetails={openDetails}/>
     <MovieRow title="🌟 Popular TV Series" items={browseRows["Popular Series"]||[]} openDetails={openDetails}/>
     <MovieRow title="🏅 Top Rated TV Series" items={browseRows["Top Rated Series"]||[]} openDetails={openDetails}/>
     <MovieRow title="📡 Currently Airing" items={browseRows["On Air"]||[]} openDetails={openDetails}/>
-    <MovieRow title="🇮🇳 Hindi Movies" items={browseRows["Hindi Movies"]||[]} openDetails={openDetails}/>
+    <MovieRow title="🇮🇳 Hindi Movies" id="shelf-hindi" items={browseRows["Hindi Movies"]||[]} openDetails={openDetails}/>
     <MovieRow title="🇮🇳 Hindi TV Series" items={browseRows["Hindi Series"]||[]} openDetails={openDetails}/>
-    <MovieRow title="🎌 Anime" items={browseRows["Anime"]||[]} openDetails={openDetails}/>
+    <MovieRow title="🎌 Anime" id="shelf-anime" items={browseRows["Anime"]||[]} openDetails={openDetails}/>
     {exploreLoading&&<div className="search-status" role="status">Loading music, Hindi-dubbed picks and FightZone videos…</div>}
     {exploreError&&<div className="search-status" role="status">{exploreError}</div>}
-    <YouTubeSearchRow title="🎵 Music" items={exploreVideos.music||[]} loading={exploreLoading} error="" openPlayer={openPlayer}/>
-    <YouTubeSearchRow title="🇮🇳 Hindi Dubbed Trailers & Clips" items={exploreVideos.dubbed||[]} loading={exploreLoading} error="" openPlayer={openPlayer}/>
-    <YouTubeSearchRow title="🥊 FightZone · WWE Highlights" items={exploreVideos.fight||[]} loading={exploreLoading} error="" openPlayer={openPlayer}/>
+    <YouTubeSearchRow title="🎵 Music" id="shelf-music" items={exploreVideos.music||[]} loading={exploreLoading} error="" openPlayer={openPlayer}/>
+    <YouTubeSearchRow title="🇮🇳 Hindi Dubbed Trailers & Clips" id="shelf-hindi-dubbed" items={exploreVideos.dubbed||[]} loading={exploreLoading} error="" openPlayer={openPlayer}/>
+    <YouTubeSearchRow title="🥊 FightZone · WWE Highlights" id="shelf-fightzone" items={exploreVideos.fight||[]} loading={exploreLoading} error="" openPlayer={openPlayer}/>
   </section>;
 }
 
-function YouTubeSearchRow({items,loading,error,openPlayer,title="YouTube Search Results"}){
+function YouTubeSearchRow({items,loading,error,openPlayer,title="YouTube Search Results",id}){
   if(!loading&&!error&&!items.length)return null;
-  return <section className="row-section youtube-search-section">
+  return <section className="row-section youtube-search-section" id={id}>
     <div className="row-head"><div><span className="eyebrow">WATCH INSIDE ZXH</span><h2>{title}</h2></div><span className="fak-powered">YouTube videos</span></div>
     {loading&&!items.length&&<p>Loading videos…</p>}
     {error&&<p className="fak-error">{error}</p>}
@@ -587,11 +587,11 @@ function RankingModule({api,openDetails,go}){
   </section>;
 }
 
-function MovieRow({title,items,openDetails}){
+function MovieRow({title,items,openDetails,id}){
   const [offset,setOffset]=useState(0);
   if(!items?.length) return null;
   const move=d=>setOffset(v=>Math.max(0,Math.min(Math.max(items.length-5,0),v+d)));
-  return <section className="row-section">
+  return <section className="row-section" id={id}>
     <div className="row-head"><div><h2>{title}</h2></div><div className="row-controls"><button onClick={()=>move(-4)}><ChevronLeft/></button><button onClick={()=>move(4)}><ChevronRight/></button></div></div>
     <div className="cards-viewport"><div className="cards" style={{transform:`translateX(calc(-${offset} * (var(--card-w) + var(--gap))))`}}>
       {items.map((item,i)=><MovieCard key={`${item.id}-${i}`} item={item} openDetails={openDetails}/>)}
