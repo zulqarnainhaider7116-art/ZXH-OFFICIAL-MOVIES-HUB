@@ -407,3 +407,9 @@ body { margin: 0; }
  .app .search-results-grid .card-info span{font-size:9px;}
 }
 @media(max-width:360px){.app .search-results-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px;}}
+
+
+/* Search feedback states */
+.app .search-status{display:flex;align-items:center;justify-content:center;min-height:112px;margin:8px 0 24px;padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--muted);font-size:13px;font-weight:700;text-align:center;line-height:1.6}
+.app .search-status[role="status"]{overflow-wrap:anywhere}
+@media(max-width:700px){.app .search-status{min-height:96px;margin:8px 0 20px;padding:18px 14px;font-size:12px}}
