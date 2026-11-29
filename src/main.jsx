@@ -56,6 +56,11 @@ function App(){
   const [youtubeSearchResults,setYoutubeSearchResults] = useState([]);
   const [youtubeSearchError,setYoutubeSearchError] = useState("");
   const [youtubeSearchLoading,setYoutubeSearchLoading] = useState(false);
+  const [youtubeRelatedMusicResults,setYoutubeRelatedMusicResults] = useState([]);
+  const [youtubeRelatedVideoResults,setYoutubeRelatedVideoResults] = useState([]);
+  const [youtubeExploreVideos,setYoutubeExploreVideos] = useState({music:[],fight:[],dubbed:[]});
+  const [youtubeExploreLoading,setYoutubeExploreLoading] = useState(false);
+  const [youtubeExploreError,setYoutubeExploreError] = useState("");
   const [installPromptEvent,setInstallPromptEvent]=useState(null);
   const [showInstallPrompt,setShowInstallPrompt]=useState(false);
   const [installHelpMessage,setInstallHelpMessage]=useState("");
@@ -126,7 +131,7 @@ function App(){
     const load=async()=>{
       try{
         setLoading(true); setError("");
-        const [trending,popularM,popularTV,topM,nowM,airTV,trendingM,trendingTV] = await Promise.all([
+        const [trending,popularM,popularTV,topM,nowM,airTV,trendingM,trendingTV,hindiMovies,hindiTV,animeTV] = await Promise.all([
           api("/trending/all/week"),
           api("/movie/popular",{region:"US"}),
           api("/tv/popular"),
@@ -134,7 +139,10 @@ function App(){
           api("/movie/now_playing",{region:"US"}),
           api("/tv/on_the_air"),
           api("/trending/movie/week"),
-          api("/trending/tv/week")
+          api("/trending/tv/week"),
+          api("/discover/movie",{with_original_language:"hi",region:"IN",sort_by:"popularity.desc",language:"hi-IN"}),
+          api("/discover/tv",{with_original_language:"hi",sort_by:"popularity.desc",language:"hi-IN"}),
+          api("/discover/tv",{with_genres:"16",with_original_language:"ja",sort_by:"popularity.desc"})
         ]);
         const clean=a=>a.results?.filter(x=>x.poster_path) || [];
         const trend=clean(trending);
@@ -150,13 +158,43 @@ function App(){
           "Popular Series":clean(popularTV),
           "Top Rated":clean(topM),
           "Now Playing":clean(nowM),
-          "On Air":clean(airTV)
+          "On Air":clean(airTV),
+          "Hindi Movies":clean(hindiMovies),
+          "Hindi Series":clean(hindiTV),
+          "Anime":clean(animeTV)
         });
       }catch(e){setError(e.message || "Unable to load movies.");}
       finally{setLoading(false);}
     };
     load();
   },[]);
+
+  useEffect(()=>{
+    if(page!=="search"||query)return;
+    let active=true;
+    const searchVideos=async term=>{
+      const response=await fetch("/api/youtube/search?q="+encodeURIComponent(term));
+      const payload=await response.json().catch(()=>({}));
+      if(!response.ok||payload.error)throw new Error(payload.error?.message||payload.error||"Video discovery unavailable.");
+      return Array.isArray(payload.results)?payload.results:[];
+    };
+    setYoutubeExploreLoading(true);
+    setYoutubeExploreError("");
+    Promise.allSettled([
+      searchVideos("latest Hindi songs official music videos"),
+      searchVideos("WWE official highlights wrestling"),
+      searchVideos("official Hindi dubbed movie trailers clips")
+    ]).then(results=>{
+      if(!active)return;
+      setYoutubeExploreVideos({
+        music:results[0].status==="fulfilled"?results[0].value:[],
+        fight:results[1].status==="fulfilled"?results[1].value:[],
+        dubbed:results[2].status==="fulfilled"?results[2].value:[]
+      });
+      if(results.every(result=>result.status==="rejected"))setYoutubeExploreError("Music and video discovery is temporarily unavailable.");
+    }).finally(()=>{if(active)setYoutubeExploreLoading(false);});
+    return()=>{active=false;};
+  },[page,query]);
 
   // Keep the featured Hero stable while scrolling; automatic backdrop swapping caused visual flashing.
   useEffect(()=>{
@@ -280,15 +318,18 @@ function App(){
     const q=(value??search).trim(); if(!q) return;
     setRecentSearches(current=>{const next=[q,...current.filter(x=>x.toLowerCase()!==q.toLowerCase())].slice(0,8);localStorage.setItem("zxh-recent-searches",JSON.stringify(next));return next;});
     setLoading(true); setSearchLoading(true); setError(""); setPage("search"); setQuery(q); setSearchFilter("all"); setSearchGenre("all"); setSearchSort("popular"); setSearchPage(1); setSearchTotalPages(1);
-    setYoutubeSearchLoading(true); setYoutubeSearchError(""); setYoutubeSearchResults([]);
+    setYoutubeSearchLoading(true); setYoutubeSearchError(""); setYoutubeSearchResults([]); setYoutubeRelatedMusicResults([]); setYoutubeRelatedVideoResults([]);
     window.scrollTo({top:0,behavior:"auto"});
-    const [tmdbResult,youtubeResult]=await Promise.allSettled([
+    const youtubeRequest=term=>fetch("/api/youtube/search?q="+encodeURIComponent(term)).then(async response=>{
+      const payload=await response.json().catch(()=>({}));
+      if(!response.ok||payload.error)throw new Error(payload.error?.message||payload.error||"YouTube search failed.");
+      return Array.isArray(payload.results)?payload.results:[];
+    });
+    const [tmdbResult,youtubeResult,musicResult,relatedVideoResult]=await Promise.allSettled([
       api("/search/multi",{query:q,include_adult:"false"}),
-      fetch("/api/youtube/search?q="+encodeURIComponent(q)).then(async response=>{
-        const payload=await response.json().catch(()=>({}));
-        if(!response.ok||payload.error) throw new Error(payload.error?.message||payload.error||"YouTube search failed.");
-        return payload.results||[];
-      })
+      youtubeRequest(q),
+      youtubeRequest(q+" soundtrack songs official music"),
+      youtubeRequest(q+" official video clips trailer")
     ]);
     if(tmdbResult.status==="fulfilled"){
       const data=tmdbResult.value;
@@ -301,8 +342,10 @@ function App(){
     }
     if(youtubeResult.status==="fulfilled"){
       setYoutubeSearchResults(youtubeResult.value);
-      if(!youtubeResult.value.length) setYoutubeSearchError("No embeddable long-form YouTube videos found for this search.");
-    }else setYoutubeSearchError(youtubeResult.reason?.message||"YouTube search is unavailable. Check YOUTUBE_API_KEY in Vercel Environment Variables.");
+      if(!youtubeResult.value.length)setYoutubeSearchError("No matching YouTube videos were returned for this search.");
+    }else setYoutubeSearchError(youtubeResult.reason?.message||"YouTube search is unavailable.");
+    setYoutubeRelatedMusicResults(musicResult.status==="fulfilled"?musicResult.value:[]);
+    setYoutubeRelatedVideoResults(relatedVideoResult.status==="fulfilled"?relatedVideoResult.value:[]);
     setYoutubeSearchLoading(false); setSearchLoading(false); setLoading(false);
   };
 
@@ -361,7 +404,7 @@ function App(){
         {(page==="home"||page==="movie"||page==="tv"||page==="category") && (page==="home"?hero:page==="movie"?movieHero:page==="tv"?seriesHero:Object.values(categoryData).flat().find(x=>x?.backdrop_path)) && <Hero item={page==="home"?hero:page==="movie"?movieHero:page==="tv"?seriesHero:Object.values(categoryData).flat().find(x=>x?.backdrop_path)} openDetails={openDetails} toggleWatch={toggleWatch} saved={isSaved((page==="home"?hero:page==="movie"?movieHero:page==="tv"?seriesHero:Object.values(categoryData).flat().find(x=>x?.backdrop_path)).id)} onBrowse={go}/>}
         <main className={["home","movie","tv"].includes(page) ? "content home-content":"content"}>
           {page==="home" && <RankingModule api={api} openDetails={openDetails} go={go}/> }
-          {page==="search" && (query ? <><div className="page-head search-results-head"><div><span className="eyebrow">MOVIEBOX · EXPLORE</span><h1>Filter, Explore and Search</h1><p>Results for “{query}” · {(rows["Search Results"]||[]).length} titles</p></div><button className="glass-btn" onClick={()=>go("home")}><ArrowLeft size={16}/> Home</button></div><div className="search-filter-bar" role="group" aria-label="Content type"><button type="button" className={searchFilter==="all"?"active":""} onClick={()=>setSearchFilter("all")}>All <span>{(rows["Search Results"]||[]).length}</span></button><button type="button" className={searchFilter==="movie"?"active":""} onClick={()=>setSearchFilter("movie")}>Movie <span>{(rows["Search Results"]||[]).filter(x=>x.media_type==="movie").length}</span></button><button type="button" className={searchFilter==="tv"?"active":""} onClick={()=>setSearchFilter("tv")}>Series <span>{(rows["Search Results"]||[]).filter(x=>x.media_type==="tv").length}</span></button><button type="button" className={searchFilter==="anime"?"active":""} onClick={()=>setSearchFilter("anime")}>Anime <span>{(rows["Search Results"]||[]).filter(x=>(x.genre_ids||[]).includes(16)).length}</span></button></div><div className="search-genre-bar" role="group" aria-label="Genre filters"><span>GENRE</span>{[["all","All"],["28","Action"],["35","Comedy"],["18","Drama"],["99","Documentary"],["27","Horror"],["53","Thriller"]].map(([id,label])=><button type="button" key={id} className={searchGenre===id?"active":""} onClick={()=>setSearchGenre(id)}>{label}</button>)}</div><div className="search-sort-bar" role="group" aria-label="Sort results"><button type="button" className={searchSort==="popular"?"active":""} onClick={()=>setSearchSort("popular")}>For you</button><button type="button" className={searchSort==="latest"?"active":""} onClick={()=>setSearchSort("latest")}>Latest</button><button type="button" className={searchSort==="rating"?"active":""} onClick={()=>setSearchSort("rating")}>Rating</button></div></> : <SearchLanding recent={recentSearches} clearRecent={()=>{setRecentSearches([]);localStorage.removeItem("zxh-recent-searches");}} setSearch={setSearch} searchNow={term=>doSearch(null,term)}/> )}
+          {page==="search" && (query ? <><div className="page-head search-results-head"><div><span className="eyebrow">MOVIEBOX · EXPLORE</span><h1>Filter, Explore and Search</h1><p>Results for “{query}” · {(rows["Search Results"]||[]).length} titles</p></div><button className="glass-btn" onClick={()=>go("home")}><ArrowLeft size={16}/> Home</button></div><div className="search-filter-bar" role="group" aria-label="Content type"><button type="button" className={searchFilter==="all"?"active":""} onClick={()=>setSearchFilter("all")}>All <span>{(rows["Search Results"]||[]).length}</span></button><button type="button" className={searchFilter==="movie"?"active":""} onClick={()=>setSearchFilter("movie")}>Movie <span>{(rows["Search Results"]||[]).filter(x=>x.media_type==="movie").length}</span></button><button type="button" className={searchFilter==="tv"?"active":""} onClick={()=>setSearchFilter("tv")}>Series <span>{(rows["Search Results"]||[]).filter(x=>x.media_type==="tv").length}</span></button><button type="button" className={searchFilter==="anime"?"active":""} onClick={()=>setSearchFilter("anime")}>Anime <span>{(rows["Search Results"]||[]).filter(x=>(x.genre_ids||[]).includes(16)).length}</span></button></div><div className="search-genre-bar" role="group" aria-label="Genre filters"><span>GENRE</span>{[["all","All"],["28","Action"],["35","Comedy"],["18","Drama"],["99","Documentary"],["27","Horror"],["53","Thriller"]].map(([id,label])=><button type="button" key={id} className={searchGenre===id?"active":""} onClick={()=>setSearchGenre(id)}>{label}</button>)}</div><div className="search-sort-bar" role="group" aria-label="Sort results"><button type="button" className={searchSort==="popular"?"active":""} onClick={()=>setSearchSort("popular")}>For you</button><button type="button" className={searchSort==="latest"?"active":""} onClick={()=>setSearchSort("latest")}>Latest</button><button type="button" className={searchSort==="rating"?"active":""} onClick={()=>setSearchSort("rating")}>Rating</button></div></> : <SearchLanding recent={recentSearches} clearRecent={()=>{setRecentSearches([]);localStorage.removeItem("zxh-recent-searches");}} setSearch={setSearch} searchNow={term=>doSearch(null,term)} browseRows={rows} exploreVideos={youtubeExploreVideos} exploreLoading={youtubeExploreLoading} exploreError={youtubeExploreError} openDetails={openDetails} openPlayer={openPlayer}/> )}
           {page==="list" && <PageTitle icon={<Heart/>} title="My List" text="Your saved cinematic picks."/>}
           {page==="history" && <PageTitle icon={<History/>} title="History" text="Recently explored titles."/>}
           {page==="category" && <div className="page-head category-page-head"><div><span className="eyebrow">ZXH COLLECTION</span><h1>{categoryLabels[activeCategory]||"Trending"}</h1><p>{activeCategory==="midnight"?"Explore late-night movies and TV-MA series, with each title listed only once.":activeCategory==="series"?"Discover trending TV shows, web series, popular seasons and top-rated series.":"Explore separate trending, popular and top-rated picks in this collection."}</p></div></div>}
@@ -373,7 +416,9 @@ function App(){
           {page==="search"&&query&&<>{searchLoading&&!(rows["Search Results"]||[]).length?<div className="search-status" role="status" aria-live="polite">Searching movies and series…</div>:null}<div className="search-results-grid">{visibleSearchResults.map((item,index)=><MovieCard key={item.media_type+"-"+item.id+"-"+index} item={item} openDetails={openDetails}/>)}</div>{!searchLoading&&!visibleSearchResults.length&&<div className="search-status" role="status">No movie or series results found for “{query}”. Try another title.</div>}{searchPage<searchTotalPages&&<button type="button" className="search-load-more" onClick={loadMoreSearch} disabled={searchMoreLoading}>{searchMoreLoading?"Loading more…":"LOAD MORE RESULTS"} <ChevronRight size={16}/></button>}</>}
           {page!=="search"&&Object.entries(sectionData).map(([name,items])=><MovieRow key={name} title={name} items={items} openDetails={openDetails}/>) }
           {page==="home" && <TmdbUniverse api={api} setRows={setRows} openDetails={openDetails} MovieRow={MovieRow}/>}
-          {page==="search"&&<YouTubeSearchRow items={youtubeSearchResults} loading={youtubeSearchLoading} error={youtubeSearchError} openPlayer={openPlayer}/>}
+          {page==="search"&&query&&<YouTubeSearchRow title="YouTube Videos" items={youtubeSearchResults} loading={youtubeSearchLoading} error={youtubeSearchError} openPlayer={openPlayer}/>}
+          {page==="search"&&query&&<YouTubeSearchRow title="Related Music" items={youtubeRelatedMusicResults} loading={youtubeSearchLoading} error="" openPlayer={openPlayer}/>}
+          {page==="search"&&query&&<YouTubeSearchRow title="Related Videos & Clips" items={youtubeRelatedVideoResults} loading={youtubeSearchLoading} error="" openPlayer={openPlayer}/>} 
           {Object.values(sectionData).every(a=>!a?.length) && !(page==="search"&&(youtubeSearchLoading||youtubeSearchResults.length)) && !(page==="category"&&categoryLoading) && !(page==="country"&&countryLoading) && page!=="home" && !(page==="search"&&!query) && <Empty page={page}/>}
         </main>
         {!selected && page!=="search" && <Footer/>}
@@ -404,23 +449,33 @@ function SearchTopBar({search,setSearch,submit,onBack}){
   return <div className="search-screen-topbar"><button type="button" onClick={onBack} aria-label="Back"><ArrowLeft/></button><form className="search-screen-input" role="search" onSubmit={submit}><Search size={20}/><input autoFocus value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search movies, series, actors…"/>{search&&<button type="button" aria-label="Clear search" onClick={()=>setSearch("")}><X size={16}/></button>}<button className="search-submit" type="submit">Search</button></form></div>;
 }
 
-function SearchLanding({recent,clearRecent,setSearch,searchNow}){
-  const trending=["Romance Is a Bonus Book","Love in Disguise","Shine on Me","The Lord of the Rings","Study Group","The Remarried Empress"];
+function SearchLanding({recent,clearRecent,setSearch,searchNow,browseRows,exploreVideos,exploreLoading,exploreError,openDetails,openPlayer}){
+  const trendingItems=(browseRows["Trending This Week"]||[]).slice(0,10);
   const pick=value=>{setSearch(value);searchNow(value);};
   return <section className="search-landing">
-    <div className="search-landing-head"><span className="eyebrow">ZXH OFFICIAL · MOVIEBOX EXPERIENCE</span><h1>Filter, Explore and Search</h1><p>Find movies and TV shows, then explore by category and trending picks.</p></div>
-    {recent.length>0&&<div className="search-chip-section"><div className="search-chip-heading"><h2>Recent</h2><button type="button" onClick={clearRecent}>Clear <X size={14}/></button></div><div className="search-chips">{recent.map((term,index)=><button type="button" key={term+index} onClick={()=>pick(term)}>{term}</button>)}</div></div>}
-    <div className="search-chip-section"><div className="search-chip-heading"><h2>🔥 Everyone is searching</h2></div><div className="search-chips trending-searches">{trending.map(term=><button type="button" key={term} onClick={()=>pick(term)}>{term}</button>)}</div></div>
-    <div className="search-category-tabs"><span>✦</span><button className="active" type="button" onClick={()=>pick("trending movies")}>Trending</button><button type="button" onClick={()=>pick("popular movies")}>Movie</button><button type="button" onClick={()=>pick("popular TV series")}>TV</button><button type="button" onClick={()=>pick("anime")}>Anime</button><button type="button" onClick={()=>pick("kids movies")}>Kids</button></div>
-    <div className="search-discovery-note"><strong>Explore ZXH OFFICIAL</strong><span>Discover movies and series with clean results, no promotional ad cards.</span></div>
+    <div className="search-landing-head"><span className="eyebrow">ZXH OFFICIAL · EXPLORE</span><h1>Discover what’s trending</h1><p>Fresh movies, TV series, Hindi cinema, music and fight highlights—ready before you search.</p></div>
+    {recent.length>0&&<div className="search-chip-section"><div className="search-chip-heading"><h2>Recent Searches</h2><button type="button" onClick={clearRecent}>Clear <X size={14}/></button></div><div className="search-chips">{recent.map((term,index)=><button type="button" key={term+index} onClick={()=>pick(term)}>{term}</button>)}</div></div>}
+    <div className="search-chip-section"><div className="search-chip-heading"><h2>🔥 Everyone is searching</h2><span className="fak-powered">TRENDING NOW</span></div><div className="search-chips trending-searches">{trendingItems.map(item=><button type="button" key={item.id+"-"+item.media_type} onClick={()=>pick(titleOf(item))}>{titleOf(item)}</button>)}</div></div>
+    <div className="search-category-tabs"><span>✦</span><button className="active" type="button" onClick={()=>pick("trending")}>Trending</button><button type="button" onClick={()=>pick("popular movies")}>Movies</button><button type="button" onClick={()=>pick("popular TV series")}>TV Series</button><button type="button" onClick={()=>pick("anime")}>Anime</button><button type="button" onClick={()=>pick("Hindi dubbed movies")}>Hindi</button><button type="button" onClick={()=>pick("WWE highlights")}>FightZone</button></div>
+    <MovieRow title="🔥 Trending Now" items={browseRows["Trending This Week"]||[]} openDetails={openDetails}/>
+    <MovieRow title="🎬 Trending Movies" items={browseRows["Trending Movies"]||[]} openDetails={openDetails}/>
+    <MovieRow title="📺 TV Series & Web Shows" items={browseRows["Trending Series"]||[]} openDetails={openDetails}/>
+    <MovieRow title="🇮🇳 Hindi Movies" items={browseRows["Hindi Movies"]||[]} openDetails={openDetails}/>
+    <MovieRow title="🇮🇳 Hindi TV Series" items={browseRows["Hindi Series"]||[]} openDetails={openDetails}/>
+    <MovieRow title="🎌 Anime" items={browseRows["Anime"]||[]} openDetails={openDetails}/>
+    {exploreLoading&&<div className="search-status" role="status">Loading music, Hindi-dubbed picks and FightZone videos…</div>}
+    {exploreError&&<div className="search-status" role="status">{exploreError}</div>}
+    <YouTubeSearchRow title="🎵 Music" items={exploreVideos.music||[]} loading={exploreLoading} error="" openPlayer={openPlayer}/>
+    <YouTubeSearchRow title="🇮🇳 Hindi Dubbed Trailers & Clips" items={exploreVideos.dubbed||[]} loading={exploreLoading} error="" openPlayer={openPlayer}/>
+    <YouTubeSearchRow title="🥊 FightZone · WWE Highlights" items={exploreVideos.fight||[]} loading={exploreLoading} error="" openPlayer={openPlayer}/>
   </section>;
 }
 
-function YouTubeSearchRow({items,loading,error,openPlayer}){
-  if(!loading&&!error&&!items.length) return null;
+function YouTubeSearchRow({items,loading,error,openPlayer,title="YouTube Search Results"}){
+  if(!loading&&!error&&!items.length)return null;
   return <section className="row-section youtube-search-section">
-    <div className="row-head"><div><span className="eyebrow">WATCH INSIDE ZXH</span><h2>YouTube Search Results</h2></div><span className="fak-powered">Embedded videos only</span></div>
-    {loading&&<p>Searching YouTube…</p>}
+    <div className="row-head"><div><span className="eyebrow">WATCH INSIDE ZXH</span><h2>{title}</h2></div><span className="fak-powered">YouTube videos</span></div>
+    {loading&&!items.length&&<p>Loading videos…</p>}
     {error&&<p className="fak-error">{error}</p>}
     {items.length>0&&<div className="mini-grid">{items.map((video,index)=><button className="movie-card" key={video.id+"-"+index} onClick={()=>openPlayer({kind:"youtube",source:"youtube",youtubeId:video.id,title:video.title,poster:video.thumbnail,channel:video.channel,duration:video.duration,description:video.description,youtubeQueue:items,youtubeIndex:index})}>
       <div className="poster"><img src={video.thumbnail||""} alt={video.title} loading="lazy"/><span className="card-play"><Play size={18} fill="currentColor"/></span></div>
@@ -428,7 +483,6 @@ function YouTubeSearchRow({items,loading,error,openPlayer}){
     </button>)}</div>}
   </section>;
 }
-
 const categoryItems=[["Trending","trending"],["Movies","movies"],["Series","series"],["Midnight","midnight"],["Anime","anime"],["Bollywood","bollywood"],["Hollywood","hollywood"],["Pakistani","pakistani"],["Korean","korean"],["Turkish","turkish"],["Action","action"],["Comedy","comedy"],["Horror","horror"],["Live TV","live"]];
 const categoryLabels=Object.fromEntries(categoryItems.map(([label,key])=>[key,label]));
 function Header({search,setSearch,submit,openSearch,open,setOpen,go,page,activeCategory,chooseCategory,theme,toggleTheme,countryCode,countryOptions,loadCountry}){
