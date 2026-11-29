@@ -994,7 +994,8 @@ function TrailerAutoPlayer({videoId,title,onClose}){
 }
 
 function PlayerScreen({entry,onBack,openDetails}){
-  const [showPlayerInfo,setShowPlayerInfo]=useState(false);\n  const [showTrailerPlayer,setShowTrailerPlayer]=useState(false);
+  const [showPlayerInfo,setShowPlayerInfo]=useState(false);
+  const [showTrailerPlayer,setShowTrailerPlayer]=useState(false);
   const [activeCastMember,setActiveCastMember]=useState(null);
   const [castWorks,setCastWorks]=useState([]);
   const [castWorksLoading,setCastWorksLoading]=useState(false);
@@ -1031,7 +1032,9 @@ function PlayerScreen({entry,onBack,openDetails}){
   const playerYear=(detail.release_date||detail.first_air_date||entry.year||"").slice(0,4);
   const playerCountry=detail.production_countries?.[0]?.name||detail.origin_country?.[0]||"";
   const playerGenre=detail.genres?.[0]?.name||entry.genre||"";
-  const playerRating=detail.vote_average||entry.rating||"";\n  const playerTrailer=detail.videos?.results?.find(v=>v.site==="YouTube"&&v.type==="Trailer"&&v.key)||detail.videos?.results?.find(v=>v.site==="YouTube"&&v.type==="Teaser"&&v.key);\n  const closeTrailerPlayer=useCallback(()=>setShowTrailerPlayer(false),[]);
+  const playerRating=detail.vote_average||entry.rating||"";
+  const playerTrailer=detail.videos?.results?.find(v=>v.site==="YouTube"&&v.type==="Trailer"&&v.key)||detail.videos?.results?.find(v=>v.site==="YouTube"&&v.type==="Teaser"&&v.key);
+  const closeTrailerPlayer=useCallback(()=>setShowTrailerPlayer(false),[]);
   const toggleMyList=()=>{
     try{
       const list=JSON.parse(localStorage.getItem("zxh-my-list")||"[]");
@@ -1126,7 +1129,8 @@ function PlayerScreen({entry,onBack,openDetails}){
     <section className="zxh-player-details">
       <div className="zxh-player-titleline"><div><h1>{playerTitle}</h1><button type="button" className="zxh-info-link" onClick={()=>setShowPlayerInfo(value=>!value)} aria-expanded={showPlayerInfo}>Info <ChevronRight size={19}/></button></div></div>
       <div className="zxh-player-meta"><span>◉</span>{playerRating&&<><span className="zxh-rating">★ {Number(playerRating).toFixed(1)}</span><i>|</i></>}{playerYear&&<><span>{playerYear}</span><i>|</i></>}{playerCountry&&<><span>{playerCountry}</span><i>|</i></>}{playerGenre&&<span>{playerGenre}</span>}</div>
-      <div className="zxh-primary-title-actions"><button type="button" className="zxh-watch-primary" onClick={()=>document.querySelector(".player-shell")?.scrollIntoView({behavior:"smooth",block:"start"})}><Play size={17} fill="currentColor"/> WATCH</button>{playerTrailer&&<button type="button" className="zxh-trailer-primary" onClick={()=>setShowTrailerPlayer(true)}><Play size={16}/> TRAILER</button>}</div>\n      <div className="zxh-player-actions">
+      <div className="zxh-primary-title-actions"><button type="button" className="zxh-watch-primary" onClick={()=>document.querySelector(".player-shell")?.scrollIntoView({behavior:"smooth",block:"start"})}><Play size={17} fill="currentColor"/> WATCH</button>{playerTrailer&&<button type="button" className="zxh-trailer-primary" onClick={()=>setShowTrailerPlayer(true)}><Play size={16}/> TRAILER</button>}</div>
+      <div className="zxh-player-actions">
         <button type="button" onClick={toggleMyList}><Plus size={21}/>{savedToList?"Added to list":"Add to list"}</button>
         <button type="button" onClick={sharePlayer}><Share2 size={21}/>Share</button>
         <button type="button" onClick={scrollToDownloads}><Download size={21}/>Download</button>
