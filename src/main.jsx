@@ -2,7 +2,7 @@
 import React, {Suspense, useEffect, useMemo, useRef, useState} from "react";
 import {
   Search, Home, Film, Tv, Heart, Clock3, UserRound, Menu, X, Play, Globe2,
-  Plus, Check, Star, ChevronRight, ChevronLeft, Info, SlidersHorizontal,
+  Plus, Check, Star, ChevronRight, ChevronLeft, Info, Share2, Download, Maximize2, SlidersHorizontal,
   Sparkles, Bookmark, History, ArrowLeft, AlertCircle, Radio, Sun, Moon
 } from "lucide-react";
 const LiveTV = React.lazy(() => import("./LiveTV.jsx"));
@@ -980,6 +980,27 @@ function PlayerScreen({entry,onBack}){
   const [server7Loading,setServer7Loading]=useState(false);
   const [server7Error,setServer7Error]=useState("");
   const [server7SelectedUrl,setServer7SelectedUrl]=useState("");
+  const [savedToList,setSavedToList]=useState(()=>{try{return JSON.parse(localStorage.getItem("zxh-my-list")||"[]").some(x=>String(x.id)===String(entry.tmdbId||entry.id));}catch{return false;}});
+  const [playerTab,setPlayerTab]=useState("for-you");
+  const playerTitle=entry.title||detail.title||detail.name||"Now Playing";
+  const playerYear=(detail.release_date||detail.first_air_date||entry.year||"").slice(0,4);
+  const playerCountry=detail.production_countries?.[0]?.name||detail.origin_country?.[0]||"";
+  const playerGenre=detail.genres?.[0]?.name||entry.genre||"";
+  const playerRating=detail.vote_average||entry.rating||"";
+  const toggleMyList=()=>{
+    try{
+      const list=JSON.parse(localStorage.getItem("zxh-my-list")||"[]");
+      const exists=list.some(x=>String(x.id)===String(entry.tmdbId||entry.id));
+      const next=exists?list.filter(x=>String(x.id)!==String(entry.tmdbId||entry.id)):[...list,{id:entry.tmdbId||entry.id,title:playerTitle,poster,media_type:entry.mediaType||"movie",addedAt:Date.now()}];
+      localStorage.setItem("zxh-my-list",JSON.stringify(next));setSavedToList(!exists);
+    }catch{setSavedToList(value=>!value);}
+  };
+  const sharePlayer=async()=>{
+    const url=window.location.href;
+    try{if(navigator.share)await navigator.share({title:playerTitle,url});else if(navigator.clipboard)await navigator.clipboard.writeText(url);}catch{}
+  };
+  const scrollToDownloads=()=>document.getElementById("zxh-player-downloads")?.scrollIntoView({behavior:"smooth",block:"center"});
+  const scrollToPlayerInfo=()=>document.getElementById("zxh-player-resources")?.scrollIntoView({behavior:"smooth",block:"center"});
   useEffect(()=>{
     if(entry.source!=="direct-servers"||entry.mediaType!=="tv")return;
     let cancelled=false;
@@ -1036,38 +1057,47 @@ function PlayerScreen({entry,onBack}){
   const downloads=Array.isArray(detail.downloads)?detail.downloads.filter(d=>d&&d.url):[];
   const poster=detail.poster||entry.poster||"";
   const embedPath="/api/fak/embed/"+entry.kind+"/"+encodeURIComponent(entry.id);
-  return <main className="player-page">
+  return <main className="player-page zxh-cinverse-player">
     <div className="player-topbar">
-      <div className="player-controls"><button className="glass-btn" onClick={onBack}><ArrowLeft size={17}/> Back to discovery</button><button className="glass-btn" onClick={togglePlayerFullscreen}><span>{isFullscreen?"Exit Fullscreen":"Fullscreen"}</span></button></div>
+      <div className="player-controls"><button className="glass-btn" onClick={onBack}><ArrowLeft size={17}/> Back</button><button className="glass-btn" onClick={togglePlayerFullscreen}><span>{isFullscreen?"Exit Fullscreen":"Fullscreen"}</span></button></div>
       <span className="fak-powered">ZXH OFFICIAL PLAYER</span>
     </div>
-    {entry.source==="direct-servers"&&<div className={"player-playback-selectors"+(entry.mediaType==="tv"?" is-series":"")} aria-label="Playback selection">
-      {entry.mediaType==="tv"&&<>
-        <label><span>SEASON SELECT</span><select value={selectedSeason} onChange={event=>setSelectedSeason(Number(event.target.value))}>{(entry.seasons||[]).map(season=><option key={season.number} value={season.number}>Season {season.number}</option>)}</select></label>
-        <label><span>EPISODE SELECT</span><select value={selectedEpisode} onChange={event=>setSelectedEpisode(Number(event.target.value))} disabled={seasonEpisodesLoading||!seasonEpisodes.length}>{seasonEpisodes.map(episode=><option key={episode.id||episode.episode_number} value={episode.episode_number}>Episode {episode.episode_number}</option>)}</select></label>
-      </>}
-      <label><span>SERVER SELECT</span><select value={activeServerIndex} onChange={event=>setActiveServerIndex(Number(event.target.value))}>{entry.servers.map((server,index)=><option key={server.id} value={index}>{server.name}</option>)}</select></label>
-      {seasonEpisodesLoading&&<small>Loading episodes…</small>}
-      {seasonEpisodesError&&<small className="series-picker-error">{seasonEpisodesError}</small>}
-    </div>}
-    <section className="player-heading">
-      {poster&&<img src={poster} alt="" loading="lazy"/>}
-      <div><span className="eyebrow">{entry.kind==="episode"?"EPISODE PLAYER":"MOVIE PLAYER"}</span><h1>{entry.title||detail.title||"Now Playing"}</h1><p>{detail.description||detail.overview||"Enjoy your selection in the ZXH OFFICIAL player."}</p></div>
-    </section>
     <section className={"player-shell"+(forceLandscape?" force-landscape":"")} ref={playerShellRef}>
-      {entry.source==="archive" ? <video ref={nativeVideoRef} className="archive-video" controls autoPlay playsInline poster={poster||undefined}><source src={entry.streamUrl} type={entry.format==="MPEG4"?"video/mp4":entry.format==="WebM"?"video/webm":undefined}/>Your browser cannot play this video format.</video> : entry.source==="youtube" ? <YouTubeAutoPlayer key={entry.youtubeId} entry={entry}/> : activeServer?.id==="7" ? (server7Loading?<div className="server7-status">Connecting to SERVER 7…</div>:server7Error?<div className="server7-status server7-error">{server7Error}</div>:server7SelectedUrl?<iframe key={server7SelectedUrl} src={server7SelectedUrl} title={entry.title||"ZXH OFFICIAL SERVER 7"} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen loading="eager" referrerPolicy="strict-origin-when-cross-origin"/>:<div className="server7-status">Choose an available source below.</div>) : <iframe key={entry.source==="direct-servers"?directEmbedUrl:embedPath} src={entry.source==="direct-servers"?directEmbedUrl:embedPath} title={entry.title||"ZXH OFFICIAL Player"} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen loading="eager" referrerPolicy="strict-origin-when-cross-origin"/>}
+      {entry.source==="archive" ? <video ref={nativeVideoRef} className="archive-video" controls autoPlay playsInline poster={poster||undefined}><source src={entry.streamUrl} type={entry.format==="MPEG4"?"video/mp4":entry.format==="WebM"?"video/webm":undefined}/>Your browser cannot play this video format.</video> : entry.source==="youtube" ? <YouTubeAutoPlayer key={entry.youtubeId} entry={entry}/> : activeServer?.id==="7" ? (server7Loading?<div className="server7-status">Connecting to SERVER 7…</div>:server7Error?<div className="server7-status server7-error">{server7Error}</div>:server7SelectedUrl?<iframe key={server7SelectedUrl} src={server7SelectedUrl} title={playerTitle} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen loading="eager" referrerPolicy="strict-origin-when-cross-origin"/>:<div className="server7-status">Choose an available source below.</div>) : <iframe key={entry.source==="direct-servers"?directEmbedUrl:embedPath} src={entry.source==="direct-servers"?directEmbedUrl:embedPath} title={playerTitle+" · ZXH OFFICIAL"} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen loading="eager" referrerPolicy="strict-origin-when-cross-origin"/>}
     </section>
-    {entry.source==="direct-servers"&&activeServer?.id==="7"&&server7Data?.streams?.length>0&&<section className="server7-source-panel"><div className="server7-panel-heading"><strong>AVAILABLE SERVERS</strong><span>{server7Data.streams.length} server(s)</span></div><div className="server7-source-list">{server7Data.streams.map((source,index)=><button type="button" key={source.name||source.url} className={server7SelectedUrl===source.url?"active":""} onClick={()=>setServer7SelectedUrl(source.url)}>SERVER 7.{index+1}<small>{server7SelectedUrl===source.url?"PLAYING":"PLAY"}</small></button>)}</div></section>}
-    {entry.source==="direct-servers"&&activeServer?.id==="7"&&server7Data?.download&&<section className="server7-download-panel"><strong>DOWNLOAD SOURCE</strong><span>{server7Data.download.title||entry.title}</span><div>{server7Data.download.download_url&&<a href={server7Data.download.download_url} target="_blank" rel="noreferrer">DOWNLOAD FILE <ChevronRight size={15}/></a>}{server7Data.download.download_page&&<a href={server7Data.download.download_page} target="_blank" rel="noreferrer">DOWNLOAD PAGE <ChevronRight size={15}/></a>}{server7Data.download.page&&<a href={server7Data.download.page} target="_blank" rel="noreferrer">SOURCE DETAILS <ChevronRight size={15}/></a>}</div></section>}
-    {entry.source==="youtube"&&<p className="youtube-note">Now playing inside ZXH OFFICIAL.</p>}
-    {entry.source!=="youtube"&&entry.source!=="archive"&&<div className="player-info-row">
-      <div><strong>Available servers</strong><span>{streams.length?streams.length+" playback option(s)":"More options may be available inside the player."}</span></div>
-      <div><strong>Downloads</strong><span>{downloads.length?downloads.length+" options":"No separate downloads available."}</span></div>
-    </div>}
-    
-    {downloads.length>0&&<section className="player-data-block"><h2>Available downloads</h2><div className="player-download-list">{downloads.map((d,i)=><a key={d.url||i} href={d.url} target="_blank" rel="noreferrer">{d.label||"Download "+(i+1)} <ChevronRight size={15}/></a>)}</div></section>}
-    <p className="player-credit">ZXH-OFFICIAL · ZULQARNAIN X HAIDER</p>
-  </main>;
+    <section className="zxh-player-details">
+      <div className="zxh-player-titleline"><div><h1>{playerTitle}</h1><span className="zxh-info-link" onClick={scrollToPlayerInfo} role="button" tabIndex={0}>Info <ChevronRight size={19}/></span></div></div>
+      <div className="zxh-player-meta"><span>◉</span>{playerRating&&<><span className="zxh-rating">★ {Number(playerRating).toFixed(1)}</span><i>|</i></>}{playerYear&&<><span>{playerYear}</span><i>|</i></>}{playerCountry&&<><span>{playerCountry}</span><i>|</i></>}{playerGenre&&<span>{playerGenre}</span>}</div>
+      <div className="zxh-player-actions">
+        <button type="button" onClick={toggleMyList}><Plus size={21}/>{savedToList?"Added to list":"Add to list"}</button>
+        <button type="button" onClick={sharePlayer}><Share2 size={21}/>Share</button>
+        <button type="button" onClick={scrollToDownloads}><Download size={21}/>Download</button>
+        <button type="button" onClick={togglePlayerFullscreen}><Maximize2 size={20}/>View</button>
+      </div>
+      <section className="zxh-player-resources" id="zxh-player-resources">
+        <div className="zxh-resource-heading"><h2>Resources</h2><span>Available playback sources</span></div>
+        {entry.source==="direct-servers"&&<div className={"player-playback-selectors"+(entry.mediaType==="tv"?" is-series":"")} aria-label="Playback selection">
+          {entry.mediaType==="tv"&&<>
+            <label><span>SEASON</span><select value={selectedSeason} onChange={event=>setSelectedSeason(Number(event.target.value))}>{(entry.seasons||[]).map(season=><option key={season.number} value={season.number}>Season {season.number}</option>)}</select></label>
+            <label><span>EPISODE</span><select value={selectedEpisode} onChange={event=>setSelectedEpisode(Number(event.target.value))} disabled={seasonEpisodesLoading||!seasonEpisodes.length}>{seasonEpisodes.map(episode=><option key={episode.id||episode.episode_number} value={episode.episode_number}>Episode {episode.episode_number}</option>)}</select></label>
+          </>}
+          <label><span>SERVER</span><select value={activeServerIndex} onChange={event=>setActiveServerIndex(Number(event.target.value))}>{entry.servers.map((server,index)=><option key={server.id} value={index}>{server.name}</option>)}</select></label>
+          {seasonEpisodesLoading&&<small>Loading episodes…</small>}
+          {seasonEpisodesError&&<small className="series-picker-error">{seasonEpisodesError}</small>}
+        </div>}
+        {entry.source==="direct-servers"&&activeServer?.id==="7"&&server7Data?.streams?.length>0&&<div className="zxh-resource-list">{server7Data.streams.map((source,index)=><button type="button" key={source.name||source.url} className={server7SelectedUrl===source.url?"active":""} onClick={()=>setServer7SelectedUrl(source.url)}><span>{source.name||"SERVER 7."+index+1}</span><small>{server7SelectedUrl===source.url?"PLAYING":"SELECT SOURCE"}</small></button>)}</div>}
+        {entry.source!=="direct-servers"&&<div className="zxh-resource-list"><button type="button" className="active"><span>{entry.source==="youtube"?"YouTube video":entry.source==="archive"?"Archive video":"Default playback source"}</span><small>SELECTED</small></button></div>}
+      </section>
+      {entry.source==="direct-servers"&&activeServer?.id==="7"&&server7Data?.download&&<section className="server7-download-panel"><strong>DOWNLOAD SOURCE</strong><span>{server7Data.download.title||playerTitle}</span><div>{server7Data.download.download_url&&<a href={server7Data.download.download_url} target="_blank" rel="noreferrer">DOWNLOAD FILE <ChevronRight size={15}/></a>}{server7Data.download.download_page&&<a href={server7Data.download.download_page} target="_blank" rel="noreferrer">DOWNLOAD PAGE <ChevronRight size={15}/></a>}{server7Data.download.page&&<a href={server7Data.download.page} target="_blank" rel="noreferrer">SOURCE DETAILS <ChevronRight size={15}/></a>}</div></section>}
+      {entry.source==="youtube"&&<p className="youtube-note">Now playing inside ZXH OFFICIAL.</p>}
+      {entry.source!=="youtube"&&entry.source!=="archive"&&<div className="player-info-row"><div><strong>Available servers</strong><span>{streams.length?streams.length+" playback option(s)":"More options may be available inside the player."}</span></div><div><strong>Downloads</strong><span>{downloads.length?downloads.length+" options":"No separate downloads available."}</span></div></div>}
+      {downloads.length>0&&<section className="player-data-block" id="zxh-player-downloads"><h2>Available downloads</h2><div className="player-download-list">{downloads.map((d,i)=><a key={d.url||i} href={d.url} target="_blank" rel="noreferrer">{d.label||"Download "+(i+1)} <ChevronRight size={15}/></a>)}</div></section>}
+      <div className="zxh-player-tabs"><button className={playerTab==="for-you"?"active":""} onClick={()=>setPlayerTab("for-you")}>For you</button><button className={playerTab==="comments"?"active":""} onClick={()=>setPlayerTab("comments")}>Comments</button></div>
+      {playerTab==="for-you"&&<div className="zxh-player-recommend-note">Discover more movies and series from ZXH OFFICIAL.</div>}
+      {playerTab==="comments"&&<div className="zxh-player-recommend-note">Comments are not available for this title yet.</div>}
+      <p className="player-credit">ZXH-OFFICIAL · ZULQARNAIN X HAIDER</p>
+    </section>
+  </main>
 }
 
 function MobileNav({page,go}){
