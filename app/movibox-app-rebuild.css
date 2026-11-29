@@ -796,7 +796,7 @@ body { margin: 0; }
 .app[data-page="search"] .moviebox-rank-copy small{color:#929796;font-size:12px;line-height:1.5}
 .app[data-page="search"] .moviebox-rank-copy small b{color:#e2b400}
 .app[data-page="search"] .moviebox-ranking-list .search-status{padding:16px 0;color:#9ba09d}
-.app[data-page="home"] .home-ranking-collection{width:calc(100% - 26px);margin:18px auto 24px}
+.app .home-ranking-collection{width:calc(100% - 26px);margin:18px auto 24px}
 .app[data-page="home"] .home-ranking-collection .ranking-head{margin-bottom:12px}
 .app[data-page="home"] .home-ranking-collection .ranking-list{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px}
 .app[data-page="home"] .home-ranking-collection .ranking-list::-webkit-scrollbar{display:none}
@@ -813,4 +813,25 @@ body { margin: 0; }
  .app[data-page="search"] .moviebox-rank-poster{width:96px;height:136px}
  .app[data-page="search"] .moviebox-rank-copy strong{font-size:15px}
  .app[data-page="home"] .home-ranking-collection .ranking-card{flex-basis:108px!important}
+}
+
+
+/* ZXH collection consistency: every shelf uses the Ranking presentation. */
+.app .home-ranking-collection{width:100%;margin:18px 0 24px}
+.app .home-ranking-collection .ranking-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.app .home-ranking-collection .ranking-head h2{margin:4px 0 0}
+.app .home-ranking-collection .ranking-list{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px}
+.app .home-ranking-collection .ranking-list::-webkit-scrollbar{display:none}
+.app .home-ranking-collection .ranking-card{flex:0 0 108px;width:108px;text-align:left;background:transparent;padding:0}
+.app .home-ranking-collection .ranking-poster{position:relative;width:108px;height:154px;overflow:hidden;border-radius:9px;background:#202328}
+.app .home-ranking-collection .ranking-poster img{width:100%;height:100%;object-fit:cover;display:block}
+.app .home-ranking-collection .ranking-title{display:block;margin-top:7px;font-size:11px;line-height:1.35;color:#f1f2f4}
+.app .all-ranking-page .home-ranking-collection .ranking-list{flex-wrap:wrap;overflow:visible;gap:18px 12px}
+.app .all-ranking-page .home-ranking-collection .ranking-card{flex-basis:108px}
+.app .all-ranking-heading{padding-top:100px}
+.app .ranking-all{display:inline-flex;align-items:center;gap:5px;padding:8px 11px;border-radius:11px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);font-size:12px;font-weight:800}
+@media(max-width:700px){
+ .app .home-ranking-collection{margin:15px 0 21px}
+ .app .home-ranking-collection .ranking-card{flex-basis:108px!important}
+ .app .all-ranking-page .home-ranking-collection .ranking-list{gap:16px 10px}
 }
