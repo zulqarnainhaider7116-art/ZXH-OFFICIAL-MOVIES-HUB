@@ -920,3 +920,19 @@ body { margin: 0; }
  .app .zxh-player-tabs{margin:24px -13px 0;padding:0 13px;gap:25px}
  .app .zxh-player-tabs button{font-size:16px}
 }
+
+
+/* Player recommendation row and details More Like This use the same collection treatment as home sections. */
+.app .zxh-player-for-you{margin:0 -24px}
+.app .zxh-player-for-you .row-section{margin:0;padding:0 24px}
+.app .details-more-like-this{padding:0!important;margin:24px 0 0!important;border:0!important;background:transparent!important}
+.app .details-more-like-this .row-section{margin:0;padding:0}
+.app .details-more-like-this .ranking-head{margin-bottom:12px}
+.app .details-more-like-this .ranking-head h2{font-size:22px}
+.app .details-more-like-this .ranking-list{padding-bottom:8px}
+.app #zxh-player-download-source,.app #zxh-player-downloads{scroll-margin-top:22px}
+@media(max-width:700px){
+ .app .zxh-player-for-you{margin:0 -13px}
+ .app .zxh-player-for-you .row-section{padding:0 13px}
+ .app .details-more-like-this .ranking-head h2{font-size:20px}
+}
