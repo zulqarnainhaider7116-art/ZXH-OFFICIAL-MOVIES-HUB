@@ -211,7 +211,13 @@ function App(){
     return ()=>{document.body.style.overflow="";window.removeEventListener("keydown",onKey)};
   },[selected]);
 
-  const go = key => { setPage(key); setMobileOpen(false); setSearch(""); setQuery(""); setBrowseFocus(""); setPlayer(null); if(key!=="category"&&key!=="live")setActiveCategory(""); window.scrollTo({top:0,behavior:"auto"}); };
+  const go = key => { window.history.pushState({zxhPage:key},"","#"+key); setPage(key); setMobileOpen(false); setSearch(""); setQuery(""); setBrowseFocus(""); setPlayer(null); if(key!=="category"&&key!=="live")setActiveCategory(""); window.scrollTo({top:0,behavior:"auto"}); };
+  useEffect(()=>{
+    if(!window.history.state?.zxhPage) window.history.replaceState({zxhPage:page},"",window.location.pathname+window.location.search);
+    const onPop=event=>{const next=event.state?.zxhPage||"home";setPage(next);setPlayer(null);setSelected(null);setMobileOpen(false);setSearch("");setQuery("");setBrowseFocus("");window.scrollTo({top:0,behavior:"auto"});};
+    window.addEventListener("popstate",onPop);
+    return()=>window.removeEventListener("popstate",onPop);
+  },[]);
   const [activeCategory,setActiveCategory]=useState("");
   const [categoryData,setCategoryData]=useState({});
   const [categoryLoading,setCategoryLoading]=useState(false);
@@ -307,8 +313,8 @@ function App(){
     finally{setCategoryLoading(false);}
   };
 
-  const openPlayer = entry => { setPlayerBackPage(page === "player" ? playerBackPage : page); setPlayer(entry); setSelected(null); setPage("player"); window.scrollTo({top:0,behavior:"auto"}); };
-  const closePlayer = () => { setPlayer(null); setPage(playerBackPage || "home"); window.scrollTo({top:0,behavior:"auto"}); };
+  const openPlayer = entry => { setPlayerBackPage(page === "player" ? playerBackPage : page); window.history.pushState({zxhPage:"player"},"","#player"); setPlayer(entry); setSelected(null); setPage("player"); window.scrollTo({top:0,behavior:"auto"}); };
+  const closePlayer = () => { if(window.history.state?.zxhPage==="player") window.history.back(); else {setPlayer(null);setPage(playerBackPage||"home");window.scrollTo({top:0,behavior:"auto"});} };
 
   const openDetails=async(item)=>{
     try{
@@ -430,7 +436,7 @@ function App(){
           {page==="country"&&countryLoading&&<p className="country-loading">Loading country collections…</p>}
           {page==="country"&&countryError&&<p className="fak-error">{countryError}</p>}
           {page==="search"&&query&&<>{searchLoading&&!(rows["Search Results"]||[]).length?<div className="search-status" role="status" aria-live="polite">Searching movies and series…</div>:null}<div className="search-results-grid">{visibleSearchResults.map((item,index)=><MovieCard key={item.media_type+"-"+item.id+"-"+index} item={item} openDetails={openDetails}/>)}</div>{!searchLoading&&!visibleSearchResults.length&&<div className="search-status" role="status">No movie or series results found for “{query}”. Try another title.</div>}{searchPage<searchTotalPages&&<button type="button" className="search-load-more" onClick={loadMoreSearch} disabled={searchMoreLoading}>{searchMoreLoading?"Loading more…":"LOAD MORE RESULTS"} <ChevronRight size={16}/></button>}</>}
-          {page!=="search"&&Object.entries(sectionData).map(([name,items])=><MovieRow key={name} title={name} items={items} openDetails={openDetails}/>) }
+          {page!=="search"&&Object.entries(sectionData).map(([name,items])=><MovieRow key={name} title={name} items={items} openDetails={openDetails} ranking={page==="home"}/>) }
           {page==="home" && <TmdbUniverse api={api} setRows={setRows} openDetails={openDetails} MovieRow={MovieRow}/>}
           {page==="search"&&query&&<YouTubeSearchRow title="YouTube Videos" items={youtubeSearchResults} loading={youtubeSearchLoading} error={youtubeSearchError} openPlayer={openPlayer}/>}
           {page==="search"&&query&&<YouTubeSearchRow title="Related Music" items={youtubeRelatedMusicResults} loading={youtubeSearchLoading} error="" openPlayer={openPlayer}/>}
@@ -478,7 +484,7 @@ function SearchLanding({recent,clearRecent,setSearch,searchNow,browseRows,explor
   return <section className="search-landing search-moviebox">
     <div className="search-chip-section">
       <div className="search-chip-heading"><h2>🔥 Everyone is searching</h2></div>
-      <div className="search-chips trending-searches">{(trending.length?trending.slice(0,4).map(titleOf):communityItems).map((term,index)=><button type="button" key={term+index} onClick={()=>pick(term)}>{term}</button>)}</div>
+      <div className="search-chips trending-searches">{(communityItems.length?communityItems:trending.slice(0,4).map(titleOf)).map((term,index)=><button type="button" key={term+index} onClick={()=>pick(term)}>{term}</button>)}</div>
     </div>
     {recent.length>0&&<div className="search-chip-section recent-searches"><div className="search-chip-heading"><h2>Recent Searches</h2><button type="button" onClick={clearRecent}>Clear <X size={14}/></button></div><div className="search-chips">{recent.map((term,index)=><button type="button" key={term+index} onClick={()=>pick(term)}>{term}</button>)}</div></div>}
     <div className="search-category-tabs moviebox-tabs" role="tablist" aria-label="Explore categories">
@@ -488,9 +494,8 @@ function SearchLanding({recent,clearRecent,setSearch,searchNow,browseRows,explor
     {activeTab==="Movie"||activeTab==="Series"||activeTab==="Short TV"?(
       <section className="moviebox-ranking-list">
         {(activeItems.length?activeItems:activeTab==="Short TV"?series:[]).slice(0,10).map((item,index)=><button type="button" className="moviebox-rank-item" key={item.id+"-"+index} onClick={()=>openDetails(item)}>
-          <span className={"moviebox-rank-number rank-"+(index+1)}>{index+1}</span>
-          <span className="moviebox-rank-poster"><img src={img(item.poster_path,"w342")} alt={titleOf(item)} loading="lazy"/></span>
-          <span className="moviebox-rank-copy"><strong>{titleOf(item)}</strong><small>🎞️ <b>★ {scoreOf(item)}</b> <i/> {yearOf(item)||"—"} <i/> {item.media_type==="tv"||item.first_air_date?"Series":"Movie"}</small></span>
+          <span className="moviebox-rank-poster"><img src={img(item.poster_path,"w342")} alt={titleOf(item)} loading="lazy"/><b className={"moviebox-rank-number rank-"+(index+1)}>{index+1}</b><small className="moviebox-lang-tag">{item.original_language==="hi"?"Hindi":item.original_language==="pa"?"Punjabi":(item.original_language||"").toUpperCase()}</small></span>
+          <span className="moviebox-rank-copy"><strong>{titleOf(item)}</strong><small>🎞️ <b>★ {scoreOf(item)}</b> <i/> {yearOf(item)||"—"} <i/> {item.media_type==="tv"||item.first_air_date?"Series":"Movie"}{item.genre_ids?.length?" · "+(item.genre_ids[0]===28?"Action":item.genre_ids[0]===18?"Drama":"Entertainment"):""}</small></span>
         </button>)}
         {!activeItems.length&&!browseLoading&&<p className="search-status">No titles available in this section yet.</p>}
       </section>
@@ -607,16 +612,25 @@ function RankingModule({api,openDetails,go}){
   </section>;
 }
 
-function MovieRow({title,items,openDetails,id}){
+function MovieRow({title,items,openDetails,id,ranking=false}){
   const [offset,setOffset]=useState(0);
   if(!items?.length) return null;
+  if(ranking) return <section className="row-section home-ranking-collection" id={id}>
+    <div className="ranking-head"><div><span className="eyebrow">COLLECTION · TOP 10</span><h2>{title}</h2></div></div>
+    <div className="ranking-list">
+      {items.slice(0,10).map((item,index)=><button type="button" className="ranking-card" key={item.id+"-"+index} onClick={()=>openDetails(item)} aria-label={"Open "+title+" rank "+(index+1)+": "+titleOf(item)}>
+        <div className="ranking-poster"><img src={img(item.poster_path,"w500")} alt={titleOf(item)} loading="lazy" decoding="async"/><span className={"ranking-number rank-"+(index+1)}>{index+1}</span><span className="ranking-score"><Star size={10} fill="currentColor"/>{scoreOf(item)}</span></div>
+        <span className="ranking-title">{titleOf(item)}</span>
+      </button>)}
+    </div>
+  </section>;
   const move=d=>setOffset(v=>Math.max(0,Math.min(Math.max(items.length-5,0),v+d)));
   return <section className="row-section" id={id}>
     <div className="row-head"><div><h2>{title}</h2></div><div className="row-controls"><button onClick={()=>move(-4)} aria-label="Previous titles"><ChevronLeft/></button><button onClick={()=>move(4)} aria-label="Next titles"><ChevronRight/></button></div></div>
     <div className="cards-viewport"><div className="cards" style={{transform:`translateX(calc(-${offset} * (var(--card-w) + var(--gap))))`}}>
       {items.map((item,i)=><MovieCard key={`${item.id}-${i}`} item={item} openDetails={openDetails}/>)}
     </div></div>
-  </section>
+  </section>;
 }
 function MovieCard({item,openDetails}){
   const isSeries=item.media_type==="tv"||!!item.first_air_date;
