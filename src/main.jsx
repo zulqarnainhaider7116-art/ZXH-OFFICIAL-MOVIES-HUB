@@ -180,7 +180,7 @@ function App(){
     if(page!=="search"||query)return;
     let active=true;
     const searchVideos=async term=>{
-      const response=await fetch("/api/youtube/search?q="+encodeURIComponent(term)+"&fallback=0");
+      const response=await fetch("/api/youtube/search?q="+encodeURIComponent(term));
       const payload=await response.json().catch(()=>({}));
       if(!response.ok||payload.error)throw new Error(payload.error?.message||payload.error||"Video discovery unavailable.");
       return Array.isArray(payload.results)?payload.results:[];
@@ -413,7 +413,7 @@ function App(){
     let config=configs[title];
     if(title==="Ranking"){
       requestTitle=tab+" Ranking";
-      config=tab==="TV Series"?["/tv/top_rated",{}]:tab==="Anime"?["/discover/tv",{with_genres:"16",with_original_language:"ja",sort_by:"vote_average.desc",vote_count_gte:"20"}]:tab==="Trending"?["/trending/all/week",{}]:["/movie/top_rated",{region:"US"}];
+      config=tab==="TV Series"?["/tv/top_rated",{}]:tab==="Anime"?["/discover/tv",{with_genres:"16",with_original_language:"ja",sort_by:"vote_average.desc","vote_count.gte":"20"}]:tab==="Trending"?["/trending/all/week",{}]:["/movie/top_rated",{region:"US"}];
       seed=[];
     }
     if(!config){setAllCollection({title:requestTitle,items:seed,loading:false,error:""});return;}
