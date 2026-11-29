@@ -48,7 +48,7 @@ function App(){
   const [query,setQuery] = useState("");
   const [searchFilter,setSearchFilter] = useState("all");
   const [searchGenre,setSearchGenre] = useState("all");
-  const [searchSort,setSearchSort] = useState("popular");
+  const [searchSort,setSearchSort] = useState("relevance");
   const [searchPage,setSearchPage] = useState(1);
   const [searchTotalPages,setSearchTotalPages] = useState(1);
   const [searchMoreLoading,setSearchMoreLoading] = useState(false);
@@ -131,7 +131,7 @@ function App(){
     const load=async()=>{
       try{
         setLoading(true); setError("");
-        const [trending,popularM,popularTV,topM,nowM,airTV,trendingM,trendingTV,hindiMovies,hindiTV,animeTV] = await Promise.all([
+        const [trending,popularM,popularTV,topM,nowM,airTV,trendingM,trendingTV,hindiMovies,hindiTV,animeTV,topTV] = await Promise.all([
           api("/trending/all/week"),
           api("/movie/popular",{region:"US"}),
           api("/tv/popular"),
@@ -142,7 +142,8 @@ function App(){
           api("/trending/tv/week"),
           api("/discover/movie",{with_original_language:"hi",region:"IN",sort_by:"popularity.desc",language:"hi-IN"}),
           api("/discover/tv",{with_original_language:"hi",sort_by:"popularity.desc",language:"hi-IN"}),
-          api("/discover/tv",{with_genres:"16",with_original_language:"ja",sort_by:"popularity.desc"})
+          api("/discover/tv",{with_genres:"16",with_original_language:"ja",sort_by:"popularity.desc"}),
+          api("/tv/top_rated")
         ]);
         const clean=a=>a.results?.filter(x=>x.poster_path) || [];
         const trend=clean(trending);
@@ -161,7 +162,8 @@ function App(){
           "On Air":clean(airTV),
           "Hindi Movies":clean(hindiMovies),
           "Hindi Series":clean(hindiTV),
-          "Anime":clean(animeTV)
+          "Anime":clean(animeTV),
+          "Top Rated Series":clean(topTV)
         });
       }catch(e){setError(e.message || "Unable to load movies.");}
       finally{setLoading(false);}
@@ -317,7 +319,7 @@ function App(){
     e?.preventDefault();
     const q=(value??search).trim(); if(!q) return;
     setRecentSearches(current=>{const next=[q,...current.filter(x=>x.toLowerCase()!==q.toLowerCase())].slice(0,8);localStorage.setItem("zxh-recent-searches",JSON.stringify(next));return next;});
-    setLoading(true); setSearchLoading(true); setError(""); setPage("search"); setQuery(q); setSearchFilter("all"); setSearchGenre("all"); setSearchSort("popular"); setSearchPage(1); setSearchTotalPages(1);
+    setLoading(true); setSearchLoading(true); setError(""); setPage("search"); setQuery(q); setSearchFilter("all"); setSearchGenre("all"); setSearchSort("relevance"); setSearchPage(1); setSearchTotalPages(1);
     setYoutubeSearchLoading(true); setYoutubeSearchError(""); setYoutubeSearchResults([]); setYoutubeRelatedMusicResults([]); setYoutubeRelatedVideoResults([]);
     window.scrollTo({top:0,behavior:"auto"});
     const youtubeRequest=term=>fetch("/api/youtube/search?q="+encodeURIComponent(term)).then(async response=>{
@@ -325,15 +327,20 @@ function App(){
       if(!response.ok||payload.error)throw new Error(payload.error?.message||payload.error||"YouTube search failed.");
       return Array.isArray(payload.results)?payload.results:[];
     });
-    const [tmdbResult,youtubeResult,musicResult,relatedVideoResult]=await Promise.allSettled([
+    const [tmdbResult,hiTmdbResult,youtubeResult,musicResult,relatedVideoResult]=await Promise.allSettled([
       api("/search/multi",{query:q,include_adult:"false"}),
+      api("/search/multi",{query:q,include_adult:"false",language:"hi-IN"}),
       youtubeRequest(q),
       youtubeRequest(q+" soundtrack songs official music"),
       youtubeRequest(q+" official video clips trailer")
     ]);
     if(tmdbResult.status==="fulfilled"){
       const data=tmdbResult.value;
-      const results=data.results?.filter(x=>(x.media_type==="movie"||x.media_type==="tv")&&x.poster_path)||[];
+      const primary=data.results?.filter(x=>(x.media_type==="movie"||x.media_type==="tv")&&x.poster_path)||[];
+      const localized=hiTmdbResult.status==="fulfilled"?(hiTmdbResult.value.results||[]).filter(x=>(x.media_type==="movie"||x.media_type==="tv")&&x.poster_path):[];
+      const seen=new Set(primary.map(item=>String(item.media_type)+":"+item.id));
+      const localizedUnique=localized.filter(item=>{const key=String(item.media_type)+":"+item.id;if(seen.has(key))return false;seen.add(key);return true;});
+      const results=[...primary,...localizedUnique];
       setRows(r=>({...r,"Search Results":results}));
       setSearchTotalPages(Math.min(Number(data.total_pages||1),500));
     }else{
@@ -389,6 +396,7 @@ function App(){
       const genreMatch=searchGenre==="all"||(item.genre_ids||[]).includes(Number(searchGenre));
       return typeMatch&&genreMatch;
     });
+    if(searchSort==="relevance")return items;
     return items.sort((a,b)=>searchSort==="latest"?String(b.release_date||b.first_air_date||"").localeCompare(String(a.release_date||a.first_air_date||"")):searchSort==="rating"?Number(b.vote_average||0)-Number(a.vote_average||0):Number(b.popularity||0)-Number(a.popularity||0));
   },[rows,searchFilter,searchGenre,searchSort]);
 
@@ -404,7 +412,7 @@ function App(){
         {(page==="home"||page==="movie"||page==="tv"||page==="category") && (page==="home"?hero:page==="movie"?movieHero:page==="tv"?seriesHero:Object.values(categoryData).flat().find(x=>x?.backdrop_path)) && <Hero item={page==="home"?hero:page==="movie"?movieHero:page==="tv"?seriesHero:Object.values(categoryData).flat().find(x=>x?.backdrop_path)} openDetails={openDetails} toggleWatch={toggleWatch} saved={isSaved((page==="home"?hero:page==="movie"?movieHero:page==="tv"?seriesHero:Object.values(categoryData).flat().find(x=>x?.backdrop_path)).id)} onBrowse={go}/>}
         <main className={["home","movie","tv"].includes(page) ? "content home-content":"content"}>
           {page==="home" && <RankingModule api={api} openDetails={openDetails} go={go}/> }
-          {page==="search" && (query ? <><div className="page-head search-results-head"><div><span className="eyebrow">MOVIEBOX · EXPLORE</span><h1>Filter, Explore and Search</h1><p>Results for “{query}” · {(rows["Search Results"]||[]).length} titles</p></div><button className="glass-btn" onClick={()=>go("home")}><ArrowLeft size={16}/> Home</button></div><div className="search-filter-bar" role="group" aria-label="Content type"><button type="button" className={searchFilter==="all"?"active":""} onClick={()=>setSearchFilter("all")}>All <span>{(rows["Search Results"]||[]).length}</span></button><button type="button" className={searchFilter==="movie"?"active":""} onClick={()=>setSearchFilter("movie")}>Movie <span>{(rows["Search Results"]||[]).filter(x=>x.media_type==="movie").length}</span></button><button type="button" className={searchFilter==="tv"?"active":""} onClick={()=>setSearchFilter("tv")}>Series <span>{(rows["Search Results"]||[]).filter(x=>x.media_type==="tv").length}</span></button><button type="button" className={searchFilter==="anime"?"active":""} onClick={()=>setSearchFilter("anime")}>Anime <span>{(rows["Search Results"]||[]).filter(x=>(x.genre_ids||[]).includes(16)).length}</span></button></div><div className="search-genre-bar" role="group" aria-label="Genre filters"><span>GENRE</span>{[["all","All"],["28","Action"],["35","Comedy"],["18","Drama"],["99","Documentary"],["27","Horror"],["53","Thriller"]].map(([id,label])=><button type="button" key={id} className={searchGenre===id?"active":""} onClick={()=>setSearchGenre(id)}>{label}</button>)}</div><div className="search-sort-bar" role="group" aria-label="Sort results"><button type="button" className={searchSort==="popular"?"active":""} onClick={()=>setSearchSort("popular")}>For you</button><button type="button" className={searchSort==="latest"?"active":""} onClick={()=>setSearchSort("latest")}>Latest</button><button type="button" className={searchSort==="rating"?"active":""} onClick={()=>setSearchSort("rating")}>Rating</button></div></> : <SearchLanding recent={recentSearches} clearRecent={()=>{setRecentSearches([]);localStorage.removeItem("zxh-recent-searches");}} setSearch={setSearch} searchNow={term=>doSearch(null,term)} browseRows={rows} exploreVideos={youtubeExploreVideos} exploreLoading={youtubeExploreLoading} exploreError={youtubeExploreError} openDetails={openDetails} openPlayer={openPlayer}/> )}
+          {page==="search" && (query ? <><div className="page-head search-results-head"><div><span className="eyebrow">MOVIEBOX · EXPLORE</span><h1>Filter, Explore and Search</h1><p>Results for “{query}” · {(rows["Search Results"]||[]).length} titles</p></div><button className="glass-btn" onClick={()=>go("home")}><ArrowLeft size={16}/> Home</button></div><div className="search-filter-bar" role="group" aria-label="Content type"><button type="button" className={searchFilter==="all"?"active":""} onClick={()=>setSearchFilter("all")}>All <span>{(rows["Search Results"]||[]).length}</span></button><button type="button" className={searchFilter==="movie"?"active":""} onClick={()=>setSearchFilter("movie")}>Movie <span>{(rows["Search Results"]||[]).filter(x=>x.media_type==="movie").length}</span></button><button type="button" className={searchFilter==="tv"?"active":""} onClick={()=>setSearchFilter("tv")}>Series <span>{(rows["Search Results"]||[]).filter(x=>x.media_type==="tv").length}</span></button><button type="button" className={searchFilter==="anime"?"active":""} onClick={()=>setSearchFilter("anime")}>Anime <span>{(rows["Search Results"]||[]).filter(x=>(x.genre_ids||[]).includes(16)).length}</span></button></div><div className="search-genre-bar" role="group" aria-label="Genre filters"><span>GENRE</span>{[["all","All"],["28","Action"],["35","Comedy"],["18","Drama"],["99","Documentary"],["27","Horror"],["53","Thriller"]].map(([id,label])=><button type="button" key={id} className={searchGenre===id?"active":""} onClick={()=>setSearchGenre(id)}>{label}</button>)}</div><div className="search-sort-bar" role="group" aria-label="Sort results"><button type="button" className={searchSort==="relevance"?"active":""} onClick={()=>setSearchSort("relevance")}>Best match</button><button type="button" className={searchSort==="popular"?"active":""} onClick={()=>setSearchSort("popular")}>For you</button><button type="button" className={searchSort==="latest"?"active":""} onClick={()=>setSearchSort("latest")}>Latest</button><button type="button" className={searchSort==="rating"?"active":""} onClick={()=>setSearchSort("rating")}>Rating</button></div></> : <SearchLanding recent={recentSearches} clearRecent={()=>{setRecentSearches([]);localStorage.removeItem("zxh-recent-searches");}} setSearch={setSearch} searchNow={term=>doSearch(null,term)} browseRows={rows} exploreVideos={youtubeExploreVideos} exploreLoading={youtubeExploreLoading} exploreError={youtubeExploreError} browseLoading={loading} openDetails={openDetails} openPlayer={openPlayer}/> )}
           {page==="list" && <PageTitle icon={<Heart/>} title="My List" text="Your saved cinematic picks."/>}
           {page==="history" && <PageTitle icon={<History/>} title="History" text="Recently explored titles."/>}
           {page==="category" && <div className="page-head category-page-head"><div><span className="eyebrow">ZXH COLLECTION</span><h1>{categoryLabels[activeCategory]||"Trending"}</h1><p>{activeCategory==="midnight"?"Explore late-night movies and TV-MA series, with each title listed only once.":activeCategory==="series"?"Discover trending TV shows, web series, popular seasons and top-rated series.":"Explore separate trending, popular and top-rated picks in this collection."}</p></div></div>}
@@ -449,7 +457,7 @@ function SearchTopBar({search,setSearch,submit,onBack}){
   return <div className="search-screen-topbar"><button type="button" onClick={onBack} aria-label="Back"><ArrowLeft/></button><form className="search-screen-input" role="search" onSubmit={submit}><Search size={20}/><input autoFocus value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search movies, series, actors…"/>{search&&<button type="button" aria-label="Clear search" onClick={()=>setSearch("")}><X size={16}/></button>}<button className="search-submit" type="submit">Search</button></form></div>;
 }
 
-function SearchLanding({recent,clearRecent,setSearch,searchNow,browseRows,exploreVideos,exploreLoading,exploreError,openDetails,openPlayer}){
+function SearchLanding({recent,clearRecent,setSearch,searchNow,browseRows,exploreVideos,exploreLoading,exploreError,browseLoading,openDetails,openPlayer}){
   const trendingItems=(browseRows["Trending This Week"]||[]).slice(0,10);
   const pick=value=>{setSearch(value);searchNow(value);};
   return <section className="search-landing">
@@ -457,9 +465,16 @@ function SearchLanding({recent,clearRecent,setSearch,searchNow,browseRows,explor
     {recent.length>0&&<div className="search-chip-section"><div className="search-chip-heading"><h2>Recent Searches</h2><button type="button" onClick={clearRecent}>Clear <X size={14}/></button></div><div className="search-chips">{recent.map((term,index)=><button type="button" key={term+index} onClick={()=>pick(term)}>{term}</button>)}</div></div>}
     <div className="search-chip-section"><div className="search-chip-heading"><h2>🔥 Everyone is searching</h2><span className="fak-powered">TRENDING NOW</span></div><div className="search-chips trending-searches">{trendingItems.map(item=><button type="button" key={item.id+"-"+item.media_type} onClick={()=>pick(titleOf(item))}>{titleOf(item)}</button>)}</div></div>
     <div className="search-category-tabs"><span>✦</span><button className="active" type="button" onClick={()=>pick("trending")}>Trending</button><button type="button" onClick={()=>pick("popular movies")}>Movies</button><button type="button" onClick={()=>pick("popular TV series")}>TV Series</button><button type="button" onClick={()=>pick("anime")}>Anime</button><button type="button" onClick={()=>pick("Hindi dubbed movies")}>Hindi</button><button type="button" onClick={()=>pick("WWE highlights")}>FightZone</button></div>
+    {browseLoading&&!trendingItems.length&&<div className="search-status" role="status">Loading trending movies and series…</div>}
     <MovieRow title="🔥 Trending Now" items={browseRows["Trending This Week"]||[]} openDetails={openDetails}/>
     <MovieRow title="🎬 Trending Movies" items={browseRows["Trending Movies"]||[]} openDetails={openDetails}/>
-    <MovieRow title="📺 TV Series & Web Shows" items={browseRows["Trending Series"]||[]} openDetails={openDetails}/>
+    <MovieRow title="⭐ Popular Movies" items={browseRows["Popular Movies"]||[]} openDetails={openDetails}/>
+    <MovieRow title="🏆 Top Rated Movies" items={browseRows["Top Rated"]||[]} openDetails={openDetails}/>
+    <MovieRow title="🍿 Now Playing" items={browseRows["Now Playing"]||[]} openDetails={openDetails}/>
+    <MovieRow title="📺 Trending TV Series" items={browseRows["Trending Series"]||[]} openDetails={openDetails}/>
+    <MovieRow title="🌟 Popular TV Series" items={browseRows["Popular Series"]||[]} openDetails={openDetails}/>
+    <MovieRow title="🏅 Top Rated TV Series" items={browseRows["Top Rated Series"]||[]} openDetails={openDetails}/>
+    <MovieRow title="📡 Currently Airing" items={browseRows["On Air"]||[]} openDetails={openDetails}/>
     <MovieRow title="🇮🇳 Hindi Movies" items={browseRows["Hindi Movies"]||[]} openDetails={openDetails}/>
     <MovieRow title="🇮🇳 Hindi TV Series" items={browseRows["Hindi Series"]||[]} openDetails={openDetails}/>
     <MovieRow title="🎌 Anime" items={browseRows["Anime"]||[]} openDetails={openDetails}/>
