@@ -12,7 +12,8 @@ const IMG_BASE = "https://image.tmdb.org/t/p";
 
 const api = async (path, params={}) => {
   const qs = new URLSearchParams({language:"en-US", ...params});
-  const apiBase = window.__ZXH_API_BASE__ || "";\n  const res = await fetch(`${apiBase}/api/tmdb${path}?${qs}`);
+  const apiBase = window.__ZXH_API_BASE__ || "";
+  const res = await fetch(`${apiBase}/api/tmdb${path}?${qs}`);
   if(!res.ok) throw new Error(`TMDB request failed (${res.status})`);
   return res.json();
 };
@@ -54,7 +55,19 @@ function App(){
   const [error,setError] = useState("");
   const [selected,setSelected] = useState(null);
   const [player,setPlayer] = useState(null);
-  const [playerBackPage,setPlayerBackPage] = useState("home");\n  const nativeBackRef=useRef({page:"home",selected:null,player:null,playerBackPage:"home"});\n  nativeBackRef.current={page,selected,player,playerBackPage};\n  useEffect(()=>{\n    const onNativeBack=event=>{\n      const current=nativeBackRef.current;\n      if(current.selected){setSelected(null);event.preventDefault();return;}\n      if(current.player){if(window.history.state?.zxhPage==="player")window.history.back();else{setPlayer(null);setPage(current.playerBackPage||"home");}event.preventDefault();return;}\n      if(current.page!=="home"){if(window.history.state?.zxhPage===current.page)window.history.back();else{setPage("home");window.history.replaceState({zxhPage:"home"},"","#home");}event.preventDefault();}\n    };\n    window.addEventListener("zxh-native-back",onNativeBack);\n    return()=>window.removeEventListener("zxh-native-back",onNativeBack);\n  },[]);
+  const [playerBackPage,setPlayerBackPage] = useState("home");
+  const nativeBackRef=useRef({page:"home",selected:null,player:null,playerBackPage:"home"});
+  nativeBackRef.current={page,selected,player,playerBackPage};
+  useEffect(()=>{
+    const onNativeBack=event=>{
+      const current=nativeBackRef.current;
+      if(current.selected){setSelected(null);event.preventDefault();return;}
+      if(current.player){if(window.history.state?.zxhPage==="player")window.history.back();else{setPlayer(null);setPage(current.playerBackPage||"home");}event.preventDefault();return;}
+      if(current.page!=="home"){if(window.history.state?.zxhPage===current.page)window.history.back();else{setPage("home");window.history.replaceState({zxhPage:"home"},"","#home");}event.preventDefault();}
+    };
+    window.addEventListener("zxh-native-back",onNativeBack);
+    return()=>window.removeEventListener("zxh-native-back",onNativeBack);
+  },[]);
   const [heroTrailer,setHeroTrailer]=useState(null);
   const [search,setSearch] = useState("");
   const [browseFocus,setBrowseFocus] = useState("");
