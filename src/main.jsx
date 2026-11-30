@@ -644,7 +644,7 @@ function App(){
         <button id="installBtn" type="button" className="btn dark install-main" onClick={installApp}>INSTALL APP <b>↓</b></button>
         <button id="installLater" type="button" className="install-later" onClick={dismissInstallPrompt}>NOT NOW</button>
       </div>
-    </div>
+    </div>}
   </div>
 }
 
@@ -1206,7 +1206,6 @@ function PlayerScreen({entry,onBack,openDetails}){
         {entry.source==="direct-servers"&&activeServer?.id==="7"&&server7Data?.streams?.length>0&&<div className="zxh-resource-list">{server7Data.streams.map((source,index)=><button type="button" key={source.name||source.url} className={server7SelectedUrl===source.url?"active":""} onClick={()=>setServer7SelectedUrl(source.url)}><span>{source.name||"SERVER 7."+index+1}</span><small>{server7SelectedUrl===source.url?"PLAYING":"SELECT SOURCE"}</small></button>)}</div>}
         
       </section>
-      {entry.source==="direct-servers"&&activeServer?.id==="7"&&server7Data?.download&&(server7Data.download.download_url||server7Data.download.download_page)&&<section className="server7-download-panel" id="zxh-player-download-source"><a href={server7Data.download.download_url||server7Data.download.download_page} download={server7Data.download.filename||undefined} onClick={()=>queueDownload({url:server7Data.download.download_url||server7Data.download.download_page,filename:server7Data.download.filename,label:"SERVER 7"})}>DOWNLOAD <Download size={16}/></a></section>}
       {entry.source==="youtube"&&<p className="youtube-note">Now playing inside ZXH OFFICIAL.</p>}
       
       {downloads.length>0&&<section className="player-data-block zxh-player-downloads" id="zxh-player-downloads"><div className="player-download-list">{downloads.map((d,i)=><a key={d.url||i} href={d.url} download={d.filename||undefined} onClick={()=>queueDownload({url:d.url,filename:d.filename,label:d.label||"Download "+(i+1)})}>{d.label||"Download "+(i+1)} <Download size={16}/></a>)}</div></section>}
@@ -1257,8 +1256,5 @@ function DownloadsScreen({onBrowse,recommendations=[],openDetails}){
 
 function MobileNav({page,go}){
  return <nav className="mobile-nav glass">{navItems.filter(([,Icon,key])=>["home","movie","tv","live","downloads"].includes(key)).map(([label,Icon,key])=><button className={page===key?"active":""} key={key} onClick={()=>go(key)}><Icon size={19}/><span>{label}</span></button>)}</nav>
-}
-function Footer(){
- return <footer><div className="footer-brand"><span className="brand-mark">Z</span><div><strong>ZXH OFFICIAL OTT</strong><small>GLOBAL MOVIES · SERIES · LIVE TV</small></div></div><p>A cinematic home for movies, series and live television. Discover your next favourite, build your personal watchlist and return to the stories you love — crafted with care by ZXH OFFICIAL.</p><span>© {new Date().getFullYear()} ZXH OFFICIAL</span></footer>
 }
 export default App;
