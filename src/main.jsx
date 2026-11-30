@@ -2,7 +2,7 @@
 import React, {Suspense, useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {
   Search, Home, Film, Tv, Heart, Clock3, UserRound, Menu, X, Play, Globe2,
-  Plus, Check, Star, ChevronRight, ChevronLeft, Info, Share2, Download, Maximize2, SlidersHorizontal,
+  Plus, Check, Star, ChevronRight, ChevronLeft, Info, Share2, Download, Maximize2, SlidersHorizontal, Clapperboard,
   Sparkles, Bookmark, History, ArrowLeft, AlertCircle, Radio, Sun, Moon
 } from "lucide-react";
 const LiveTV = React.lazy(() => import("./LiveTV.jsx"));
@@ -806,9 +806,9 @@ function Details({item,close,toggleWatch,saved,openDetails,openPlayer}){
       const kind=item.media_type==="tv"?"all":"movie";
       const response=await fetch("/api/fak/search?q="+encodeURIComponent(titleOf(item))+"&type="+kind);
       const contentType=response.headers.get("content-type")||"";
-      if(!contentType.includes("application/json")) throw new Error("Movies API returned "+(contentType||"an unknown response")+" (HTTP "+response.status+"). The upstream provider may be blocking the request.");
+      if(!contentType.includes("application/json")) throw new Error("Movie source returned "+(contentType||"an unknown response")+" (HTTP "+response.status+"). The upstream provider may be blocking the request.");
       const payload=await response.json();
-      if(!response.ok||payload.error) throw new Error(payload.error?.message||"ZXH-OFFICIAL LAB CREW API search failed.");
+      if(!response.ok||payload.error) throw new Error(payload.error?.message||"Movie library search failed.");
       const allResults=payload.data?.results||[];
       const results=item.media_type==="tv"?allResults.filter(x=>x.type==="series"||x.type==="anime"):allResults.filter(x=>x.type==="movie");
       setFakResults(results);
@@ -823,7 +823,7 @@ function Details({item,close,toggleWatch,saved,openDetails,openPlayer}){
       try{
         const response=await fetch("/api/fak/series/"+encodeURIComponent(result.id));
         const contentType=response.headers.get("content-type")||"";
-        if(!contentType.includes("application/json")) throw new Error("Movie API route is not responding with JSON yet. Please retry after deployment.");
+        if(!contentType.includes("application/json")) throw new Error("The movie source is temporarily unavailable. Please retry after deployment. Please retry after deployment.");
         const payload=await response.json();
         if(!response.ok||payload.error) throw new Error(payload.error?.message||"Could not load series episodes.");
         const detail=payload.data||payload.result||payload;
@@ -923,7 +923,7 @@ function Details({item,close,toggleWatch,saved,openDetails,openPlayer}){
       </div>
       <div className="details-body">
         {activeSource==="fak"&&(fakLoading||fakError||fakResults.length>0||fakEpisodes.length>0||fakPlayer)&&<div className="detail-block fak-block">
-          <div className="trailer-heading"><div><h3>ZXH OFFICIAL PLAYER</h3><span className="fak-powered">Available playback sources</span></div>{fakResults.length>0&&<button className="glass-btn" onClick={()=>{setFakResults([]);setFakEpisodes([]);setFakPlayer(null);setFakError("");}}>Reset</button>}</div>
+          <div className="trailer-heading"><div><h3>ZXH OFFICIAL PLAYER</h3><span className="fak-powered">Powered by FAK LABS</span></div>{fakResults.length>0&&<button className="glass-btn" onClick={()=>{setFakResults([]);setFakEpisodes([]);setFakPlayer(null);setFakError("");}}>Reset</button>}</div>
           {fakLoading&&<p>Searching available sources…</p>}
           {fakError&&<p className="fak-error">{fakError}</p>}
           {fakResults.length>0&&<div className="fak-results">{fakResults.map((result,index)=><button className="fak-result" key={result.id||index} onClick={()=>chooseFakResult(result)}><img src={result.image||""} alt="" loading="lazy"/><span><strong>{result.title}</strong><small>{result.year||"Year unavailable"} · {result.type} {result.views?"· "+result.views+" views":""}</small></span><ChevronRight size={18}/></button>)}</div>}
