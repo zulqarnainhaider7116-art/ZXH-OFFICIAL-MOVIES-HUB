@@ -386,13 +386,24 @@ function App(){
     e?.preventDefault();
     const q=(value??search).trim();
     if(!q)return;
+    const normalized=q.toLowerCase().replace(/\\[[^\\]]*\\]/g," ").replace(/[^a-z0-9\\s-]/g," ").replace(/\\s+/g," ").trim();
+    const categoryIntent=(()=>{
+      const movieOnly=/\\bmovies?\\b/.test(normalized);
+      const seriesOnly=/\\b(series|shows?|dramas?|kdrama|k-drama)\\b/.test(normalized);
+      if(/\\b(korean|korea|kdrama|k-drama)\\b/.test(normalized))return {label:"Korean",requests:seriesOnly&&!movieOnly?[["/discover/tv",{with_original_language:"ko",sort_by:"popularity.desc"}]]:movieOnly?[["/discover/movie",{with_original_language:"ko",sort_by:"popularity.desc"}]]:[["/discover/movie",{with_original_language:"ko",sort_by:"popularity.desc"}],["/discover/tv",{with_original_language:"ko",sort_by:"popularity.desc"}]]};
+      if(/\\b(hollywood|american)\\b/.test(normalized))return {label:"Hollywood",requests:seriesOnly?[["/discover/tv",{with_original_language:"en",with_origin_country:"US",sort_by:"popularity.desc"}]]:movieOnly?[["/discover/movie",{with_original_language:"en",region:"US",sort_by:"popularity.desc"}]]:[["/discover/movie",{with_original_language:"en",region:"US",sort_by:"popularity.desc"}],["/discover/tv",{with_original_language:"en",with_origin_country:"US",sort_by:"popularity.desc"}]]};
+      if(/\\b(bollywood|hindi)\\b/.test(normalized))return {label:"Hindi",requests:seriesOnly?[["/discover/tv",{with_original_language:"hi",sort_by:"popularity.desc"}]]:movieOnly?[["/discover/movie",{with_original_language:"hi",region:"IN",sort_by:"popularity.desc"}]]:[["/discover/movie",{with_original_language:"hi",region:"IN",sort_by:"popularity.desc"}],["/discover/tv",{with_original_language:"hi",sort_by:"popularity.desc"}]]};
+      if(/\\b(pakistani|pakistan)\\b/.test(normalized))return {label:"Pakistani",requests:seriesOnly?[["/discover/tv",{with_original_language:"ur",sort_by:"popularity.desc"}]]:movieOnly?[["/discover/movie",{with_original_language:"ur",sort_by:"popularity.desc"}]]:[["/discover/movie",{with_original_language:"ur",sort_by:"popularity.desc"}],["/discover/tv",{with_original_language:"ur",sort_by:"popularity.desc"}]]};
+      if(/\\b(turkish|turkey)\\b/.test(normalized))return {label:"Turkish",requests:seriesOnly?[["/discover/tv",{with_original_language:"tr",sort_by:"popularity.desc"}]]:movieOnly?[["/discover/movie",{with_original_language:"tr",sort_by:"popularity.desc"}]]:[["/discover/movie",{with_original_language:"tr",sort_by:"popularity.desc"}],["/discover/tv",{with_original_language:"tr",sort_by:"popularity.desc"}]]};
+      if(/\\b(anime|japanese)\\b/.test(normalized))return {label:"Anime",requests:[["/discover/movie",{with_genres:"16",with_original_language:"ja",sort_by:"popularity.desc"}],["/discover/tv",{with_genres:"16",with_original_language:"ja",sort_by:"popularity.desc"}]]};
+      const genres={action:"28",comedy:"35",horror:"27",romance:"10749",thriller:"53",animation:"16",documentary:"99",crime:"80",fantasy:"14",sci-fi:"878"};
+      const genre=Object.keys(genres).find(name=>new RegExp("\\\\b"+name+"\\\\b").test(normalized));
+      if(genre)return {label:genre[0].toUpperCase()+genre.slice(1),requests:seriesOnly?[["/discover/tv",{with_genres:genres[genre],sort_by:"popularity.desc"}]]:movieOnly?[["/discover/movie",{with_genres:genres[genre],sort_by:"popularity.desc"}]]:[["/discover/movie",{with_genres:genres[genre],sort_by:"popularity.desc"}],["/discover/tv",{with_genres:genres[genre],sort_by:"popularity.desc"}]]};
+      return null;
+    })();
     const browseAliases={trending:"shelf-trending",hot:"shelf-trending",popular:"shelf-trending",movie:"shelf-movies",movies:"shelf-movies",tv:"shelf-series",series:"shelf-series","tv series":"shelf-series","tv shows":"shelf-series",shorttv:"shelf-shorttv","short tv":"shelf-shorttv",anime:"shelf-anime",hindi:"shelf-hindi","hindi movies":"shelf-hindi","hindi dubbed":"shelf-hindi-dubbed","hindi dubbed movies":"shelf-hindi-dubbed",music:"shelf-music",songs:"shelf-music",wwe:"shelf-fightzone",wrestling:"shelf-fightzone",fight:"shelf-fightzone",fightzone:"shelf-fightzone"};
     const browseTarget=browseAliases[q.toLowerCase()];
     if(browseTarget){
-      if(page!=="search")window.history.pushState({zxhPage:"search"},"","#search");
-      setPage("search");setQuery("");setSearch(q);setBrowseFocus(browseTarget);
-      setSearchLoading(false);setYoutubeSearchLoading(false);window.scrollTo({top:0,behavior:"auto"});return;
-    }
     setBrowseFocus("");
     setRecentSearches(current=>{const next=[q,...current.filter(x=>x.toLowerCase()!==q.toLowerCase())].slice(0,8);localStorage.setItem("zxh-recent-searches",JSON.stringify(next));return next;});
     if(page!=="search")window.history.pushState({zxhPage:"search"},"","#search");
@@ -406,30 +417,41 @@ function App(){
       if(!response.ok||payload.error)throw new Error(payload.error?.message||payload.error||"YouTube search failed.");
       return Array.isArray(payload.results)?payload.results:[];
     });
-    // YouTube discovery runs independently so a slow video provider cannot block TMDB search results.
-    Promise.allSettled([
-      youtubeRequest(q,true),
-      youtubeRequest(q+" soundtrack songs official music"),
-      youtubeRequest(q+" official video clips trailer")
-    ]).then(results=>{
-      setYoutubeSearchResults(results[0].status==="fulfilled"?results[0].value:[]);
-      if(results[0].status==="rejected")setYoutubeSearchError(results[0].reason?.message||"YouTube search is unavailable.");
-      setYoutubeRelatedMusicResults(results[1].status==="fulfilled"?results[1].value:[]);
-      setYoutubeRelatedVideoResults(results[2].status==="fulfilled"?results[2].value:[]);
+    // Video results are supplementary; category searches stay focused on movie/series catalogues.
+    if(!categoryIntent){
+      Promise.allSettled([
+        youtubeRequest(q,true),
+        youtubeRequest(q+" soundtrack songs official music"),
+        youtubeRequest(q+" official video clips trailer")
+      ]).then(results=>{
+        setYoutubeSearchResults(results[0].status==="fulfilled"?results[0].value:[]);
+        if(results[0].status==="rejected")setYoutubeSearchError(results[0].reason?.message||"YouTube search is unavailable.");
+        setYoutubeRelatedMusicResults(results[1].status==="fulfilled"?results[1].value:[]);
+        setYoutubeRelatedVideoResults(results[2].status==="fulfilled"?results[2].value:[]);
+        setYoutubeSearchLoading(false);
+      });
+    }else{
+      setYoutubeSearchResults([]);setYoutubeRelatedMusicResults([]);setYoutubeRelatedVideoResults([]);
       setYoutubeSearchLoading(false);
-    });
+    }
     try{
-      // Strip optional language labels such as "[Hindi]" before provider lookup.
-      const cleanQuery=q.replace(/\\s*\\[(?:hindi|english|urdu|tamil|telugu|malayalam|kannada|bengali|punjabi|dubbed|subbed)\\]\\s*/ig," ").replace(/\\s+/g," ").trim();
-      const terms=[...new Set([q,cleanQuery].filter(Boolean))];
-      const attempts=await Promise.allSettled([
-        ...terms.map(term=>api("/search/multi",{query:term,include_adult:"false"})),
-        ...terms.map(term=>api("/search/multi",{query:term,include_adult:"false",language:"hi-IN"})),
-        ...terms.map(term=>api("/search/tv",{query:term,include_adult:"false"}))
-      ]);
-      const successful=attempts.filter(x=>x.status==="fulfilled").map(x=>x.value);
-      if(!successful.length)throw attempts.find(x=>x.status==="rejected")?.reason||new Error("Search failed.");
-      const collected=successful.flatMap(data=>(data.results||[]).map(item=>({...item,media_type:item.media_type||"tv"})));
+      let successful=[];
+      if(categoryIntent){
+        const discovered=await Promise.all(categoryIntent.requests.map(([path,params])=>api(path,params)));
+        successful=discovered;
+      }else{
+        // Remove bracketed language hints before querying the catalogue, while retaining the original title query.
+        const cleanQuery=q.replace(/\s*\[(?:hindi|english|urdu|tamil|telugu|malayalam|kannada|bengali|punjabi|dubbed|subbed)\]\s*/ig," ").replace(/\s+/g," ").trim();
+        const terms=[...new Set([q,cleanQuery].filter(Boolean))];
+        const attempts=await Promise.allSettled([
+          ...terms.map(term=>api("/search/multi",{query:term,include_adult:"false"})),
+          ...terms.map(term=>api("/search/multi",{query:term,include_adult:"false",language:"hi-IN"})),
+          ...terms.map(term=>api("/search/tv",{query:term,include_adult:"false"}))
+        ]);
+        successful=attempts.filter(x=>x.status==="fulfilled").map(x=>x.value);
+        if(!successful.length)throw attempts.find(x=>x.status==="rejected")?.reason||new Error("Search failed.");
+      }
+      const collected=successful.flatMap((data,index)=>(data.results||[]).map(item=>({...item,media_type:item.media_type||(categoryIntent?(categoryIntent.requests[index]?.[0].includes("/tv/")?"tv":"movie"):"tv")})));
       const primary=collected.filter(item=>(item.media_type==="movie"||item.media_type==="tv")&&item.poster_path);
       const seen=new Set();
       const merged=primary.filter(item=>{const key=String(item.media_type)+":"+item.id;if(seen.has(key))return false;seen.add(key);return true;});
