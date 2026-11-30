@@ -508,6 +508,7 @@ function App(){
     window.history.pushState({zxhPage:"ranking"},"","#ranking");
     setPage("ranking");setMobileOpen(false);window.scrollTo({top:0,behavior:"auto"});
     const seed=Array.isArray(items)?items:[];
+    if(title.startsWith("Search:")){const shortTv=/short\s*tv/i.test(title);setAllCollection({title,items:seed.map(item=>({...item,shortTv:shortTv||!!item.shortTv})),loading:false,error:"",page:1,totalPages:1,path:"",params:{}});return;}
     const firstType=seed.some(item=>item.media_type==="tv"||item.first_air_date)?"tv":"movie";
     const configs={
       "Trending This Week":["/trending/all/week",{}],"Trending":["/trending/all/week",{}],
