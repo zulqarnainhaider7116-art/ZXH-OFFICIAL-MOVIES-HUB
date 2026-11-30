@@ -41,6 +41,9 @@ jobs:
       - name: Align Expo SDK package versions
         working-directory: native
         run: npx expo install --fix
+      - name: TypeScript validation
+        working-directory: native
+        run: npx tsc --noEmit
       - name: Install Android SDK platform 37
         run: sdkmanager "platforms;android-37" "build-tools;37.0.0"
       - name: Generate native Android project
