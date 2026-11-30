@@ -1030,3 +1030,12 @@ body { margin: 0; }
 .app .hero-browse-links,.app .zxh-primary-title-actions{display:none!important}
 .app .hero-content .hero-actions{display:flex;gap:10px;flex-wrap:wrap}
 .app .zxh-player-download-error{scroll-margin-top:35vh;min-height:42px;display:flex;align-items:center}
+
+
+/* XURVYNA hero CTA system and cleaner brand presentation */
+.app .hero-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.app .hero-actions .primary-btn,.app .hero-actions .glass-btn{min-height:42px;padding:0 17px;border-radius:12px;font-weight:850;letter-spacing:.045em}
+.app .hero-actions .hero-trailer-btn{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.24);backdrop-filter:blur(14px)}
+.app .hero-actions .hero-trailer-btn:hover,.app .hero-actions .glass-btn:hover{background:rgba(255,255,255,.18);transform:translateY(-1px)}
+.app footer p{max-width:720px;line-height:1.8;color:var(--muted,#a6aaa7)}
+@media(max-width:700px){.app .hero-actions{gap:7px!important;flex-wrap:wrap!important}.app .hero-actions .primary-btn,.app .hero-actions .glass-btn{min-height:36px!important;height:36px!important;padding:0 10px!important;font-size:10px!important;border-radius:9px!important}}
