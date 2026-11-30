@@ -159,9 +159,10 @@ function App(){
           api("/discover/movie",{with_original_language:"hi",region:"IN",sort_by:"popularity.desc",language:"hi-IN"}),
           api("/discover/tv",{with_original_language:"hi",sort_by:"popularity.desc",language:"hi-IN"}),
           api("/discover/tv",{with_genres:"16",with_original_language:"ja",sort_by:"popularity.desc"}),
-          api("/tv/top_rated")
+          api("/tv/top_rated"),
+          api("/discover/tv",{"with_runtime.lte":"20",sort_by:"popularity.desc"})
         ]);
-        const [hindiMovies,hindiTV,animeTV,topTV]=optionalShelves.map(result=>result.status==="fulfilled"?result.value:{results:[]});
+        const [hindiMovies,hindiTV,animeTV,topTV,shortTV]=optionalShelves.map(result=>result.status==="fulfilled"?result.value:{results:[]});
         const clean=a=>a.results?.filter(x=>x.poster_path) || [];
         const trend=clean(trending);
         setHeroItems(trend.slice(0,5));
@@ -180,7 +181,8 @@ function App(){
           "Hindi Movies":clean(hindiMovies),
           "Hindi Series":clean(hindiTV),
           "Anime":clean(animeTV),
-          "Top Rated Series":clean(topTV)
+          "Top Rated Series":clean(topTV),
+          "Short TV":clean(shortTV)
         });
       }catch(e){setError(e.message || "Unable to load movies.");}
       finally{setLoading(false);}
