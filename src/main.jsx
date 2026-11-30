@@ -1,7 +1,7 @@
 "use client";
 import React, {Suspense, useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {
-  Search, Home, Film, Tv, Heart, Clock3, UserRound, Menu, X, Play, Globe2,
+  Search, Home, Film, Tv, Heart, Clock3, UserRound, Menu, X, Play, Globe2, ChevronDown, Layers,
   Plus, Check, Star, ChevronRight, ChevronLeft, Info, Share2, Download, Maximize2, SlidersHorizontal, Clapperboard,
   Sparkles, Bookmark, History, ArrowLeft, AlertCircle, Radio, Sun, Moon
 } from "lucide-react";
@@ -533,7 +533,7 @@ function App(){
       else if(/anime/i.test(title))config=["/discover/tv",{with_genres:"16",with_original_language:"ja",sort_by:"popularity.desc"}];
       else if(/series|shows|tv|airing/i.test(title))config=["/discover/tv",{sort_by:"popularity.desc"}];
       else if(/hindi|bollywood/i.test(title))config=[tv?"/discover/tv":"/discover/movie",{with_original_language:"hi",region:"IN",sort_by:"popularity.desc"}];
-      else if(/korean/i.test(title))config=["/discover/tv",{with_original_language:"ko",sort_by:"popularity.desc"}];
+      else if(/korean/i.test(title))config=[/movies?/i.test(title)?"/discover/movie":"/discover/tv",{with_original_language:"ko",sort_by:"popularity.desc"}];
       else if(/turkish/i.test(title))config=["/discover/tv",{with_original_language:"tr",sort_by:"popularity.desc"}];
       else if(/pakistani/i.test(title))config=["/discover/movie",{with_original_language:"ur",sort_by:"popularity.desc"}];
     }
