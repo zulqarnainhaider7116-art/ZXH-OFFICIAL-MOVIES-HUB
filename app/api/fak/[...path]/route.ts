@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const API_ORIGIN = "https://zxh-movies-api-test.bachasyco504.workers.dev";
+const API_ORIGIN = "https://movies-api.faizankhichi.me";
+const API_KEY = process.env.FAK_MOVIES_API_KEY || "";
 const BRAND = {
   name: "ZXH-OFFICIAL", developer: "ZULQARNAIN X HAIDER",
   product: "LAB CREW MOVIES API", website: "https://zxh-official-movies-hub.vercel.app",
@@ -19,6 +20,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pat
     (parts.length === 2 && ["movies", "series", "episodes"].includes(parts[0])) ||
     (parts.length === 3 && parts[0] === "embed" && ["movie", "episode"].includes(parts[1]));
   if (!allowed) return error(404, "not_found", "The requested movie API route was not found.");
+  if (!API_KEY) return error(503, "api_key_not_configured", "The movie service is temporarily unavailable.");
 
   const url = new URL("/api/v1/" + parts.map(encodeURIComponent).join("/"), API_ORIGIN);
   const params = request.nextUrl.searchParams;
@@ -34,7 +36,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pat
   }
 
   try {
-    const upstream = await fetch(url.toString(), { method: "GET", headers: { Accept: isEmbed ? "text/html" : "application/json" } });
+    const upstream = await fetch(url.toString(), { method: "GET", headers: { Accept: isEmbed ? "text/html" : "application/json", "X-API-Key": API_KEY } });
     const contentType = upstream.headers.get("content-type") || "";
     if (isEmbed) {
       return new Response(await upstream.text(), {
