@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const WORKER_ORIGIN = "https://zxh-movies-api-test.bachasyco504.workers.dev";
+const WORKER_ORIGIN = "https://movies-api.faizankhichi.me";
+const API_KEY = process.env.FAK_MOVIES_API_KEY || "";
 const BRAND = {
   name: "ZXH-OFFICIAL", developer: "ZULQARNAIN X HAIDER",
   product: "LAB CREW MOVIES API", website: "https://zxh-official-movies-hub.vercel.app",
@@ -10,12 +11,13 @@ const json = (status: number, body: Record<string, unknown>) =>
 
 export async function GET(request: NextRequest) {
   const slug = (request.nextUrl.searchParams.get("slug") || "").trim();
+  if (!API_KEY) return json(503, { api: "movies-api/v1", version: "6.0", integration: BRAND, error: { code: "api_key_not_configured", message: "The movie service is temporarily unavailable." } });
   if (!slug || slug.length > 180 || !/^[a-zA-Z0-9-]+$/.test(slug)) {
     return json(400, { api: "movies-api/v1", version: "6.0", integration: BRAND, error: { code: "bad_request", message: "A valid movie slug is required." } });
   }
   try {
     const url = new URL("/api/v1/movies/" + encodeURIComponent(slug), WORKER_ORIGIN);
-    const upstream = await fetch(url.toString(), { method: "GET", headers: { Accept: "application/json" } });
+    const upstream = await fetch(url.toString(), { method: "GET", headers: { Accept: "application/json", "X-API-Key": API_KEY } });
     const contentType = upstream.headers.get("content-type") || "";
     if (!contentType.includes("application/json")) {
       const preview = (await upstream.text()).slice(0, 180);
