@@ -55,6 +55,7 @@ function App(){
   const [selected,setSelected] = useState(null);
   const [player,setPlayer] = useState(null);
   const [playerBackPage,setPlayerBackPage] = useState("home");
+  const [heroTrailer,setHeroTrailer]=useState(null);
   const [search,setSearch] = useState("");
   const [browseFocus,setBrowseFocus] = useState("");
   const [query,setQuery] = useState("");
@@ -369,6 +370,18 @@ function App(){
     }catch(e){setError("Could not open this title.");}
   };
 
+  const openHeroTrailer=async(item)=>{
+    try{
+      const type=item.media_type||(item.first_air_date?"tv":"movie");
+      const detail=await api(`/${type}/${item.id}`,{append_to_response:"videos"});
+      const video=detail.videos?.results?.find(v=>v.site==="YouTube"&&v.type==="Trailer"&&v.key)
+        ||detail.videos?.results?.find(v=>v.site==="YouTube"&&v.type==="Teaser"&&v.key);
+      if(video?.key)setHeroTrailer({videoId:video.key,title:titleOf(item)});
+      else setError("Trailer is not available for this title yet.");
+    }catch{setError("Trailer could not be loaded. Please try again.");}
+  };
+  const closeHeroTrailer=useCallback(()=>setHeroTrailer(null),[]);
+
   const doSearch=async(e,value)=>{
     e?.preventDefault();
     const q=(value??search).trim();
@@ -541,7 +554,7 @@ function App(){
       <>
         {loading && !hero && page==="home" && <section className="hero hero-loading" aria-label="Featured titles loading"><div className="hero-shade"/><div className="hero-content"><span className="eyebrow">MOVIBOX · HOME</span><h1>Discover your next story</h1><p>Loading featured movies and series…</p><div className="hero-actions"><span className="hero-skeleton-pill"/><span className="hero-skeleton-pill"/></div></div></section>}
         {page==="player" && player ? <PlayerScreen entry={player} onBack={closePlayer} openDetails={openDetails}/> : page==="live" ? <><Suspense fallback={<div className="loading-screen live-route-loading" role="status" aria-live="polite"><div className="loading-mark"><span className="brand-mark">Z</span><span className="loading-progress"><i/></span></div><strong>ZXH OFFICIAL</strong><span>Opening Live TV…</span></div>}><LiveTV/></Suspense><Footer/></> : <>
-        {(page==="home"||page==="movie"||page==="tv"||page==="category") && (page==="home"?hero:page==="movie"?movieHero:page==="tv"?seriesHero:Object.values(categoryData).flat().find(x=>x?.backdrop_path)) && <Hero item={page==="home"?hero:page==="movie"?movieHero:page==="tv"?seriesHero:Object.values(categoryData).flat().find(x=>x?.backdrop_path)} openDetails={openDetails} toggleWatch={toggleWatch} saved={isSaved((page==="home"?hero:page==="movie"?movieHero:page==="tv"?seriesHero:Object.values(categoryData).flat().find(x=>x?.backdrop_path)).id)}/>}
+        {(page==="home"||page==="movie"||page==="tv"||page==="category") && (page==="home"?hero:page==="movie"?movieHero:page==="tv"?seriesHero:Object.values(categoryData).flat().find(x=>x?.backdrop_path)) && <Hero item={page==="home"?hero:page==="movie"?movieHero:page==="tv"?seriesHero:Object.values(categoryData).flat().find(x=>x?.backdrop_path)} openDetails={openDetails} openTrailer={openHeroTrailer} toggleWatch={toggleWatch} saved={isSaved((page==="home"?hero:page==="movie"?movieHero:page==="tv"?seriesHero:Object.values(categoryData).flat().find(x=>x?.backdrop_path)).id)}/>}
         <main className={["home","movie","tv"].includes(page) ? "content home-content":"content"}>
           {page==="home" && <RankingModule api={api} openDetails={openDetails} onAll={(tab,items)=>openAllCollection("Ranking",items,tab)}/> }
           {page==="search" && (query ? <><div className="page-head search-results-head"><div><span className="eyebrow">MOVIEBOX · EXPLORE</span><h1>Filter, Explore and Search</h1><p>Results for “{query}” · {(rows["Search Results"]||[]).length} titles</p></div><button className="glass-btn" onClick={()=>go("home")}><ArrowLeft size={16}/> Home</button></div><div className="search-filter-bar" role="group" aria-label="Content type"><button type="button" className={searchFilter==="all"?"active":""} onClick={()=>setSearchFilter("all")}>All <span>{(rows["Search Results"]||[]).length}</span></button><button type="button" className={searchFilter==="movie"?"active":""} onClick={()=>setSearchFilter("movie")}>Movie <span>{(rows["Search Results"]||[]).filter(x=>x.media_type==="movie").length}</span></button><button type="button" className={searchFilter==="tv"?"active":""} onClick={()=>setSearchFilter("tv")}>Series <span>{(rows["Search Results"]||[]).filter(x=>x.media_type==="tv").length}</span></button><button type="button" className={searchFilter==="anime"?"active":""} onClick={()=>setSearchFilter("anime")}>Anime <span>{(rows["Search Results"]||[]).filter(x=>(x.genre_ids||[]).includes(16)).length}</span></button></div><div className="search-genre-bar" role="group" aria-label="Genre filters"><span>GENRE</span>{[["all","All"],["28","Action"],["35","Comedy"],["18","Drama"],["99","Documentary"],["27","Horror"],["53","Thriller"]].map(([id,label])=><button type="button" key={id} className={searchGenre===id?"active":""} onClick={()=>setSearchGenre(id)}>{label}</button>)}</div><div className="search-sort-bar" role="group" aria-label="Sort results"><button type="button" className={searchSort==="relevance"?"active":""} onClick={()=>setSearchSort("relevance")}>Best match</button><button type="button" className={searchSort==="popular"?"active":""} onClick={()=>setSearchSort("popular")}>For you</button><button type="button" className={searchSort==="latest"?"active":""} onClick={()=>setSearchSort("latest")}>Latest</button><button type="button" className={searchSort==="rating"?"active":""} onClick={()=>setSearchSort("rating")}>Rating</button></div></> : <SearchLanding recent={recentSearches} clearRecent={()=>{setRecentSearches([]);localStorage.removeItem("zxh-recent-searches");}} setSearch={setSearch} searchNow={term=>doSearch(null,term)} browseRows={rows} exploreVideos={youtubeExploreVideos} exploreLoading={youtubeExploreLoading} exploreError={youtubeExploreError} browseLoading={loading} focusShelf={browseFocus} openDetails={openDetails} openPlayer={openPlayer}/> )}
@@ -571,6 +584,7 @@ function App(){
     }
 
     {!selected && !["player","search","live"].includes(page) && <MobileNav page={page} go={go}/>}
+    {heroTrailer&&<TrailerAutoPlayer videoId={heroTrailer.videoId} title={heroTrailer.title} onClose={closeHeroTrailer}/>}
     <div id="installPromptOverlay" className="install-overlay" hidden={!showInstallPrompt} role="dialog" aria-modal="true" aria-labelledby="install-title">
       <div className="install-card">
         <button id="installClose" className="install-close" type="button" onClick={dismissInstallPrompt} aria-label="Close install popup">×</button>
@@ -664,7 +678,7 @@ function Header({search,setSearch,submit,openSearch,open,setOpen,go,page,activeC
   </header>
 }
 
-function Hero({item,openDetails,toggleWatch,saved}){
+function Hero({item,openDetails,openTrailer,toggleWatch,saved}){
   return <section className="hero" style={{"--hero":`url(${backdrop(item.backdrop_path)})`}}>
     <div className="hero-shade"/>
     <div className="hero-content">
@@ -674,7 +688,8 @@ function Hero({item,openDetails,toggleWatch,saved}){
       <p>{item.overview || "Discover a new cinematic favorite with ZXH Movies."}</p>
       <div className="hero-actions">
         <button className="primary-btn" onClick={()=>openDetails(item)}><Play size={17} fill="currentColor"/> WATCH</button>
-        <button className="glass-btn" onClick={()=>toggleWatch(item)}>{saved?<Check size={17}/>:<Plus size={17}/>} {saved?"In My List":"My List"}</button>
+        <button className="glass-btn hero-trailer-btn" onClick={()=>openTrailer(item)}><Clapperboard size={16}/> TRAILER</button>
+        <button className="glass-btn" onClick={()=>toggleWatch(item)}>{saved?<Check size={17}/>:<Plus size={17}/>} {saved?"IN MY LIST":"ADD TO LIST"}</button>
       </div>
     </div>
     <div className="hero-poster"><img src={img(item.poster_path,"w780")} alt={titleOf(item)} loading="eager"/></div>
@@ -737,7 +752,7 @@ function MovieRow({title,items,openDetails,id,onAll}){
     <div className="ranking-head"><div><span className="eyebrow">TOP PICKS · {title.toUpperCase()}</span><h2>{title}</h2></div>{onAll&&<button type="button" className="ranking-all" onClick={()=>onAll(title,items)}>All <ChevronRight size={15}/></button>}</div>
     <div className="ranking-list">
       {items.map((item,index)=><button type="button" className="ranking-card" key={item.media_type+"-"+item.id+"-"+index} onClick={()=>openDetails(item)} aria-label={"Open "+title+" rank "+(index+1)+": "+titleOf(item)}>
-        <div className="ranking-poster"><img src={img(item.poster_path,"w500")} alt={titleOf(item)} loading="lazy" decoding="async"/><span className="ranking-media-type">{item.media_type==="tv"||item.first_air_date?"SERIES":"MOVIE"}</span><span className="ranking-category-tag">{genreLabelOf(item)}</span><span className={"ranking-number rank-"+(index+1)}>{index+1}</span><span className="ranking-score"><Star size={10} fill="currentColor"/>{scoreOf(item)}</span></div>
+        <div className="ranking-poster"><img src={img(item.poster_path,"w500")} alt={titleOf(item)} loading="lazy" decoding="async"/><span className="ranking-media-type">{item.media_type==="tv"||item.first_air_date?"SERIES":"MOVIE"}</span><span className="ranking-category-tag">{genreLabelOf(item)}</span><span className="ranking-score"><Star size={10} fill="currentColor"/>{scoreOf(item)}</span></div>
         <span className="ranking-title">{titleOf(item)}</span>
       </button>)}
     </div>
@@ -897,7 +912,7 @@ function Details({item,close,toggleWatch,saved,openDetails,openPlayer}){
         <div className="details-top">
           <img src={img(item.poster_path,"w500")} alt={titleOf(item)}/>
           <div className="details-copy">
-            <span className="eyebrow">{item.media_type==="tv"?"SERIES":"MOVIE"} • TMDB</span>
+            <span className="eyebrow">{item.media_type==="tv"?"SERIES":"MOVIE"}</span>
             <h1>{titleOf(item)}</h1>
             <div className="meta"><span className="rating"><Star size={14} fill="currentColor"/> {scoreOf(item)}</span><span>{yearOf(item)||"—"}</span><span>{item.runtime?`${item.runtime} min`:item.number_of_seasons?`${item.number_of_seasons} Seasons`:"HD"}</span></div>
             <p>{item.overview || "No overview available."}</p>
@@ -1179,6 +1194,6 @@ function MobileNav({page,go}){
  return <nav className="mobile-nav glass">{navItems.filter(([,Icon,key])=>["home","movie","tv","live"].includes(key)).map(([label,Icon,key])=><button className={page===key?"active":""} key={key} onClick={()=>go(key)}><Icon size={19}/><span>{label}</span></button>)}</nav>
 }
 function Footer(){
- return <footer><div className="footer-brand"><span className="brand-mark">Z</span><div><strong>ZXH OFFICIAL OTT</strong><small>GLOBAL MOVIES · SERIES · LIVE TV</small></div></div><p>Movies and TV discovery powered by TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Live channel listings are supplied by IPTV-org.</p><span>© {new Date().getFullYear()} ZXH OFFICIAL</span></footer>
+ return <footer><div className="footer-brand"><span className="brand-mark">Z</span><div><strong>ZXH OFFICIAL OTT</strong><small>GLOBAL MOVIES · SERIES · LIVE TV</small></div></div><p>A cinematic home for movies, series and live television. Discover your next favourite, build your personal watchlist and return to the stories you love — crafted with care by ZXH OFFICIAL.</p><span>© {new Date().getFullYear()} ZXH OFFICIAL</span></footer>
 }
 export default App;
