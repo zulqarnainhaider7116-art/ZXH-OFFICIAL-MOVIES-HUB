@@ -399,7 +399,7 @@ function App(){
         return {label,requests:seriesOnly&&!movieOnly?[tv]:movieOnly?[movie]:[movie,tv]};
       };
       if(/\b(short\s*tv|short\s*drama|mini\s*drama)\b/.test(normalized))return {label:"Short TV",requests:[["/discover/tv",{"with_runtime.gte":"1","with_runtime.lte":"5",sort_by:"popularity.desc"}]]};
-      if(/\b(korean|korea|kdrama|k-drama)\b/.test(normalized))return pair("Korean","ko");
+      if(/\b(korean|korea|k\s*drama|kdrama|k-drama)\b/.test(normalized))return pair("Korean","ko");
       if(/\b(hollywood|american)\b/.test(normalized))return pair("Hollywood","en","/discover/movie","/discover/tv",{region:"US",with_origin_country:"US"});
       if(/\b(bollywood|hindi)\b/.test(normalized))return pair("Hindi","hi","/discover/movie","/discover/tv",{region:"IN"});
       if(/\b(pakistani|pakistan)\b/.test(normalized))return pair("Pakistani","ur");
@@ -808,7 +808,7 @@ function MovieRow({title,items,openDetails,id,onAll}){
 function searchCollectionTitle(query){
   const q=String(query||"").toLowerCase().replace(/[^a-z0-9\s-]/g," ").replace(/\s+/g," ").trim();
   if(/\b(short\s*tv|short\s*drama|mini\s*drama)\b/.test(q))return "Short TV";
-  if(/\b(korean|korea|kdrama|k-drama)\b/.test(q))return /\b(movie|movies|film|films)\b/.test(q)?"Most Popular Korean Movies":"Most Popular K-Dramas";
+  if(/\b(korean|korea|k\s*drama|kdrama|k-drama)\b/.test(q))return /\b(movie|movies|film|films)\b/.test(q)?"Most Popular Korean Movies":"Most Popular K-Dramas";
   if(/\b(hindi|bollywood)\b/.test(q))return /\b(series|drama|show)\b/.test(q)?"Popular Hindi Series":"Popular Hindi Movies";
   if(/\b(hollywood|american)\b/.test(q))return "Popular Hollywood Movies";
   if(/\b(pakistani|pakistan)\b/.test(q))return "Popular Pakistani Movies";
