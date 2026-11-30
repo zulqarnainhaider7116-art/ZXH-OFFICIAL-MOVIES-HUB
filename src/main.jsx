@@ -386,24 +386,37 @@ function App(){
     e?.preventDefault();
     const q=(value??search).trim();
     if(!q)return;
-    const normalized=q.toLowerCase().replace(/\\[[^\\]]*\\]/g," ").replace(/[^a-z0-9\\s-]/g," ").replace(/\\s+/g," ").trim();
+    const normalized=q.toLowerCase().replace(/\[[^\]]*\]/g," ").replace(/[^a-z0-9\s-]/g," ").replace(/\s+/g," ").trim();
     const categoryIntent=(()=>{
-      const movieOnly=/\\bmovies?\\b/.test(normalized);
-      const seriesOnly=/\\b(series|shows?|dramas?|kdrama|k-drama)\\b/.test(normalized);
-      if(/\\b(korean|korea|kdrama|k-drama)\\b/.test(normalized))return {label:"Korean",requests:seriesOnly&&!movieOnly?[["/discover/tv",{with_original_language:"ko",sort_by:"popularity.desc"}]]:movieOnly?[["/discover/movie",{with_original_language:"ko",sort_by:"popularity.desc"}]]:[["/discover/movie",{with_original_language:"ko",sort_by:"popularity.desc"}],["/discover/tv",{with_original_language:"ko",sort_by:"popularity.desc"}]]};
-      if(/\\b(hollywood|american)\\b/.test(normalized))return {label:"Hollywood",requests:seriesOnly?[["/discover/tv",{with_original_language:"en",with_origin_country:"US",sort_by:"popularity.desc"}]]:movieOnly?[["/discover/movie",{with_original_language:"en",region:"US",sort_by:"popularity.desc"}]]:[["/discover/movie",{with_original_language:"en",region:"US",sort_by:"popularity.desc"}],["/discover/tv",{with_original_language:"en",with_origin_country:"US",sort_by:"popularity.desc"}]]};
-      if(/\\b(bollywood|hindi)\\b/.test(normalized))return {label:"Hindi",requests:seriesOnly?[["/discover/tv",{with_original_language:"hi",sort_by:"popularity.desc"}]]:movieOnly?[["/discover/movie",{with_original_language:"hi",region:"IN",sort_by:"popularity.desc"}]]:[["/discover/movie",{with_original_language:"hi",region:"IN",sort_by:"popularity.desc"}],["/discover/tv",{with_original_language:"hi",sort_by:"popularity.desc"}]]};
-      if(/\\b(pakistani|pakistan)\\b/.test(normalized))return {label:"Pakistani",requests:seriesOnly?[["/discover/tv",{with_original_language:"ur",sort_by:"popularity.desc"}]]:movieOnly?[["/discover/movie",{with_original_language:"ur",sort_by:"popularity.desc"}]]:[["/discover/movie",{with_original_language:"ur",sort_by:"popularity.desc"}],["/discover/tv",{with_original_language:"ur",sort_by:"popularity.desc"}]]};
-      if(/\\b(turkish|turkey)\\b/.test(normalized))return {label:"Turkish",requests:seriesOnly?[["/discover/tv",{with_original_language:"tr",sort_by:"popularity.desc"}]]:movieOnly?[["/discover/movie",{with_original_language:"tr",sort_by:"popularity.desc"}]]:[["/discover/movie",{with_original_language:"tr",sort_by:"popularity.desc"}],["/discover/tv",{with_original_language:"tr",sort_by:"popularity.desc"}]]};
-      if(/\\b(anime|japanese)\\b/.test(normalized))return {label:"Anime",requests:[["/discover/movie",{with_genres:"16",with_original_language:"ja",sort_by:"popularity.desc"}],["/discover/tv",{with_genres:"16",with_original_language:"ja",sort_by:"popularity.desc"}]]};
-      const genres={action:"28",comedy:"35",horror:"27",romance:"10749",thriller:"53",animation:"16",documentary:"99",crime:"80",fantasy:"14",sci-fi:"878"};
-      const genre=Object.keys(genres).find(name=>new RegExp("\\\\b"+name+"\\\\b").test(normalized));
-      if(genre)return {label:genre[0].toUpperCase()+genre.slice(1),requests:seriesOnly?[["/discover/tv",{with_genres:genres[genre],sort_by:"popularity.desc"}]]:movieOnly?[["/discover/movie",{with_genres:genres[genre],sort_by:"popularity.desc"}]]:[["/discover/movie",{with_genres:genres[genre],sort_by:"popularity.desc"}],["/discover/tv",{with_genres:genres[genre],sort_by:"popularity.desc"}]]};
+      const movieOnly=/\bmovies?\b/.test(normalized);
+      const seriesOnly=/\b(series|shows?|dramas?|kdrama|k-drama)\b/.test(normalized);
+      const pair=(label,code,moviePath="/discover/movie",tvPath="/discover/tv",extra={})=>{
+        const movie=[moviePath,{...extra,with_original_language:code,sort_by:"popularity.desc"}];
+        const tv=[tvPath,{...extra,with_original_language:code,sort_by:"popularity.desc"}];
+        return {label,requests:seriesOnly&&!movieOnly?[tv]:movieOnly?[movie]:[movie,tv]};
+      };
+      if(/\b(korean|korea|kdrama|k-drama)\b/.test(normalized))return pair("Korean","ko");
+      if(/\b(hollywood|american)\b/.test(normalized))return pair("Hollywood","en","/discover/movie","/discover/tv",{region:"US",with_origin_country:"US"});
+      if(/\b(bollywood|hindi)\b/.test(normalized))return pair("Hindi","hi","/discover/movie","/discover/tv",{region:"IN"});
+      if(/\b(pakistani|pakistan)\b/.test(normalized))return pair("Pakistani","ur");
+      if(/\b(turkish|turkey)\b/.test(normalized))return pair("Turkish","tr");
+      if(/\b(anime|japanese)\b/.test(normalized))return {label:"Anime",requests:[["/discover/movie",{with_genres:"16",with_original_language:"ja",sort_by:"popularity.desc"}],["/discover/tv",{with_genres:"16",with_original_language:"ja",sort_by:"popularity.desc"}]]};
+      const genres={action:"28",comedy:"35",horror:"27",romance:"10749",thriller:"53",animation:"16",documentary:"99",crime:"80",fantasy:"14","sci-fi":"878"};
+      const genre=Object.keys(genres).find(name=>normalized.split(" ").includes(name));
+      if(genre){
+        const movie=["/discover/movie",{with_genres:genres[genre],sort_by:"popularity.desc"}];
+        const tv=["/discover/tv",{with_genres:genres[genre],sort_by:"popularity.desc"}];
+        return {label:genre[0].toUpperCase()+genre.slice(1),requests:seriesOnly&&!movieOnly?[tv]:movieOnly?[movie]:[movie,tv]};
+      }
       return null;
     })();
     const browseAliases={trending:"shelf-trending",hot:"shelf-trending",popular:"shelf-trending",movie:"shelf-movies",movies:"shelf-movies",tv:"shelf-series",series:"shelf-series","tv series":"shelf-series","tv shows":"shelf-series",shorttv:"shelf-shorttv","short tv":"shelf-shorttv",anime:"shelf-anime",hindi:"shelf-hindi","hindi movies":"shelf-hindi","hindi dubbed":"shelf-hindi-dubbed","hindi dubbed movies":"shelf-hindi-dubbed",music:"shelf-music",songs:"shelf-music",wwe:"shelf-fightzone",wrestling:"shelf-fightzone",fight:"shelf-fightzone",fightzone:"shelf-fightzone"};
     const browseTarget=browseAliases[q.toLowerCase()];
     if(browseTarget){
+      if(page!=="search")window.history.pushState({zxhPage:"search"},"","#search");
+      setPage("search");setQuery("");setSearch(q);setBrowseFocus(browseTarget);
+      setSearchLoading(false);setYoutubeSearchLoading(false);window.scrollTo({top:0,behavior:"auto"});return;
+    }
     setBrowseFocus("");
     setRecentSearches(current=>{const next=[q,...current.filter(x=>x.toLowerCase()!==q.toLowerCase())].slice(0,8);localStorage.setItem("zxh-recent-searches",JSON.stringify(next));return next;});
     if(page!=="search")window.history.pushState({zxhPage:"search"},"","#search");
