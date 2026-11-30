@@ -204,15 +204,14 @@ function App(){
     Promise.allSettled([
       searchVideos("latest official Hindi songs music videos"),
       searchVideos("WWE official highlights wrestling"),
-      searchVideos("official Hindi dubbed movie trailers clips"),
-      searchVideos("short drama mini drama short film vertical series episodes")
+      searchVideos("official Hindi dubbed movie trailers clips")
     ]).then(results=>{
       if(!active)return;
       setYoutubeExploreVideos({
         music:results[0].status==="fulfilled"?results[0].value:[],
         fight:results[1].status==="fulfilled"?results[1].value:[],
         dubbed:results[2].status==="fulfilled"?results[2].value:[],
-        shortTv:results[3].status==="fulfilled"?results[3].value:[]
+        shortTv:[]
       });
       if(results.every(result=>result.status==="rejected"))setYoutubeExploreError("Music and short-video discovery is temporarily unavailable.");
     }).finally(()=>{if(active)setYoutubeExploreLoading(false);});
@@ -655,7 +654,6 @@ function SearchLanding({recent,clearRecent,setSearch,searchNow,browseRows,explor
   const trending=(browseRows["Trending Movies"]||browseRows["Trending This Week"]||[]).slice(0,10);
   const shortTvItems=(browseRows["Short TV"]||[]).slice(0,20);
   const series=(browseRows["Trending Series"]||[]).slice(0,10);
-  const shortTV=(browseRows["Popular Series"]||[]).filter(x=>(x.episode_run_time||[]).some(n=>n<=30)).slice(0,10);
   const videos=activeTab==="Music"?(exploreVideos.music||[]):activeTab==="Community"?(exploreVideos.fight||[]):[];
   const pick=value=>{setSearch(value);searchNow(value);};
   const activeItems=activeTab==="Movie"?trending:activeTab==="Series"?series:activeTab==="Short TV"?shortTvItems.map(item=>({...item,shortTv:true})):[];
