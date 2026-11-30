@@ -419,17 +419,22 @@ function App(){
       setYoutubeSearchLoading(false);
     });
     try{
-      const [tmdbResult,hiTmdbResult]=await Promise.allSettled([
-        api("/search/multi",{query:q,include_adult:"false"}),
-        api("/search/multi",{query:q,include_adult:"false",language:"hi-IN"})
+      // Strip optional language labels such as "[Hindi]" before provider lookup.
+      const cleanQuery=q.replace(/\\s*\\[(?:hindi|english|urdu|tamil|telugu|malayalam|kannada|bengali|punjabi|dubbed|subbed)\\]\\s*/ig," ").replace(/\\s+/g," ").trim();
+      const terms=[...new Set([q,cleanQuery].filter(Boolean))];
+      const attempts=await Promise.allSettled([
+        ...terms.map(term=>api("/search/multi",{query:term,include_adult:"false"})),
+        ...terms.map(term=>api("/search/multi",{query:term,include_adult:"false",language:"hi-IN"})),
+        ...terms.map(term=>api("/search/tv",{query:term,include_adult:"false"}))
       ]);
-      if(tmdbResult.status!=="fulfilled")throw tmdbResult.reason||new Error("TMDB search failed.");
-      const data=tmdbResult.value;
-      const primary=(data.results||[]).filter(item=>(item.media_type==="movie"||item.media_type==="tv")&&item.poster_path);
-      const localized=hiTmdbResult.status==="fulfilled"?(hiTmdbResult.value.results||[]).filter(item=>(item.media_type==="movie"||item.media_type==="tv")&&item.poster_path):[];
-      const seen=new Set(primary.map(item=>String(item.media_type)+":"+item.id));
-      const localizedUnique=localized.filter(item=>{const key=String(item.media_type)+":"+item.id;if(seen.has(key))return false;seen.add(key);return true;});
-      setRows(current=>({...current,"Search Results":[...primary,...localizedUnique]}));
+      const successful=attempts.filter(x=>x.status==="fulfilled").map(x=>x.value);
+      if(!successful.length)throw attempts.find(x=>x.status==="rejected")?.reason||new Error("Search failed.");
+      const collected=successful.flatMap(data=>(data.results||[]).map(item=>({...item,media_type:item.media_type||"tv"})));
+      const primary=collected.filter(item=>(item.media_type==="movie"||item.media_type==="tv")&&item.poster_path);
+      const seen=new Set();
+      const merged=primary.filter(item=>{const key=String(item.media_type)+":"+item.id;if(seen.has(key))return false;seen.add(key);return true;});
+      const data=successful[0];
+      setRows(current=>({...current,"Search Results":merged}));
       setSearchTotalPages(Math.min(Number(data.total_pages||1),500));
     }catch(error){
       setRows(current=>({...current,"Search Results":[]}));
