@@ -68,7 +68,7 @@ export default function LiveTV(){
   const countryName=countries.find(x=>x.code===country)?.name||"Pakistan";
   return <main className="live-page">
     <section className="live-hero">
-      <div className="live-hero-copy"><span className="live-kicker"><Signal size={14}/> ZXH GLOBAL BROADCAST</span><h1>Live TV <em>Worldwide.</em></h1><p>Explore publicly listed television channels by country, language and category — all in one place.</p><div className="live-stats"><span><Globe2 size={16}/>{countries.length||"—"} countries</span><span><Radio size={16}/>{filtered.length.toLocaleString()} playable listings</span></div></div>
+      <div className="live-hero-copy"><span className="live-kicker"><Signal size={14}/> LIVE TV</span><h1>Live TV <em>Worldwide.</em></h1><div className="live-stats"><span><Globe2 size={16}/>{countries.length||"—"} countries</span><span><Radio size={16}/>{filtered.length.toLocaleString()} channels</span></div></div>
       <div className="live-orbit"><div className="orbit-ring"/><div className="orbit-core"><Radio size={42}/><span>LIVE</span></div><i>●</i><b>●</b></div>
     </section>
     {error&&<div className="live-alert"><span>{error}</span><button onClick={()=>setError("")}><X size={16}/></button></div>}
