@@ -1457,3 +1457,19 @@ html[data-theme="dark"],html[data-theme="dark"] body{background:#0e1513!importan
  .download-entry>img,.download-entry-placeholder{width:48px;height:66px;flex-basis:48px}
 }
 @media(prefers-reduced-motion:reduce){.downloads-recommend-card{transition:none}}
+
+/* Standalone Android app spacing and navigation */
+@media(max-width:700px){
+ .downloads-screen{padding:74px 15px 105px;min-height:calc(100dvh - 80px)}
+ .downloads-titlebar{margin-bottom:20px}
+ .downloads-titlebar h1{font-size:29px}
+ .downloads-section-head{margin-bottom:12px}
+ .downloads-tabs{margin-bottom:12px}
+ .downloads-empty{min-height:245px;gap:11px}
+ .downloads-empty-art{width:88px;height:88px;margin-bottom:2px}
+ .downloads-empty>button{padding:10px 16px}
+ .downloads-for-you{margin-top:18px}
+ .live-page{padding-bottom:100px}
+ .mobile-nav{bottom:max(8px,env(safe-area-inset-bottom));height:64px}
+}
+.mobile-nav{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
