@@ -1039,3 +1039,12 @@ body { margin: 0; }
 .app .hero-actions .hero-trailer-btn:hover,.app .hero-actions .glass-btn:hover{background:rgba(255,255,255,.18);transform:translateY(-1px)}
 .app footer p{max-width:720px;line-height:1.8;color:var(--muted,#a6aaa7)}
 @media(max-width:700px){.app .hero-actions{gap:7px!important;flex-wrap:wrap!important}.app .hero-actions .primary-btn,.app .hero-actions .glass-btn{min-height:36px!important;height:36px!important;padding:0 10px!important;font-size:10px!important;border-radius:9px!important}}
+
+
+/* ZXH theme control: keep the toggle visible on compact/mobile headers. */
+@media(max-width:700px){
+ .app .theme-toggle{display:grid!important;place-items:center!important;width:34px!important;height:36px!important;flex:0 0 34px!important;min-width:34px!important;margin:0!important;padding:0!important;border-radius:10px!important}
+ .app .header-main{gap:6px!important}
+ .app .searchbox{min-width:0!important}
+ .app .menu-btn{flex:0 0 34px!important;width:34px!important}
+}
