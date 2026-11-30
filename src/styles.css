@@ -1404,3 +1404,56 @@ html[data-theme="dark"],html[data-theme="dark"] body{background:#0e1513!importan
   .app .primary-btn,.app .glass-btn,.app .row-controls button,
   .app .mobile-nav button,.app .category-nav button{transition:none!important}
 }
+
+
+/* ZXH OFFICIAL — MovieBox-style downloads screen */
+.downloads-screen{max-width:900px;margin:0 auto;padding:104px 24px 34px;min-height:70vh}
+.downloads-titlebar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:42px}
+.downloads-titlebar h1{font-size:clamp(30px,5vw,38px);letter-spacing:-1.2px;margin:5px 0 0}
+.downloads-transfer{display:inline-flex;align-items:center;gap:8px;padding:11px 17px;border-radius:999px;background:rgba(255,255,255,.09);color:#20d6a0;font-weight:700}
+.downloads-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.downloads-section-head h2{font-size:22px;margin:0;letter-spacing:-.5px}
+.downloads-section-head>span{font-size:12px;color:var(--muted)}
+.downloads-tabs{display:flex;align-items:center;gap:10px;margin-bottom:24px;overflow-x:auto;scrollbar-width:none}
+.downloads-tabs button{flex:0 0 auto;border-radius:999px;padding:11px 19px;background:rgba(255,255,255,.075);color:var(--muted);font-size:15px}
+.downloads-tabs button.active{background:#fff;color:#17191c;font-weight:700}
+.downloads-empty{min-height:390px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;color:var(--muted)}
+.downloads-empty-art{width:116px;height:116px;border-radius:30px;display:grid;place-items:center;position:relative;color:#87919e;background:radial-gradient(circle,rgba(150,165,180,.2),rgba(150,165,180,.025) 68%);margin-bottom:10px}
+.downloads-empty-art span{position:absolute;right:8px;top:0;font-size:24px;transform:rotate(-25deg)}
+.downloads-empty p{font-size:16px;margin:0}
+.downloads-empty>button,.downloads-pick-files{padding:12px 20px;border-radius:10px;background:rgba(255,255,255,.1);font-weight:650}
+.downloads-local{min-height:270px}
+.downloads-pick-files{display:inline-flex;align-items:center;gap:9px;margin:12px 0 18px}
+.downloads-empty.compact{min-height:270px}
+.downloads-hint{max-width:300px;font-size:12px;color:var(--muted)}
+.downloads-list{display:grid;gap:10px;min-height:200px}
+.download-entry{display:flex;align-items:center;gap:13px;padding:10px;border:1px solid var(--line);border-radius:15px;background:var(--panel)}
+.download-entry>img,.download-entry-placeholder{width:54px;height:72px;flex:0 0 54px;object-fit:cover;border-radius:9px;background:var(--panel2)}
+.download-entry-placeholder{display:grid;place-items:center;color:var(--muted)}
+.download-entry-copy{display:grid;gap:5px;min-width:0;flex:1}
+.download-entry-copy strong{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.download-entry-copy span,.download-entry-copy small{font-size:11px;color:var(--muted)}
+.download-entry-action,.download-entry-remove{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:11px;background:var(--panel2)}
+.download-entry-action{color:#20d6a0}
+.download-entry-remove{color:var(--muted)}
+.downloads-for-you{margin-top:28px}
+.downloads-recommendations{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.downloads-recommend-card{min-width:0;padding:0;text-align:left;background:transparent;overflow:hidden;border-radius:12px}
+.downloads-recommend-card img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:11px;background:var(--panel2)}
+.downloads-recommend-card span{display:block;padding:7px 2px 2px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:700px){
+ .downloads-screen{padding:82px 17px 25px;min-height:calc(100vh - 70px)}
+ .downloads-titlebar{margin-bottom:38px}
+ .downloads-titlebar h1{font-size:30px}
+ .downloads-transfer{padding:10px 13px;font-size:13px}
+ .downloads-section-head h2{font-size:20px}
+ .downloads-section-head>span{font-size:10px;text-align:right}
+ .downloads-tabs{gap:8px;margin-bottom:22px}
+ .downloads-tabs button{padding:10px 17px;font-size:14px}
+ .downloads-empty{min-height:355px}
+ .downloads-recommendations{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+ .downloads-recommend-card span{font-size:11px}
+ .download-entry{gap:10px;padding:9px}
+ .download-entry>img,.download-entry-placeholder{width:48px;height:66px;flex-basis:48px}
+}
+@media(prefers-reduced-motion:reduce){.downloads-recommend-card{transition:none}}

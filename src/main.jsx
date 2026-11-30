@@ -3,7 +3,7 @@ import React, {Suspense, useCallback, useEffect, useMemo, useRef, useState} from
 import {
   Search, Home, Film, Tv, Heart, Clock3, UserRound, Menu, X, Play, Globe2, ChevronDown, Layers,
   Plus, Check, Star, ChevronRight, ChevronLeft, Info, Share2, Download, Maximize2, SlidersHorizontal, Clapperboard,
-  Sparkles, Bookmark, History, ArrowLeft, AlertCircle, Radio, Sun, Moon
+  Sparkles, Bookmark, History, ArrowLeft, AlertCircle, Radio, Sun, Moon, FolderOpen
 } from "lucide-react";
 const LiveTV = React.lazy(() => import("./LiveTV.jsx"));
 import TmdbUniverse from "./TmdbUniverse.jsx";
@@ -35,7 +35,7 @@ const genreLabelOf = item => {
 
 const navItems = [
   ["Home", Home, "home"], ["Movies", Film, "movie"], ["Series", Tv, "tv"],
-  ["Live TV", Radio, "live"], ["My List", Heart, "list"], ["History", Clock3, "history"]
+  ["Live TV", Radio, "live"], ["Downloads", Download, "downloads"], ["My List", Heart, "list"], ["History", Clock3, "history"]
 ];
 
 function App(){
@@ -595,15 +595,16 @@ function App(){
 
   return <div className="app" data-theme={theme} data-page={page}>
     <div className="ambient a1"/><div className="ambient a2"/><div className="grain"/>
-    {!selected && page!=="player" && page!=="search" && <Header search={search} setSearch={setSearch} submit={doSearch} openSearch={()=>go("search")} open={mobileOpen} setOpen={setMobileOpen} go={go} page={page} activeCategory={activeCategory} chooseCategory={chooseCategory} theme={theme} toggleTheme={toggleTheme} countryCode={countryCode} countryOptions={countryOptions} loadCountry={loadCountry}/>}
+    {!selected && page!=="player" && page!=="search" && page!=="downloads" && <Header search={search} setSearch={setSearch} submit={doSearch} openSearch={()=>go("search")} open={mobileOpen} setOpen={setMobileOpen} go={go} page={page} activeCategory={activeCategory} chooseCategory={chooseCategory} theme={theme} toggleTheme={toggleTheme} countryCode={countryCode} countryOptions={countryOptions} loadCountry={loadCountry}/>}
     {!selected && page==="search" && <SearchTopBar search={search} setSearch={setSearch} submit={doSearch} clearSearch={()=>{setSearch("");setQuery("");setBrowseFocus("");}} onBack={()=>{if(window.history.length>1)window.history.back();else go("home");}}/>}
     {error && <div className="toast"><AlertCircle size={17}/>{error}<button onClick={()=>setError("")}><X size={15}/></button></div>}
-    {loading && !hero && page!=="home" ? <div className="loading-screen" role="status" aria-live="polite"><div className="loading-mark"><span className="brand-mark">Z</span><span className="loading-progress"><i/></span></div><strong>ZXH OFFICIAL</strong><span>Preparing your cinema experience…</span></div> :
+    {loading && !hero && page!=="home" && page!=="downloads" ? <div className="loading-screen" role="status" aria-live="polite"><div className="loading-mark"><span className="brand-mark">Z</span><span className="loading-progress"><i/></span></div><strong>ZXH OFFICIAL</strong><span>Preparing your cinema experience…</span></div> :
       <>
         {loading && !hero && page==="home" && <section className="hero hero-loading" aria-label="Featured titles loading"><div className="hero-shade"/><div className="hero-content"><span className="eyebrow">MOVIBOX · HOME</span><h1>Discover your next story</h1><p>Loading featured movies and series…</p><div className="hero-actions"><span className="hero-skeleton-pill"/><span className="hero-skeleton-pill"/></div></div></section>}
-        {page==="player" && player ? <PlayerScreen entry={player} onBack={closePlayer} openDetails={openDetails}/> : page==="live" ? <><Suspense fallback={<div className="loading-screen live-route-loading" role="status" aria-live="polite"><div className="loading-mark"><span className="brand-mark">Z</span><span className="loading-progress"><i/></span></div><strong>ZXH OFFICIAL</strong><span>Opening Live TV…</span></div>}><LiveTV/></Suspense><Footer/></> : <>
+        {page==="player" && player ? <PlayerScreen entry={player} onBack={closePlayer} openDetails={openDetails}/> : page==="live" ? <><Suspense fallback={<div className="loading-screen live-route-loading" role="status" aria-live="polite"><div className="loading-mark"><span className="brand-mark">Z</span><span className="loading-progress"><i/></span></div><strong>ZXH OFFICIAL</strong><span>Opening Live TV…</span></div>}><LiveTV/></Suspense></> : <>
         {(page==="home"||page==="movie"||page==="tv"||page==="category") && (page==="home"?hero:page==="movie"?movieHero:page==="tv"?seriesHero:Object.values(categoryData).flat().find(x=>x?.backdrop_path)) && <Hero item={page==="home"?hero:page==="movie"?movieHero:page==="tv"?seriesHero:Object.values(categoryData).flat().find(x=>x?.backdrop_path)} openDetails={openDetails} openTrailer={openHeroTrailer} toggleWatch={toggleWatch} saved={isSaved((page==="home"?hero:page==="movie"?movieHero:page==="tv"?seriesHero:Object.values(categoryData).flat().find(x=>x?.backdrop_path)).id)}/>}
         <main className={["home","movie","tv"].includes(page) ? "content home-content":"content"}>
+          {page==="downloads" && <DownloadsScreen onBrowse={()=>go("search")} recommendations={rows["Trending This Week"]||[]} openDetails={openDetails}/>}
           {page==="home" && <RankingModule api={api} openDetails={openDetails} onAll={(tab,items)=>openAllCollection("Ranking",items,tab)}/> }
           {page==="search" && (query ? <><div className="page-head search-results-head"><div><span className="eyebrow">MOVIEBOX · EXPLORE</span><h1>Filter, Explore and Search</h1><p>Results for “{query}” · {(rows["Search Results"]||[]).length} titles</p></div><button className="glass-btn" onClick={()=>go("home")}><ArrowLeft size={16}/> Home</button></div><div className="search-filter-bar" role="group" aria-label="Content type"><button type="button" className={searchFilter==="all"?"active":""} onClick={()=>setSearchFilter("all")}>All <span>{(rows["Search Results"]||[]).length}</span></button><button type="button" className={searchFilter==="movie"?"active":""} onClick={()=>setSearchFilter("movie")}>Movie <span>{(rows["Search Results"]||[]).filter(x=>x.media_type==="movie").length}</span></button><button type="button" className={searchFilter==="tv"?"active":""} onClick={()=>setSearchFilter("tv")}>Series <span>{(rows["Search Results"]||[]).filter(x=>x.media_type==="tv").length}</span></button><button type="button" className={searchFilter==="anime"?"active":""} onClick={()=>setSearchFilter("anime")}>Anime <span>{(rows["Search Results"]||[]).filter(x=>(x.genre_ids||[]).includes(16)).length}</span></button></div><div className="search-genre-bar" role="group" aria-label="Genre filters"><span>GENRE</span>{[["all","All"],["28","Action"],["35","Comedy"],["18","Drama"],["99","Documentary"],["27","Horror"],["53","Thriller"]].map(([id,label])=><button type="button" key={id} className={searchGenre===id?"active":""} onClick={()=>setSearchGenre(id)}>{label}</button>)}</div><div className="search-sort-bar" role="group" aria-label="Sort results"><button type="button" className={searchSort==="relevance"?"active":""} onClick={()=>setSearchSort("relevance")}>Best match</button><button type="button" className={searchSort==="popular"?"active":""} onClick={()=>setSearchSort("popular")}>For you</button><button type="button" className={searchSort==="latest"?"active":""} onClick={()=>setSearchSort("latest")}>Latest</button><button type="button" className={searchSort==="rating"?"active":""} onClick={()=>setSearchSort("rating")}>Rating</button></div></> : <SearchLanding recent={recentSearches} clearRecent={()=>{setRecentSearches([]);localStorage.removeItem("zxh-recent-searches");}} setSearch={setSearch} searchNow={term=>doSearch(null,term)} browseRows={rows} exploreVideos={youtubeExploreVideos} exploreLoading={youtubeExploreLoading} exploreError={youtubeExploreError} browseLoading={loading} focusShelf={browseFocus} openDetails={openDetails} openPlayer={openPlayer} onCollection={openAllCollection}/> )}
           {page==="list" && <PageTitle icon={<Heart/>} title="My List" text="Your saved cinematic picks."/>}
@@ -619,14 +620,13 @@ function App(){
           {page==="country"&&countryLoading&&<p className="country-loading">Loading country collections…</p>}
           {page==="country"&&countryError&&<p className="zxh-status-error">{countryError}</p>}
           {page==="search"&&query&&<>{searchLoading&&!(rows["Search Results"]||[]).length?<div className="search-status" role="status" aria-live="polite">Searching movies and series…</div>:null}{matchedCollectionTitle&&!searchLoading&&matchedCollectionItems.length>0&&<button type="button" className="search-query-collection-card" onClick={()=>openAllCollection("Search: "+matchedCollectionTitle,matchedCollectionItems)}><span className="search-query-collection-poster"><img src={img(matchedCollectionItems[0]?.poster_path,"w342")} alt="" loading="lazy"/></span><span><strong>{matchedCollectionTitle}</strong><small>{matchedCollectionItems.length} titles · Open collection</small></span><ChevronRight size={20}/></button>}<div className="search-results-grid">{visibleSearchResults.map((item,index)=><MovieCard key={item.media_type+"-"+item.id+"-"+index} item={item} openDetails={openDetails}/>)}</div>{!searchLoading&&error&&<div className="search-status search-error" role="alert">{error}</div>}{!searchLoading&&!error&&!visibleSearchResults.length&&<div className="search-status" role="status">No movie or series results found for “{query}”. Try another title.</div>}{searchPage<searchTotalPages&&<button type="button" className="search-load-more" onClick={loadMoreSearch} disabled={searchMoreLoading}>{searchMoreLoading?"Loading more…":"LOAD MORE RESULTS"} <ChevronRight size={16}/></button>}</>}
-          {page!=="search"&&page!=="ranking"&&Object.entries(sectionData).map(([name,items])=><MovieRow key={name} title={name} items={items} openDetails={openDetails} ranking onAll={(title,items)=>openAllCollection(title,items)}/>) }
+          {page!=="downloads"&&page!=="search"&&page!=="ranking"&&Object.entries(sectionData).map(([name,items])=><MovieRow key={name} title={name} items={items} openDetails={openDetails} ranking onAll={(title,items)=>openAllCollection(title,items)}/>) }
           {page==="home" && <TmdbUniverse api={api} setRows={setRows} openDetails={openDetails} MovieRow={MovieRow} onAll={(title,items)=>openAllCollection(title,items)}/>}
           {page==="search"&&query&&<YouTubeSearchRow title="YouTube Videos" items={youtubeSearchResults} loading={youtubeSearchLoading} error={youtubeSearchError} openPlayer={openPlayer}/>}
           {page==="search"&&query&&<YouTubeSearchRow title="Related Music" items={youtubeRelatedMusicResults} loading={youtubeSearchLoading} error="" openPlayer={openPlayer}/>}
           {page==="search"&&query&&<YouTubeSearchRow title="Related Videos & Clips" items={youtubeRelatedVideoResults} loading={youtubeSearchLoading} error="" openPlayer={openPlayer}/>} 
-          {Object.values(sectionData).every(a=>!a?.length) && !(page==="search"&&(youtubeSearchLoading||youtubeSearchResults.length||youtubeRelatedMusicResults.length||youtubeRelatedVideoResults.length)) && !(page==="category"&&categoryLoading) && !(page==="country"&&countryLoading) && page!=="home" && !(page==="search"&&!query) && <Empty page={page}/>}
+          {Object.values(sectionData).every(a=>!a?.length) && !(page==="search"&&(youtubeSearchLoading||youtubeSearchResults.length||youtubeRelatedMusicResults.length||youtubeRelatedVideoResults.length)) && !(page==="category"&&categoryLoading) && !(page==="country"&&countryLoading) && page!=="home" && page!=="downloads" && !(page==="search"&&!query) && <Empty page={page}/>}
         </main>
-        {!selected && page!=="search" && <Footer/>}
         </>}
       </>
     }
@@ -1160,6 +1160,7 @@ function PlayerScreen({entry,onBack,openDetails}){
   const streams=Array.isArray(detail.streams)?detail.streams.filter(s=>s&&s.url):[];
   const downloads=Array.isArray(detail.downloads)?detail.downloads.filter(d=>d&&d.url):[];
   const poster=detail.poster||entry.poster||"";
+  const queueDownload=resource=>{try{const current=JSON.parse(localStorage.getItem("zxh-download-queue")||"[]");const item={id:String(entry.tmdbId||entry.id||"title")+"-"+Date.now(),title:playerTitle,poster,url:resource.url,filename:resource.filename||"",label:resource.label||"Download",mediaType:entry.mediaType||"movie",addedAt:Date.now()};localStorage.setItem("zxh-download-queue",JSON.stringify([item,...current.filter(x=>x.url!==item.url)].slice(0,60)));}catch{}};
   const embedPath="";
   if(entry.vertical)return <main className="short-tv-watch-screen">
     <div className="short-tv-watch-top"><button type="button" onClick={onBack} aria-label="Back"><ArrowLeft size={22}/></button><span>EP{String(selectedEpisode).padStart(2,"0")}</span><button type="button" onClick={togglePlayerFullscreen}>{isFullscreen?"Exit":"Fullscreen"}</button></div>
@@ -1205,21 +1206,57 @@ function PlayerScreen({entry,onBack,openDetails}){
         {entry.source==="direct-servers"&&activeServer?.id==="7"&&server7Data?.streams?.length>0&&<div className="zxh-resource-list">{server7Data.streams.map((source,index)=><button type="button" key={source.name||source.url} className={server7SelectedUrl===source.url?"active":""} onClick={()=>setServer7SelectedUrl(source.url)}><span>{source.name||"SERVER 7."+index+1}</span><small>{server7SelectedUrl===source.url?"PLAYING":"SELECT SOURCE"}</small></button>)}</div>}
         
       </section>
-      {entry.source==="direct-servers"&&activeServer?.id==="7"&&server7Data?.download&&(server7Data.download.download_url||server7Data.download.download_page)&&<section className="server7-download-panel" id="zxh-player-download-source"><a href={server7Data.download.download_url||server7Data.download.download_page} download={server7Data.download.filename||undefined}>DOWNLOAD <Download size={16}/></a></section>}
+      {entry.source==="direct-servers"&&activeServer?.id==="7"&&server7Data?.download&&(server7Data.download.download_url||server7Data.download.download_page)&&<section className="server7-download-panel" id="zxh-player-download-source"><a href={server7Data.download.download_url||server7Data.download.download_page} download={server7Data.download.filename||undefined} onClick={()=>queueDownload({url:server7Data.download.download_url||server7Data.download.download_page,filename:server7Data.download.filename,label:"SERVER 7"})}>DOWNLOAD <Download size={16}/></a></section>}
       {entry.source==="youtube"&&<p className="youtube-note">Now playing inside ZXH OFFICIAL.</p>}
       
-      {downloads.length>0&&<section className="player-data-block zxh-player-downloads" id="zxh-player-downloads"><div className="player-download-list">{downloads.map((d,i)=><a key={d.url||i} href={d.url} download={d.filename||undefined}>{d.label||"Download "+(i+1)} <Download size={16}/></a>)}</div></section>}
+      {downloads.length>0&&<section className="player-data-block zxh-player-downloads" id="zxh-player-downloads"><div className="player-download-list">{downloads.map((d,i)=><a key={d.url||i} href={d.url} download={d.filename||undefined} onClick={()=>queueDownload({url:d.url,filename:d.filename,label:d.label||"Download "+(i+1)})}>{d.label||"Download "+(i+1)} <Download size={16}/></a>)}</div></section>}
       {downloadNotice&&<p id="zxh-player-download-error" className="zxh-player-download-error zxh-download-flash" role="status">{downloadNotice}</p>}
       <div className="zxh-player-tabs"><button className={playerTab==="for-you"?"active":""} onClick={()=>setPlayerTab("for-you")}>For you</button><button className={playerTab==="comments"?"active":""} onClick={()=>setPlayerTab("comments")}>Comments</button></div>
       {playerTab==="for-you"&&<section className="zxh-player-for-you">{recommendationsLoading&&<p className="zxh-player-recommend-note">Loading recommendations…</p>}{recommendationsError&&<p className="zxh-player-recommend-note">{recommendationsError}</p>}{playerRecommendations.length>0&&<><div className="zxh-recommend-heading"><span className="eyebrow">ZXH OFFICIAL · FOR YOU</span><h2>Recommended for you</h2></div><div className="zxh-recommend-grid">{playerRecommendations.map((item,index)=><button type="button" className="ranking-card" key={(item.media_type||"movie")+"-"+item.id+"-"+index} onClick={()=>openDetails(item)} aria-label={"Open recommendation "+titleOf(item)}><div className="ranking-poster"><img src={img(item.poster_path,"w500")} alt={titleOf(item)} loading="lazy" decoding="async"/><span className="ranking-media-type">{item.media_type==="tv"||item.first_air_date?"SERIES":"MOVIE"}</span><span className="ranking-category-tag">{genreLabelOf(item)}</span><span className="ranking-score"><Star size={10} fill="currentColor"/>{scoreOf(item)}</span></div><span className="ranking-title">{titleOf(item)}</span></button>)}</div></>}{!recommendationsLoading&&!recommendationsError&&!playerRecommendations.length&&<p className="zxh-player-recommend-note">No recommendations available for this title yet.</p>}</section>}
       {playerTab==="comments"&&<div className="zxh-player-recommend-note">Comments are not available for this title yet.</div>}
-      <p className="player-credit">ZXH-OFFICIAL · ZULQARNAIN X HAIDER</p>
     </section>
   </main>
 }
 
+
+function DownloadsScreen({onBrowse,recommendations=[],openDetails}){
+  const [tab,setTab]=useState("moviebox");
+  const [items,setItems]=useState(()=>{try{return JSON.parse(localStorage.getItem("zxh-download-queue")||"[]");}catch{return [];}});
+  const [localFiles,setLocalFiles]=useState([]);
+  const fileInput=useRef(null);
+  const formatSize=bytes=>{if(!Number.isFinite(bytes)||bytes<=0)return "Unknown size";const units=["B","KB","MB","GB"];let value=bytes,index=0;while(value>=1024&&index<units.length-1){value/=1024;index++;}return value.toFixed(index?1:0)+" "+units[index];};
+  const removeItem=id=>{const next=items.filter(item=>item.id!==id);setItems(next);localStorage.setItem("zxh-download-queue",JSON.stringify(next));};
+  const addFiles=event=>{const chosen=Array.from(event.target.files||[]).map((file,index)=>({id:file.name+"-"+file.lastModified+"-"+index,name:file.name,size:file.size,url:URL.createObjectURL(file)}));setLocalFiles(current=>[...chosen,...current]);event.target.value="";};
+  return <section className="downloads-screen">
+    <div className="downloads-titlebar"><div><span className="eyebrow">ZXH OFFICIAL · LIBRARY</span><h1>Downloads</h1></div><span className="downloads-transfer"><FolderOpen size={17}/> Transfer</span></div>
+    <div className="downloads-section-head"><h2>Downloaded</h2><span>Device storage managed by Android</span></div>
+    <div className="downloads-tabs" role="tablist" aria-label="Download categories">
+      <button type="button" role="tab" aria-selected={tab==="moviebox"} className={tab==="moviebox"?"active":""} onClick={()=>setTab("moviebox")}>MovieBox</button>
+      <button type="button" role="tab" aria-selected={tab==="local"} className={tab==="local"?"active":""} onClick={()=>setTab("local")}>Local files</button>
+      <button type="button" role="tab" aria-selected={tab==="received"} className={tab==="received"?"active":""} onClick={()=>setTab("received")}>Received</button>
+    </div>
+    {tab==="moviebox" && (items.length>0 ? <div className="downloads-list">{items.map(item=><article className="download-entry" key={item.id}>
+      {item.poster?<img src={item.poster.startsWith("http")?item.poster:"https://image.tmdb.org/t/p/w185"+item.poster} alt="" loading="lazy"/>:<div className="download-entry-placeholder"><Download size={22}/></div>}
+      <div className="download-entry-copy"><strong>{item.title}</strong><span>{item.label||"Download source"} · Ready</span><small>Tap download to save this file to your device</small></div>
+      <a className="download-entry-action" href={item.url} download={item.filename||undefined}><Download size={17}/></a>
+      <button className="download-entry-remove" type="button" aria-label="Remove download" onClick={()=>removeItem(item.id)}><X size={16}/></button>
+    </article>)}</div> : <div className="downloads-empty">
+      <div className="downloads-empty-art"><Download size={42}/><span>⌁</span></div>
+      <p>Your downloads will show up here</p>
+      <button type="button" onClick={onBrowse}>Find more free sources</button>
+    </div>)}
+    {tab==="local" && <div className="downloads-local">
+      <input ref={fileInput} type="file" accept="video/*,audio/*" multiple hidden onChange={addFiles}/>
+      <button type="button" className="downloads-pick-files" onClick={()=>fileInput.current?.click()}><FolderOpen size={19}/> Browse local files</button>
+      {localFiles.length?localFiles.map(file=><article className="download-entry" key={file.id}><div className="download-entry-placeholder"><Play size={20}/></div><div className="download-entry-copy"><strong>{file.name}</strong><span>{formatSize(file.size)}</span></div><a className="download-entry-action" href={file.url} target="_blank" rel="noreferrer"><Play size={17}/></a></article>):<div className="downloads-empty compact"><div className="downloads-empty-art"><FolderOpen size={38}/></div><p>Browse videos and audio saved on your device</p><button type="button" onClick={()=>fileInput.current?.click()}>Browse files</button></div>}
+    </div>}
+    {tab==="received" && <div className="downloads-empty compact"><div className="downloads-empty-art"><FolderOpen size={38}/></div><p>Received files will show up here</p><span className="downloads-hint">Files shared to this app will appear here when supported by your device</span></div>}
+    <section className="downloads-for-you"><div className="downloads-section-head"><h2>For You</h2></div><div className="downloads-recommendations">{recommendations.filter(item=>item?.poster_path).slice(0,8).map(item=><button type="button" className="downloads-recommend-card" key={(item.media_type||"movie")+"-"+item.id} onClick={()=>openDetails(item)}><img src={"https://image.tmdb.org/t/p/w342"+item.poster_path} alt={item.title||item.name||"Movie poster"} loading="lazy"/><span>{item.title||item.name||"Untitled"}</span></button>)}</div></section>
+  </section>;
+}
+
 function MobileNav({page,go}){
- return <nav className="mobile-nav glass">{navItems.filter(([,Icon,key])=>["home","movie","tv","live"].includes(key)).map(([label,Icon,key])=><button className={page===key?"active":""} key={key} onClick={()=>go(key)}><Icon size={19}/><span>{label}</span></button>)}</nav>
+ return <nav className="mobile-nav glass">{navItems.filter(([,Icon,key])=>["home","movie","tv","live","downloads"].includes(key)).map(([label,Icon,key])=><button className={page===key?"active":""} key={key} onClick={()=>go(key)}><Icon size={19}/><span>{label}</span></button>)}</nav>
 }
 function Footer(){
  return <footer><div className="footer-brand"><span className="brand-mark">Z</span><div><strong>ZXH OFFICIAL OTT</strong><small>GLOBAL MOVIES · SERIES · LIVE TV</small></div></div><p>A cinematic home for movies, series and live television. Discover your next favourite, build your personal watchlist and return to the stories you love — crafted with care by ZXH OFFICIAL.</p><span>© {new Date().getFullYear()} ZXH OFFICIAL</span></footer>
