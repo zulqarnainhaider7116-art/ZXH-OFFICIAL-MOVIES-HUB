@@ -543,7 +543,7 @@ function App(){
         if(!item.id||!item.poster_path)return false;
         const type=item.media_type||(item.first_air_date?"tv":"movie");
         const key=type+":"+item.id;if(seen.has(key))return false;seen.add(key);return true;
-      }).map(item=>({...item,media_type:item.media_type||(item.first_air_date?"tv":"movie"),shortTv:requestTitle==="Short TV"})));
+      }).map(item=>({...item,media_type:item.media_type||(item.first_air_date?"tv":"movie"),shortTv:requestTitle==="Short TV"}));
       const totalPages=Math.min(500,Math.max(1,...pages.map(data=>Number(data.total_pages||1))));
       setAllCollection({title:requestTitle,items:results,loading:false,error:"",page:Math.min(5,totalPages),totalPages,path:config[0],params:config[1]});
     }catch(error){setAllCollection(current=>({...current,loading:false,error:error.message||"Unable to load this collection."}));}
