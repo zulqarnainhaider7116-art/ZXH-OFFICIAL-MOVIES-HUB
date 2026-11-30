@@ -160,7 +160,7 @@ function App(){
           api("/discover/tv",{with_original_language:"hi",sort_by:"popularity.desc",language:"hi-IN"}),
           api("/discover/tv",{with_genres:"16",with_original_language:"ja",sort_by:"popularity.desc"}),
           api("/tv/top_rated"),
-          api("/discover/tv",{"with_runtime.lte":"20",sort_by:"popularity.desc"}),
+          api("/discover/tv",{"with_runtime.gte":"1","with_runtime.lte":"5",sort_by:"popularity.desc"}),
           api("/discover/tv",{with_original_language:"ko",sort_by:"popularity.desc"})
         ]);
         const [hindiMovies,hindiTV,animeTV,topTV,shortTV,koreanTV]=optionalShelves.map(result=>result.status==="fulfilled"?result.value:{results:[]});
@@ -398,6 +398,7 @@ function App(){
         const tv=[tvPath,{...extra,with_original_language:code,sort_by:"popularity.desc"}];
         return {label,requests:seriesOnly&&!movieOnly?[tv]:movieOnly?[movie]:[movie,tv]};
       };
+      if(/\b(short\s*tv|short\s*drama|mini\s*drama)\b/.test(normalized))return {label:"Short TV",requests:[["/discover/tv",{"with_runtime.gte":"1","with_runtime.lte":"5",sort_by:"popularity.desc"}]]};
       if(/\b(korean|korea|kdrama|k-drama)\b/.test(normalized))return pair("Korean","ko");
       if(/\b(hollywood|american)\b/.test(normalized))return pair("Hollywood","en","/discover/movie","/discover/tv",{region:"US",with_origin_country:"US"});
       if(/\b(bollywood|hindi)\b/.test(normalized))return pair("Hindi","hi","/discover/movie","/discover/tv",{region:"IN"});
@@ -413,7 +414,7 @@ function App(){
       }
       return null;
     })();
-    const browseAliases={trending:"shelf-trending",hot:"shelf-trending",popular:"shelf-trending",movie:"shelf-movies",movies:"shelf-movies",tv:"shelf-series",series:"shelf-series","tv series":"shelf-series","tv shows":"shelf-series",shorttv:"shelf-shorttv","short tv":"shelf-shorttv",anime:"shelf-anime",hindi:"shelf-hindi","hindi movies":"shelf-hindi","hindi dubbed":"shelf-hindi-dubbed","hindi dubbed movies":"shelf-hindi-dubbed",music:"shelf-music",songs:"shelf-music",wwe:"shelf-fightzone",wrestling:"shelf-fightzone",fight:"shelf-fightzone",fightzone:"shelf-fightzone"};
+    const browseAliases={trending:"shelf-trending",hot:"shelf-trending",popular:"shelf-trending",movie:"shelf-movies",movies:"shelf-movies",tv:"shelf-series",series:"shelf-series","tv series":"shelf-series","tv shows":"shelf-series",anime:"shelf-anime",hindi:"shelf-hindi","hindi movies":"shelf-hindi","hindi dubbed":"shelf-hindi-dubbed","hindi dubbed movies":"shelf-hindi-dubbed",music:"shelf-music",songs:"shelf-music",wwe:"shelf-fightzone",wrestling:"shelf-fightzone",fight:"shelf-fightzone",fightzone:"shelf-fightzone"};
     const browseTarget=browseAliases[q.toLowerCase()];
     if(browseTarget){
       if(page!=="search")window.history.pushState({zxhPage:"search"},"","#search");
@@ -515,7 +516,7 @@ function App(){
       "Top Rated":["/movie/top_rated",{}],"Top Rated Series":["/tv/top_rated",{}],
       "Now Playing":["/movie/now_playing",{}],"On Air":["/tv/on_the_air",{}],
       "Currently Airing":["/tv/on_the_air",{}],"Hindi Movies":["/discover/movie",{with_original_language:"hi",region:"IN"}],
-      "Hindi Series":["/discover/tv",{with_original_language:"hi"}],"Anime":["/discover/tv",{with_genres:"16",with_original_language:"ja"}],"Short TV":["/discover/tv",{"with_runtime.lte":"20",sort_by:"popularity.desc"}],"Korean Series":["/discover/tv",{with_original_language:"ko",sort_by:"popularity.desc"}],
+      "Hindi Series":["/discover/tv",{with_original_language:"hi"}],"Anime":["/discover/tv",{with_genres:"16",with_original_language:"ja"}],"Short TV":["/discover/tv",{"with_runtime.gte":"1","with_runtime.lte":"5",sort_by:"popularity.desc"}],"Korean Series":["/discover/tv",{with_original_language:"ko",sort_by:"popularity.desc"}],
       "Action":["/discover/movie",{with_genres:"28"}],"Comedy":["/discover/movie",{with_genres:"35"}],
       "Horror":["/discover/movie",{with_genres:"27"}]
     };
@@ -528,7 +529,8 @@ function App(){
       const tv=seed.length>0&&seed.every(item=>item.media_type==="tv"||item.first_air_date);
       const mixed=seed.some(item=>item.media_type==="tv"||item.first_air_date)&&seed.some(item=>item.media_type==="movie"||item.release_date);
       config=mixed?["/trending/all/week",{}]:[tv?"/discover/tv":"/discover/movie",{sort_by:"popularity.desc"}];
-      if(/anime/i.test(title))config=["/discover/tv",{with_genres:"16",with_original_language:"ja",sort_by:"popularity.desc"}];
+      if(/short\s*tv/i.test(title))config=["/discover/tv",{"with_runtime.gte":"1","with_runtime.lte":"5",sort_by:"popularity.desc"}];
+      else if(/anime/i.test(title))config=["/discover/tv",{with_genres:"16",with_original_language:"ja",sort_by:"popularity.desc"}];
       else if(/series|shows|tv|airing/i.test(title))config=["/discover/tv",{sort_by:"popularity.desc"}];
       else if(/hindi|bollywood/i.test(title))config=[tv?"/discover/tv":"/discover/movie",{with_original_language:"hi",region:"IN",sort_by:"popularity.desc"}];
       else if(/korean/i.test(title))config=["/discover/tv",{with_original_language:"ko",sort_by:"popularity.desc"}];
@@ -543,7 +545,7 @@ function App(){
         if(!item.id||!item.poster_path)return false;
         const type=item.media_type||(item.first_air_date?"tv":"movie");
         const key=type+":"+item.id;if(seen.has(key))return false;seen.add(key);return true;
-      }).map(item=>({...item,media_type:item.media_type||(item.first_air_date?"tv":"movie"),shortTv:requestTitle==="Short TV"}));
+      }).map(item=>({...item,media_type:item.media_type||(item.first_air_date?"tv":"movie"),shortTv:/short\s*tv/i.test(requestTitle)}));
       const totalPages=Math.min(500,Math.max(1,...pages.map(data=>Number(data.total_pages||1))));
       setAllCollection({title:requestTitle,items:results,loading:false,error:"",page:Math.min(5,totalPages),totalPages,path:config[0],params:config[1]});
     }catch(error){setAllCollection(current=>({...current,loading:false,error:error.message||"Unable to load this collection."}));}
@@ -654,8 +656,8 @@ function SearchLanding({recent,clearRecent,setSearch,searchNow,browseRows,explor
   const [activeTab,setActiveTab]=useState("Movie");
   const [communityItems]=useState(["Game of Thrones [Hindi]","Naruto: Shippuden [Hindi]","Money Heist [Hindi]","Bigg Boss [Hindi]"]);
   const trending=(browseRows["Trending Movies"]||browseRows["Trending This Week"]||[]).slice(0,10);
-  const shortTvItems=(browseRows["Short TV"]||[]).slice(0,20);
-  const collectionCards=[["Most Popular K-Dramas","Korean Series",browseRows["Korean Series"]||[]],["Popular Hindi Series","Hindi Series",browseRows["Hindi Series"]||[]],["Top Anime","Anime",browseRows["Anime"]||[]],["Short TV Collection","Short TV",shortTvItems]] .filter(([,title,items])=>items.length);
+  const shortTvItems=(browseRows["Short TV"]||[]).filter(item=>{const runtime=Number(item.episode_run_time?.[0]||item.runtime||0);return runtime>=1&&runtime<=5;}).slice(0,20);
+  
   const series=(browseRows["Trending Series"]||[]).slice(0,10);
   const videos=activeTab==="Music"?(exploreVideos.music||[]):activeTab==="Community"?(exploreVideos.fight||[]):[];
   const pick=value=>{setSearch(value);searchNow(value);};
@@ -666,7 +668,6 @@ function SearchLanding({recent,clearRecent,setSearch,searchNow,browseRows,explor
       <div className="search-chip-heading"><h2>🔥 Everyone is searching</h2></div>
       <div className="search-chips trending-searches">{(communityItems.length?communityItems:trending.slice(0,4).map(titleOf)).map((term,index)=><button type="button" key={term+index} onClick={()=>pick(term)}>{term}</button>)}</div>
     </div>
-    {collectionCards.length>0&&<section className="search-collection-strip"><div className="search-chip-heading"><h2>Collections for you</h2></div><div className="search-collection-grid">{collectionCards.map(([label,title,items])=><button type="button" className="search-collection-card" key={title} onClick={()=>onCollection?.(title,items)}><span className="search-collection-poster"><img src={img(items[0]?.poster_path,"w342")} alt="" loading="lazy"/></span><span className="search-collection-copy"><strong>{label}</strong><small>{items.length} titles · Explore collection</small></span><ChevronRight size={19}/></button>)}</div></section>}
     {recent.length>0&&<div className="search-chip-section recent-searches"><div className="search-chip-heading"><h2>Recent Searches</h2><button type="button" onClick={clearRecent}>Clear <X size={14}/></button></div><div className="search-chips">{recent.map((term,index)=><button type="button" key={term+index} onClick={()=>pick(term)}>{term}</button>)}</div></div>}
     <div className="search-category-tabs moviebox-tabs" role="tablist" aria-label="Explore categories">
       {["Movie","Series","Short TV","Music","Community"].map((name,index)=><button type="button" role="tab" aria-selected={activeTab===name} className={activeTab===name?"active":""} key={name} onClick={()=>setActiveTab(name)}>{index===0?"♟ ": ""}{name}</button>)}
