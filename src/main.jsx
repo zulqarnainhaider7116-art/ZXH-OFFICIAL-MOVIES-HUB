@@ -369,7 +369,7 @@ function App(){
       const seasons=(data.seasons||[]).filter(x=>Number.isInteger(x.season_number)&&x.season_number>=0).map(x=>({number:x.season_number,name:x.name}));
       const season=Number(seasons.find(x=>x.number>0)?.number||1);
       addHistory({...item,media_type:type});setSelected(null);
-      openPlayer({kind:"stream",source:"direct-servers",serverIndex:0,servers,tmdbId:data.id,mediaType:type,detail:{...data,media_type:type},season,episode:1,seasons,title:titleOf(data),poster:img(data.poster_path,"w780"),description:data.overview||"",imdbId});
+      openPlayer({kind:"stream",source:"direct-servers",serverIndex:0,servers,tmdbId:data.id,mediaType:type,vertical:!!item.shortTv,detail:{...data,media_type:type},season,episode:1,seasons,title:titleOf(data),poster:img(data.poster_path,"w780"),description:data.overview||"",imdbId});
     }catch(e){setError("Could not open this title.");}
   };
 
