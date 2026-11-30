@@ -12,7 +12,7 @@ const IMG_BASE = "https://image.tmdb.org/t/p";
 
 const api = async (path, params={}) => {
   const qs = new URLSearchParams({language:"en-US", ...params});
-  const res = await fetch(`/api/tmdb${path}?${qs}`);
+  const apiBase = window.__ZXH_API_BASE__ || "";\n  const res = await fetch(`${apiBase}/api/tmdb${path}?${qs}`);
   if(!res.ok) throw new Error(`TMDB request failed (${res.status})`);
   return res.json();
 };
@@ -54,7 +54,7 @@ function App(){
   const [error,setError] = useState("");
   const [selected,setSelected] = useState(null);
   const [player,setPlayer] = useState(null);
-  const [playerBackPage,setPlayerBackPage] = useState("home");
+  const [playerBackPage,setPlayerBackPage] = useState("home");\n  const nativeBackRef=useRef({page:"home",selected:null,player:null,playerBackPage:"home"});\n  nativeBackRef.current={page,selected,player,playerBackPage};\n  useEffect(()=>{\n    const onNativeBack=event=>{\n      const current=nativeBackRef.current;\n      if(current.selected){setSelected(null);event.preventDefault();return;}\n      if(current.player){if(window.history.state?.zxhPage==="player")window.history.back();else{setPlayer(null);setPage(current.playerBackPage||"home");}event.preventDefault();return;}\n      if(current.page!=="home"){if(window.history.state?.zxhPage===current.page)window.history.back();else{setPage("home");window.history.replaceState({zxhPage:"home"},"","#home");}event.preventDefault();}\n    };\n    window.addEventListener("zxh-native-back",onNativeBack);\n    return()=>window.removeEventListener("zxh-native-back",onNativeBack);\n  },[]);
   const [heroTrailer,setHeroTrailer]=useState(null);
   const [search,setSearch] = useState("");
   const [browseFocus,setBrowseFocus] = useState("");
@@ -92,7 +92,7 @@ function App(){
     };
     window.addEventListener("beforeinstallprompt",onBeforeInstall);
     window.addEventListener("appinstalled",onInstalled);
-    if("serviceWorker" in navigator){
+    if(!window.__ZXH_NATIVE_APP__ && "serviceWorker" in navigator){
       navigator.serviceWorker.register("/sw.js").catch(()=>{});
     }
     return()=>{
@@ -631,9 +631,9 @@ function App(){
       </>
     }
 
-    {!selected && !["player","search","live"].includes(page) && <MobileNav page={page} go={go}/>}
+    {!selected && !["player","search"].includes(page) && <MobileNav page={page} go={go}/>}
     {heroTrailer&&<TrailerAutoPlayer videoId={heroTrailer.videoId} title={heroTrailer.title} onClose={closeHeroTrailer}/>}
-    <div id="installPromptOverlay" className="install-overlay" hidden={!showInstallPrompt} role="dialog" aria-modal="true" aria-labelledby="install-title">
+    {!window.__ZXH_NATIVE_APP__ && <div id="installPromptOverlay" className="install-overlay" hidden={!showInstallPrompt} role="dialog" aria-modal="true" aria-labelledby="install-title">
       <div className="install-card">
         <button id="installClose" className="install-close" type="button" onClick={dismissInstallPrompt} aria-label="Close install popup">×</button>
         <img src="/assets/xurvyna-app-icon-512.jpg" alt="ZXH Official Xurvyna" className="install-icon"/>
@@ -1158,7 +1158,7 @@ function PlayerScreen({entry,onBack,openDetails}){
   useEffect(()=>{const sync=()=>{const active=!!document.fullscreenElement;setIsFullscreen(active);if(active){try{const orientation=window.screen?.orientation;if(orientation?.lock){Promise.resolve(orientation.lock("landscape")).then(()=>setForceLandscape(false)).catch(()=>setForceLandscape(window.matchMedia("(orientation: portrait)").matches));}else setForceLandscape(window.matchMedia("(orientation: portrait)").matches);}catch{setForceLandscape(window.matchMedia("(orientation: portrait)").matches);}}else{setForceLandscape(false);try{window.screen?.orientation?.unlock?.()}catch{}}};document.addEventListener("fullscreenchange",sync);return()=>document.removeEventListener("fullscreenchange",sync)},[]);
   const togglePlayerFullscreen=async()=>{try{if(document.fullscreenElement){await document.exitFullscreen();return;}const el=playerShellRef.current;if(!el)return;const request=el.requestFullscreen||el.webkitRequestFullscreen;if(!request)throw new Error("Fullscreen is not supported by this browser.");await request.call(el,{navigationUI:"hide"});let locked=false;try{if(window.screen?.orientation?.lock){await window.screen.orientation.lock("landscape");locked=true;}}catch{}setForceLandscape(!locked && window.matchMedia("(orientation: portrait)").matches);}catch(e){console.warn("Fullscreen:",e);setForceLandscape(true)}};
   const streams=Array.isArray(detail.streams)?detail.streams.filter(s=>s&&s.url):[];
-  const downloads=Array.isArray(detail.downloads)?detail.downloads.filter(d=>d&&d.url):[];
+  const downloads=[...(Array.isArray(detail.downloads)?detail.downloads.filter(d=>d&&d.url):[]),...(server7Data?.download&&(server7Data.download.download_url||server7Data.download.download_page)?[{url:server7Data.download.download_url||server7Data.download.download_page,filename:server7Data.download.filename,label:"Download"}]:[])].filter((item,index,list)=>list.findIndex(x=>x.url===item.url)===index);
   const poster=detail.poster||entry.poster||"";
   const queueDownload=resource=>{try{const current=JSON.parse(localStorage.getItem("zxh-download-queue")||"[]");const item={id:String(entry.tmdbId||entry.id||"title")+"-"+Date.now(),title:playerTitle,poster,url:resource.url,filename:resource.filename||"",label:resource.label||"Download",mediaType:entry.mediaType||"movie",addedAt:Date.now()};localStorage.setItem("zxh-download-queue",JSON.stringify([item,...current.filter(x=>x.url!==item.url)].slice(0,60)));}catch{}};
   const embedPath="";
@@ -1228,8 +1228,8 @@ function DownloadsScreen({onBrowse,recommendations=[],openDetails}){
   const removeItem=id=>{const next=items.filter(item=>item.id!==id);setItems(next);localStorage.setItem("zxh-download-queue",JSON.stringify(next));};
   const addFiles=event=>{const chosen=Array.from(event.target.files||[]).map((file,index)=>({id:file.name+"-"+file.lastModified+"-"+index,name:file.name,size:file.size,url:URL.createObjectURL(file)}));setLocalFiles(current=>[...chosen,...current]);event.target.value="";};
   return <section className="downloads-screen">
-    <div className="downloads-titlebar"><div><span className="eyebrow">ZXH OFFICIAL · LIBRARY</span><h1>Downloads</h1></div><span className="downloads-transfer"><FolderOpen size={17}/> Transfer</span></div>
-    <div className="downloads-section-head"><h2>Downloaded</h2><span>Device storage managed by Android</span></div>
+    <div className="downloads-titlebar"><h1>Downloads</h1></div>
+    <div className="downloads-section-head"><h2>Downloaded</h2></div>
     <div className="downloads-tabs" role="tablist" aria-label="Download categories">
       <button type="button" role="tab" aria-selected={tab==="moviebox"} className={tab==="moviebox"?"active":""} onClick={()=>setTab("moviebox")}>MovieBox</button>
       <button type="button" role="tab" aria-selected={tab==="local"} className={tab==="local"?"active":""} onClick={()=>setTab("local")}>Local files</button>
@@ -1237,7 +1237,7 @@ function DownloadsScreen({onBrowse,recommendations=[],openDetails}){
     </div>
     {tab==="moviebox" && (items.length>0 ? <div className="downloads-list">{items.map(item=><article className="download-entry" key={item.id}>
       {item.poster?<img src={item.poster.startsWith("http")?item.poster:"https://image.tmdb.org/t/p/w185"+item.poster} alt="" loading="lazy"/>:<div className="download-entry-placeholder"><Download size={22}/></div>}
-      <div className="download-entry-copy"><strong>{item.title}</strong><span>{item.label||"Download source"} · Ready</span><small>Tap download to save this file to your device</small></div>
+      <div className="download-entry-copy"><strong>{item.title}</strong><span>{item.label||"Download source"} · Ready</span></div>
       <a className="download-entry-action" href={item.url} download={item.filename||undefined}><Download size={17}/></a>
       <button className="download-entry-remove" type="button" aria-label="Remove download" onClick={()=>removeItem(item.id)}><X size={16}/></button>
     </article>)}</div> : <div className="downloads-empty">
