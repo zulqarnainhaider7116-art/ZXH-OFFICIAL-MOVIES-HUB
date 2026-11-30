@@ -50,7 +50,7 @@ jobs:
           packages: platform-tools
           accept-android-sdk-licenses: true
       - name: Install Android SDK platform 37
-        run: sdkmanager "platforms;android-37" "build-tools;37.0.0"
+        run: sdkmanager --channel=3 "platforms;android-37" "build-tools;37.0.0"
       - name: Generate native Android project
         working-directory: native
         env:
