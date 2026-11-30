@@ -470,7 +470,7 @@ function App(){
       const merged=primary.filter(item=>{const key=String(item.media_type)+":"+item.id;if(seen.has(key))return false;seen.add(key);return true;});
       const data=successful[0];
       setRows(current=>({...current,"Search Results":merged}));
-      setSearchTotalPages(Math.min(Number(data.total_pages||1),500));
+      setSearchTotalPages(categoryIntent?1:Math.min(Number(data.total_pages||1),500));
     }catch(error){
       setRows(current=>({...current,"Search Results":[]}));
       setError(error?.message||"Search failed. Please try again.");
