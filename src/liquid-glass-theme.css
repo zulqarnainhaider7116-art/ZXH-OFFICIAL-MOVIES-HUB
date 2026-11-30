@@ -25,13 +25,13 @@ html,body{background:var(--bg)!important;color:var(--text)!important}
 .app .movie-card .poster{border:1px solid var(--line)!important;box-shadow:0 8px 22px rgba(0,0,0,.13)!important}
 .app .details-modal{background:var(--bg)!important;color:var(--text)!important;border-color:var(--line)!important;box-shadow:none!important;backdrop-filter:blur(18px)!important}
 .app .cover-shade{background:linear-gradient(90deg,var(--bg) 0%,color-mix(in srgb,var(--bg),transparent 20%) 62%,transparent 100%),linear-gradient(0deg,var(--bg),transparent 62%)!important}
-.app .detail-block,.app .player-info-row>div,.app .player-data-block,.app .server7-source-panel,.app .server7-download-panel,.app .player-playback-selectors,.app .fak-result,.app .player-stream,.app .player-download-list a{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.app .detail-block,.app .player-info-row>div,.app .player-data-block,.app .server7-source-panel,.app .server7-download-panel,.app .player-playback-selectors,.app .zxh-source-result,.app .player-stream,.app .player-download-list a{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 .app .detail-block{padding:14px 0!important;border-bottom:1px solid var(--line)!important}
 .app .player-info-row>div{padding:10px 0!important}
 .app .player-data-block,.app .server7-source-panel,.app .server7-download-panel{padding:12px 0!important}
 .app .player-playback-selectors{padding:12px 0!important;border-top:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important}
 .app .player-playback-selectors select{background:var(--panel)!important;color:var(--text)!important;border:1px solid var(--line)!important}
-.app .fak-result,.app .player-stream,.app .player-download-list a{padding:10px 0!important;border-bottom:1px solid var(--line)!important}
+.app .zxh-source-result,.app .player-stream,.app .player-download-list a{padding:10px 0!important;border-bottom:1px solid var(--line)!important}
 .app .search-chips button{background:var(--panel)!important;color:var(--text)!important;border:1px solid var(--line)!important;box-shadow:none!important;backdrop-filter:blur(14px)!important}
 .app .search-discovery-note{background:transparent!important;border:0!important;border-left:2px solid var(--line)!important;border-radius:0!important;box-shadow:none!important}
 .app .search-category-tabs{background:transparent!important;box-shadow:none!important}
@@ -86,7 +86,7 @@ html,body{background:var(--bg)!important;color:var(--text)!important}
 @media(max-width:700px){
  .app .player-page{padding-bottom:30px}
  .app .player-topbar{padding:12px 14px;margin:0}
- .app .player-topbar .fak-powered{font-size:9px}
+ .app .player-topbar .zxh-source-label{font-size:9px}
  .app .player-controls .glass-btn{min-height:38px;padding:0 11px;font-size:11px}
  .app .player-heading{margin:14px auto 13px;padding:0 14px;gap:11px}
  .app .player-heading>img{width:48px}
@@ -274,7 +274,7 @@ html,body{background:var(--mb-bg)!important}
  .app .details-copy .hero-actions button{height:35px;min-height:35px;padding:0 9px;font-size:10px}
  .app .details-body{padding:15px 14px 40px!important}
  .app .detail-block h3{font-size:15px!important}
- .app .fak-results{grid-template-columns:1fr!important}
+ .app .zxh-source-results{grid-template-columns:1fr!important}
  .app .player-page{padding:0 0 35px!important}
  .app .player-topbar{padding:12px 14px!important;margin:0!important}
  .app .player-heading{padding:0 14px!important;margin:13px auto!important;gap:10px!important}
