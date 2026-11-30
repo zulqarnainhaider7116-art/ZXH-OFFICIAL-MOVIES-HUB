@@ -651,12 +651,12 @@ function SearchLanding({recent,clearRecent,setSearch,searchNow,browseRows,explor
   const [activeTab,setActiveTab]=useState("Movie");
   const [communityItems]=useState(["Game of Thrones [Hindi]","Naruto: Shippuden [Hindi]","Money Heist [Hindi]","Bigg Boss [Hindi]"]);
   const trending=(browseRows["Trending Movies"]||browseRows["Trending This Week"]||[]).slice(0,10);
-  const shortTvVideos=exploreVideos.shortTv||[];
+  const shortTvItems=(browseRows["Short TV"]||[]).slice(0,20);
   const series=(browseRows["Trending Series"]||[]).slice(0,10);
   const shortTV=(browseRows["Popular Series"]||[]).filter(x=>(x.episode_run_time||[]).some(n=>n<=30)).slice(0,10);
-  const videos=activeTab==="Music"?(exploreVideos.music||[]):activeTab==="Community"?(exploreVideos.fight||[]):activeTab==="Short TV"?shortTvVideos:[];
+  const videos=activeTab==="Music"?(exploreVideos.music||[]):activeTab==="Community"?(exploreVideos.fight||[]):[];
   const pick=value=>{setSearch(value);searchNow(value);};
-  const activeItems=activeTab==="Movie"?trending:activeTab==="Series"?series:[];
+  const activeItems=activeTab==="Movie"?trending:activeTab==="Series"?series:activeTab==="Short TV"?shortTvItems.map(item=>({...item,shortTv:true})):[];
   useEffect(()=>{if(focusShelf){const target=focusShelf==="shelf-series"?"Series":focusShelf==="shelf-shorttv"?"Short TV":focusShelf==="shelf-music"?"Music":focusShelf==="shelf-fightzone"?"Community":focusShelf==="shelf-anime"||focusShelf==="shelf-hindi"?"Movie":"Movie";setActiveTab(target);}},[focusShelf]);
   return <section className="search-landing search-moviebox">
     <div className="search-chip-section">
@@ -668,7 +668,7 @@ function SearchLanding({recent,clearRecent,setSearch,searchNow,browseRows,explor
       {["Movie","Series","Short TV","Music","Community"].map((name,index)=><button type="button" role="tab" aria-selected={activeTab===name} className={activeTab===name?"active":""} key={name} onClick={()=>setActiveTab(name)}>{index===0?"♟ ": ""}{name}</button>)}
     </div>
     {browseLoading&&!trending.length?<div className="search-status">Loading ranked titles…</div>:null}
-    {activeTab==="Movie"||activeTab==="Series"?(
+    {activeTab==="Movie"||activeTab==="Series"||activeTab==="Short TV"?(
       <section className="moviebox-ranking-list">
         {activeItems.slice(0,10).map((item,index)=><button type="button" className="moviebox-rank-item" key={item.id+"-"+index} onClick={()=>openDetails(item)}>
           <span className="moviebox-rank-poster"><img src={img(item.poster_path,"w342")} alt={titleOf(item)} loading="lazy"/><b className={"moviebox-rank-number rank-"+(index+1)}>{index+1}</b><small className="moviebox-lang-tag">{item.original_language==="hi"?"Hindi":item.original_language==="pa"?"Punjabi":(item.original_language||"").toUpperCase()}</small></span>
@@ -827,64 +827,13 @@ function Empty({page}){return <div className="empty"><Bookmark size={34}/><h3>{p
 function Details({item,close,toggleWatch,saved,openDetails,openPlayer}){
   const [showTrailer,setShowTrailer]=useState(false);
   const [activeSource,setActiveSource]=useState("");
-  const activateSource=(source)=>{setActiveSource(source);setShowTrailer(false);setFakResults([]);setFakEpisodes([]);setFakPlayer(null);setFakError("");setFakLoading(false);setYoutubeResults([]);setYoutubeError("");setYoutubeLoading(false);setArchiveResults([]);setArchiveError("");setArchiveLoading(false);};
-  const [fakResults,setFakResults]=useState([]);
-  const [fakLoading,setFakLoading]=useState(false);
-  const [fakError,setFakError]=useState("");
-  const [fakEpisodes,setFakEpisodes]=useState([]);
-  const [fakPlayer,setFakPlayer]=useState(null);
+  const activateSource=(source)=>{setActiveSource(source);setShowTrailer(false);setYoutubeResults([]);setYoutubeError("");setYoutubeLoading(false);setArchiveResults([]);setArchiveError("");setArchiveLoading(false);};
   const [archiveResults,setArchiveResults]=useState([]);
   const [archiveLoading,setArchiveLoading]=useState(false);
   const [archiveError,setArchiveError]=useState("");
   const [youtubeResults,setYoutubeResults]=useState([]);
   const [youtubeLoading,setYoutubeLoading]=useState(false);
   const [youtubeError,setYoutubeError]=useState("");
-  const findFakTitle=async()=>{
-    activateSource("fak");
-    setFakLoading(true);setFakError("");setFakResults([]);setFakEpisodes([]);setFakPlayer(null);
-    try{
-      const kind=item.media_type==="tv"?"all":"movie";
-      const response=await fetch("/api/fak/search?q="+encodeURIComponent(titleOf(item))+"&type="+kind);
-      const contentType=response.headers.get("content-type")||"";
-      if(!contentType.includes("application/json")) throw new Error("Movie source returned "+(contentType||"an unknown response")+" (HTTP "+response.status+"). The upstream provider may be blocking the request.");
-      const payload=await response.json();
-      if(!response.ok||payload.error) throw new Error(payload.error?.message||"Movie library search failed.");
-      const allResults=payload.data?.results||[];
-      const results=item.media_type==="tv"?allResults.filter(x=>x.type==="series"||x.type==="anime"):allResults.filter(x=>x.type==="movie");
-      setFakResults(results);
-      if(!results.length)setFakError("No matching title was found in ZXH-OFFICIAL LAB CREW API.");
-    }catch(e){setFakError(e.message||"Unable to search ZXH-OFFICIAL LAB CREW API.");}
-    finally{setFakLoading(false);}
-  };
-  const chooseFakResult=async(result)=>{
-    setFakError("");
-    if(result.type==="series"||result.type==="anime"){
-      setFakLoading(true);
-      try{
-        const response=await fetch("/api/fak/series/"+encodeURIComponent(result.id));
-        const contentType=response.headers.get("content-type")||"";
-        if(!contentType.includes("application/json")) throw new Error("The movie source is temporarily unavailable. Please retry after deployment. Please retry after deployment.");
-        const payload=await response.json();
-        if(!response.ok||payload.error) throw new Error(payload.error?.message||"Could not load series episodes.");
-        const detail=payload.data||payload.result||payload;
-        const episodes=detail.episodes||detail.data?.episodes||[];setFakEpisodes(episodes);setFakPlayer(null);
-        if(!episodes.length)setFakError("No episodes are listed for this series.");
-      }catch(e){setFakError(e.message||"Unable to load episodes.");}
-      finally{setFakLoading(false);}
-    }else{
-      setFakLoading(true);
-      try{
-        const response=await fetch("/api/fak/movie-detail?slug="+encodeURIComponent(result.id));
-        const contentType=response.headers.get("content-type")||"";
-        if(!contentType.includes("application/json")) throw new Error("Movie details endpoint did not return JSON.");
-        const payload=await response.json();
-        if(!response.ok||payload.error) throw new Error(payload.error?.message||"Could not load movie details.");
-        const detail=payload.data||payload.result||payload;
-        openPlayer({kind:"movie",id:result.id,title:detail.title||result.title,detail,poster:detail.poster||result.image||""});
-      }catch(e){setFakError(e.message||"Unable to load movie details.");}
-      finally{setFakLoading(false);}
-    }
-  };
   const findYouTubeVideos=async()=>{
     activateSource("youtube");
     setYoutubeLoading(true);setYoutubeError("");setYoutubeResults([]);
@@ -937,7 +886,7 @@ function Details({item,close,toggleWatch,saved,openDetails,openPlayer}){
       {id:"11",name:"SERVER 11",movie:id=>imdbId?"https://www.2embed.cc/embed/"+imdbId:"",tv:(id,s,e)=>imdbId?"https://www.2embed.cc/embedtv/"+imdbId+"&s="+s+"&e="+e:""}
     ];
     const makeUrl=(server)=>isSeries?server.tv(item.id,season,episode):server.movie(item.id);
-    openPlayer({kind:"stream",source:"direct-servers",serverIndex:0,servers,tmdbId:item.id,mediaType:isSeries?"tv":"movie",detail:item,season,episode,seasons:(item.seasons||[]).filter(x=>Number.isInteger(x.season_number)&&x.season_number>=0).map(x=>({number:x.season_number,name:x.name})),title:titleOf(item),poster:img(item.poster_path,"w780"),description:item.overview||""});
+    openPlayer({kind:"stream",source:"direct-servers",serverIndex:0,servers,tmdbId:item.id,mediaType:isSeries?"tv":"movie",vertical:!!item.shortTv,detail:item,season,episode,seasons:(item.seasons||[]).filter(x=>Number.isInteger(x.season_number)&&x.season_number>=0).map(x=>({number:x.season_number,name:x.name})),title:titleOf(item),poster:img(item.poster_path,"w780"),description:item.overview||""});
     setAutoWatchLoading(false);
   };
   const trailer=item.videos?.results?.find(v=>v.site==="YouTube"&&v.type==="Trailer"&&v.key)
@@ -962,14 +911,6 @@ function Details({item,close,toggleWatch,saved,openDetails,openPlayer}){
         </div>
       </div>
       <div className="details-body">
-        {activeSource==="fak"&&(fakLoading||fakError||fakResults.length>0||fakEpisodes.length>0||fakPlayer)&&<div className="detail-block fak-block">
-          <div className="trailer-heading"><div><h3>ZXH OFFICIAL PLAYER</h3><span className="fak-powered">Powered by FAK LABS</span></div>{fakResults.length>0&&<button className="glass-btn" onClick={()=>{setFakResults([]);setFakEpisodes([]);setFakPlayer(null);setFakError("");}}>Reset</button>}</div>
-          {fakLoading&&<p>Searching available sources…</p>}
-          {fakError&&<p className="fak-error">{fakError}</p>}
-          {fakResults.length>0&&<div className="fak-results">{fakResults.map((result,index)=><button className="fak-result" key={result.id||index} onClick={()=>chooseFakResult(result)}><img src={result.image||""} alt="" loading="lazy"/><span><strong>{result.title}</strong><small>{result.year||"Year unavailable"} · {result.type} {result.views?"· "+result.views+" views":""}</small></span><ChevronRight size={18}/></button>)}</div>}
-          {fakEpisodes.length>0&&<div className="fak-results">{fakEpisodes.map((episode,index)=><button className="fak-result fak-episode" key={episode.id||index} onClick={()=>openPlayer({kind:"episode",id:episode.id,title:episode.title||"Episode "+(episode.episode||index+1),detail:episode})}><span className="episode-number">{episode.episode||index+1}</span><span><strong>{episode.title||"Episode "+(episode.episode||index+1)}</strong><small>Season {episode.season||1} · Episode {episode.episode||index+1}</small></span><Play size={17}/></button>)}</div>}
-          {fakPlayer&&<button className="primary-btn" onClick={()=>openPlayer(fakPlayer)}><Play size={16}/> Open separate player</button>}
-        </div>}
         {activeSource==="youtube"&&(youtubeLoading||youtubeError||youtubeResults.length>0)&&<div className="detail-block youtube-block">
           <div className="trailer-heading"><div><h3>YouTube · Play Inside ZXH</h3><span className="fak-powered">Official YouTube embedded player · no app redirect</span></div></div>
           {youtubeLoading&&<p>Finding embeddable long-form videos…</p>}
@@ -1184,14 +1125,14 @@ function PlayerScreen({entry,onBack,openDetails}){
   const streams=Array.isArray(detail.streams)?detail.streams.filter(s=>s&&s.url):[];
   const downloads=Array.isArray(detail.downloads)?detail.downloads.filter(d=>d&&d.url):[];
   const poster=detail.poster||entry.poster||"";
-  const embedPath="/api/fak/embed/"+entry.kind+"/"+encodeURIComponent(entry.id);
+  const embedPath="";
   return <main className="player-page zxh-cinverse-player">
     <div className="player-topbar">
       <div className="player-controls"><button className="glass-btn" onClick={onBack}><ArrowLeft size={17}/> Back</button><button className="glass-btn" onClick={togglePlayerFullscreen}><span>{isFullscreen?"Exit Fullscreen":"Fullscreen"}</span></button></div>
       <span className="fak-powered">ZXH OFFICIAL PLAYER</span>
     </div>
-    <section className={"player-shell"+(forceLandscape?" force-landscape":"")} ref={playerShellRef}>
-      {entry.source==="archive" ? <video ref={nativeVideoRef} className="archive-video" controls autoPlay playsInline poster={poster||undefined}><source src={entry.streamUrl} type={entry.format==="MPEG4"?"video/mp4":entry.format==="WebM"?"video/webm":undefined}/>Your browser cannot play this video format.</video> : entry.source==="youtube" ? <YouTubeAutoPlayer key={entry.youtubeId} entry={entry}/> : activeServer?.id==="7" ? (server7Loading?<div className="server7-status">Connecting to SERVER 7…</div>:server7Error?<div className="server7-status server7-error">{server7Error}</div>:server7SelectedUrl?<iframe key={server7SelectedUrl} src={server7SelectedUrl} title={playerTitle} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen loading="eager" referrerPolicy="strict-origin-when-cross-origin"/>:<div className="server7-status">Choose an available source below.</div>) : <iframe key={entry.source==="direct-servers"?directEmbedUrl:embedPath} src={entry.source==="direct-servers"?directEmbedUrl:embedPath} title={playerTitle+" · ZXH OFFICIAL"} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen loading="eager" referrerPolicy="strict-origin-when-cross-origin"/>}
+    <section className={"player-shell"+(forceLandscape?" force-landscape":"")+(entry.vertical?" short-tv-player":"")} ref={playerShellRef}>
+      {entry.source==="archive" ? <video ref={nativeVideoRef} className="archive-video" controls autoPlay playsInline poster={poster||undefined}><source src={entry.streamUrl} type={entry.format==="MPEG4"?"video/mp4":entry.format==="WebM"?"video/webm":undefined}/>Your browser cannot play this video format.</video> : entry.source==="youtube" ? <YouTubeAutoPlayer key={entry.youtubeId} entry={entry}/> : activeServer?.id==="7" ? (server7Loading?<div className="server7-status">Connecting to SERVER 7…</div>:server7Error?<div className="server7-status server7-error">{server7Error}</div>:server7SelectedUrl?<iframe key={server7SelectedUrl} src={server7SelectedUrl} title={playerTitle} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen loading="eager" referrerPolicy="strict-origin-when-cross-origin"/>:<div className="server7-status">Choose an available source below.</div>) : (entry.source==="direct-servers"?<iframe key={directEmbedUrl} src={directEmbedUrl} title={playerTitle+" · ZXH OFFICIAL"} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen loading="eager" referrerPolicy="strict-origin-when-cross-origin"/>:<div className="server7-status">No playable source is available.</div>)}
     </section>
     <section className="zxh-player-details">
       <div className="zxh-player-titleline"><div><h1>{playerTitle}</h1><button type="button" className="zxh-info-link" onClick={()=>setShowPlayerInfo(value=>!value)} aria-expanded={showPlayerInfo}>Info <ChevronRight size={19}/></button></div></div>
