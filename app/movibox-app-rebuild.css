@@ -905,7 +905,7 @@ body { margin: 0; }
 @media(max-width:700px){
  .app .zxh-cinverse-player{padding-bottom:20px}
  .app .zxh-cinverse-player .player-topbar{padding:7px 10px!important}
- .app .zxh-cinverse-player .player-topbar .fak-powered{display:none}
+ .app .zxh-cinverse-player .player-topbar .zxh-source-label{display:none}
  .app .zxh-cinverse-player .player-controls{justify-content:flex-start!important}
  .app .zxh-cinverse-player .player-shell{aspect-ratio:16/9!important}
  .app .zxh-player-details{padding:15px 13px 22px}
