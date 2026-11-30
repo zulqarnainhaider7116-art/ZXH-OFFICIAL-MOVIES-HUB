@@ -515,7 +515,7 @@ function App(){
       "Top Rated":["/movie/top_rated",{}],"Top Rated Series":["/tv/top_rated",{}],
       "Now Playing":["/movie/now_playing",{}],"On Air":["/tv/on_the_air",{}],
       "Currently Airing":["/tv/on_the_air",{}],"Hindi Movies":["/discover/movie",{with_original_language:"hi",region:"IN"}],
-      "Hindi Series":["/discover/tv",{with_original_language:"hi"}],"Anime":["/discover/tv",{with_genres:"16",with_original_language:"ja"}],
+      "Hindi Series":["/discover/tv",{with_original_language:"hi"}],"Anime":["/discover/tv",{with_genres:"16",with_original_language:"ja"}],"Short TV":["/discover/tv",{"with_runtime.lte":"20",sort_by:"popularity.desc"}],"Korean Series":["/discover/tv",{with_original_language:"ko",sort_by:"popularity.desc"}],
       "Action":["/discover/movie",{with_genres:"28"}],"Comedy":["/discover/movie",{with_genres:"35"}],
       "Horror":["/discover/movie",{with_genres:"27"}]
     };
