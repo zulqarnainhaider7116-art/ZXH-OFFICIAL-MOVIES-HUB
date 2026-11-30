@@ -589,6 +589,8 @@ function App(){
     if(searchSort==="relevance")return items;
     return items.sort((a,b)=>searchSort==="latest"?String(b.release_date||b.first_air_date||"").localeCompare(String(a.release_date||a.first_air_date||"")):searchSort==="rating"?Number(b.vote_average||0)-Number(a.vote_average||0):Number(b.popularity||0)-Number(a.popularity||0));
   },[rows,searchFilter,searchGenre,searchSort]);
+  const matchedCollectionTitle=query?searchCollectionTitle(query):"";
+  const matchedCollectionItems=matchedCollectionTitle==="Short TV"?visibleSearchResults.map(item=>({...item,shortTv:true})):visibleSearchResults;
 
   return <div className="app" data-theme={theme} data-page={page}>
     <div className="ambient a1"/><div className="ambient a2"/><div className="grain"/>
@@ -608,14 +610,14 @@ function App(){
           {page==="ranking" && <div className="page-head category-page-head all-ranking-heading"><div><span className="eyebrow">ZXH COLLECTION · {(allCollection.title||"RANKING").toUpperCase()}</span><h1>{allCollection.title||"Ranking"}</h1><p>{allCollection.items.length} available titles · numbered continuously</p></div><button type="button" className="glass-btn" onClick={()=>window.history.back()}><ArrowLeft size={16}/> Back</button></div>}
           {page==="ranking"&&allCollection.loading&&<p className="country-loading">Loading all available titles…</p>}
           {page==="ranking"&&allCollection.error&&<p className="zxh-status-error">{allCollection.error}</p>}
-          {page==="ranking"&&!allCollection.error&&<div className="all-ranking-page"><AllCollectionGrid items={allCollection.items} openDetails={openDetails}/>{allCollection.page<allCollection.totalPages&&<button type="button" className="all-ranking-load-more" onClick={loadMoreAllCollection} disabled={allCollection.loading}>{allCollection.loading?"Loading…":"LOAD MORE TITLES"}</button>}</div>}
+          {page==="ranking"&&!allCollection.error&&(allCollection.title.startsWith("Search:")?<SearchCollectionPage title={allCollection.title} items={allCollection.items} openDetails={openDetails} onBack={()=>window.history.back()}/>:<div className="all-ranking-page"><AllCollectionGrid items={allCollection.items} openDetails={openDetails}/>{allCollection.page<allCollection.totalPages&&<button type="button" className="all-ranking-load-more" onClick={loadMoreAllCollection} disabled={allCollection.loading}>{allCollection.loading?"Loading…":"LOAD MORE TITLES"}</button>}</div>)}
           {page==="category" && <div className="page-head category-page-head"><div><span className="eyebrow">ZXH COLLECTION</span><h1>{categoryLabels[activeCategory]||"Trending"}</h1><p>{activeCategory==="midnight"?"Explore late-night movies and TV-MA series, with each title listed only once.":activeCategory==="series"?"Discover trending TV shows, web series, popular seasons and top-rated series.":"Explore separate trending, popular and top-rated picks in this collection."}</p></div></div>}
           {page==="category"&&categoryLoading&&<p className="country-loading">Building your {categoryLabels[activeCategory]||"category"} collection…</p>}
           {page==="category"&&categoryError&&<p className="zxh-status-error">{categoryError}</p>}
           {page==="country" && <div className="page-head category-page-head"><div><span className="eyebrow">COUNTRY COLLECTION</span><h1>{countryOptions.find(x=>x[0]===countryCode)?.[1]||countryCode}</h1><p>Movies, genres, anime and television from your selected country.</p></div></div>}
           {page==="country"&&countryLoading&&<p className="country-loading">Loading country collections…</p>}
           {page==="country"&&countryError&&<p className="zxh-status-error">{countryError}</p>}
-          {page==="search"&&query&&<>{searchLoading&&!(rows["Search Results"]||[]).length?<div className="search-status" role="status" aria-live="polite">Searching movies and series…</div>:null}<div className="search-results-grid">{visibleSearchResults.map((item,index)=><MovieCard key={item.media_type+"-"+item.id+"-"+index} item={item} openDetails={openDetails}/>)}</div>{!searchLoading&&error&&<div className="search-status search-error" role="alert">{error}</div>}{!searchLoading&&!error&&!visibleSearchResults.length&&<div className="search-status" role="status">No movie or series results found for “{query}”. Try another title.</div>}{searchPage<searchTotalPages&&<button type="button" className="search-load-more" onClick={loadMoreSearch} disabled={searchMoreLoading}>{searchMoreLoading?"Loading more…":"LOAD MORE RESULTS"} <ChevronRight size={16}/></button>}</>}
+          {page==="search"&&query&&<>{searchLoading&&!(rows["Search Results"]||[]).length?<div className="search-status" role="status" aria-live="polite">Searching movies and series…</div>:null}{matchedCollectionTitle&&!searchLoading&&matchedCollectionItems.length>0&&<button type="button" className="search-query-collection-card" onClick={()=>openAllCollection("Search: "+matchedCollectionTitle,matchedCollectionItems)}><span className="search-query-collection-poster"><img src={img(matchedCollectionItems[0]?.poster_path,"w342")} alt="" loading="lazy"/></span><span><strong>{matchedCollectionTitle}</strong><small>{matchedCollectionItems.length} titles · Open collection</small></span><ChevronRight size={20}/></button>}<div className="search-results-grid">{visibleSearchResults.map((item,index)=><MovieCard key={item.media_type+"-"+item.id+"-"+index} item={item} openDetails={openDetails}/>)}</div>{!searchLoading&&error&&<div className="search-status search-error" role="alert">{error}</div>}{!searchLoading&&!error&&!visibleSearchResults.length&&<div className="search-status" role="status">No movie or series results found for “{query}”. Try another title.</div>}{searchPage<searchTotalPages&&<button type="button" className="search-load-more" onClick={loadMoreSearch} disabled={searchMoreLoading}>{searchMoreLoading?"Loading more…":"LOAD MORE RESULTS"} <ChevronRight size={16}/></button>}</>}
           {page!=="search"&&page!=="ranking"&&Object.entries(sectionData).map(([name,items])=><MovieRow key={name} title={name} items={items} openDetails={openDetails} ranking onAll={(title,items)=>openAllCollection(title,items)}/>) }
           {page==="home" && <TmdbUniverse api={api} setRows={setRows} openDetails={openDetails} MovieRow={MovieRow} onAll={(title,items)=>openAllCollection(title,items)}/>}
           {page==="search"&&query&&<YouTubeSearchRow title="YouTube Videos" items={youtubeSearchResults} loading={youtubeSearchLoading} error={youtubeSearchError} openPlayer={openPlayer}/>}
@@ -802,6 +804,33 @@ function MovieRow({title,items,openDetails,id,onAll}){
       </button>)}
     </div>
   </section>;
+}
+function searchCollectionTitle(query){
+  const q=String(query||"").toLowerCase().replace(/[^a-z0-9\s-]/g," ").replace(/\s+/g," ").trim();
+  if(/\b(short\s*tv|short\s*drama|mini\s*drama)\b/.test(q))return "Short TV";
+  if(/\b(korean|korea|kdrama|k-drama)\b/.test(q))return /\b(movie|movies|film|films)\b/.test(q)?"Most Popular Korean Movies":"Most Popular K-Dramas";
+  if(/\b(hindi|bollywood)\b/.test(q))return /\b(series|drama|show)\b/.test(q)?"Popular Hindi Series":"Popular Hindi Movies";
+  if(/\b(hollywood|american)\b/.test(q))return "Popular Hollywood Movies";
+  if(/\b(pakistani|pakistan)\b/.test(q))return "Popular Pakistani Movies";
+  if(/\b(turkish|turkey)\b/.test(q))return "Popular Turkish Series";
+  if(/\b(anime|japanese)\b/.test(q))return "Top Anime";
+  const genre=["action","comedy","horror","romance","thriller","animation","documentary","crime","fantasy"];
+  const match=genre.find(x=>q.split(" ").includes(x));
+  return match?"Popular "+match[0].toUpperCase()+match.slice(1)+" Movies":"";
+}
+function SearchCollectionPage({title,items,openDetails,onBack}){
+  const label=title.replace(/^Search:\s*/,"");
+  const hero=items.find(item=>item.backdrop_path)||items[0];
+  return <main className="search-collection-page">
+    <section className="search-collection-hero" style={{backgroundImage:hero?.backdrop_path?"linear-gradient(90deg,rgba(8,9,12,.96),rgba(8,9,12,.50)),url("+img(hero.backdrop_path,"w1280")+")":"linear-gradient(120deg,#161b27,#07090d)"}}>
+      <button type="button" className="glass-btn" onClick={onBack}><ArrowLeft size={16}/> Back</button>
+      <span className="eyebrow">ZXH OFFICIAL COLLECTION</span><h1>{label}</h1><p>{items.length} titles in this collection</p>
+    </section>
+    <section className="search-collection-results">{items.map((item,index)=><article className="search-collection-result" key={(item.media_type||"tv")+"-"+item.id}>
+      <div className="search-collection-result-poster"><img src={img(item.poster_path,"w342")} alt={titleOf(item)} loading="lazy"/><b>TOP<br/>{String(index+1).padStart(2,"0")}</b></div>
+      <div className="search-collection-result-copy"><div className="search-collection-result-title"><strong>{titleOf(item)}</strong><span>★ {scoreOf(item)}</span></div><p>{item.overview||"Discover this title in the ZXH OFFICIAL collection."}</p><button type="button" onClick={()=>openDetails(item)}><Play size={14} fill="currentColor"/> Play</button></div>
+    </article>)}</section>
+  </main>;
 }
 function AllCollectionGrid({items,openDetails}){
   if(!items?.length)return <p className="search-status">No titles found in this collection.</p>;
