@@ -605,14 +605,14 @@ function App(){
           {page==="history" && <PageTitle icon={<History/>} title="History" text="Recently explored titles."/>}
           {page==="ranking" && <div className="page-head category-page-head all-ranking-heading"><div><span className="eyebrow">ZXH COLLECTION · {(allCollection.title||"RANKING").toUpperCase()}</span><h1>{allCollection.title||"Ranking"}</h1><p>{allCollection.items.length} available titles · numbered continuously</p></div><button type="button" className="glass-btn" onClick={()=>window.history.back()}><ArrowLeft size={16}/> Back</button></div>}
           {page==="ranking"&&allCollection.loading&&<p className="country-loading">Loading all available titles…</p>}
-          {page==="ranking"&&allCollection.error&&<p className="fak-error">{allCollection.error}</p>}
+          {page==="ranking"&&allCollection.error&&<p className="zxh-status-error">{allCollection.error}</p>}
           {page==="ranking"&&!allCollection.error&&<div className="all-ranking-page"><AllCollectionGrid items={allCollection.items} openDetails={openDetails}/>{allCollection.page<allCollection.totalPages&&<button type="button" className="all-ranking-load-more" onClick={loadMoreAllCollection} disabled={allCollection.loading}>{allCollection.loading?"Loading…":"LOAD MORE TITLES"}</button>}</div>}
           {page==="category" && <div className="page-head category-page-head"><div><span className="eyebrow">ZXH COLLECTION</span><h1>{categoryLabels[activeCategory]||"Trending"}</h1><p>{activeCategory==="midnight"?"Explore late-night movies and TV-MA series, with each title listed only once.":activeCategory==="series"?"Discover trending TV shows, web series, popular seasons and top-rated series.":"Explore separate trending, popular and top-rated picks in this collection."}</p></div></div>}
           {page==="category"&&categoryLoading&&<p className="country-loading">Building your {categoryLabels[activeCategory]||"category"} collection…</p>}
-          {page==="category"&&categoryError&&<p className="fak-error">{categoryError}</p>}
+          {page==="category"&&categoryError&&<p className="zxh-status-error">{categoryError}</p>}
           {page==="country" && <div className="page-head category-page-head"><div><span className="eyebrow">COUNTRY COLLECTION</span><h1>{countryOptions.find(x=>x[0]===countryCode)?.[1]||countryCode}</h1><p>Movies, genres, anime and television from your selected country.</p></div></div>}
           {page==="country"&&countryLoading&&<p className="country-loading">Loading country collections…</p>}
-          {page==="country"&&countryError&&<p className="fak-error">{countryError}</p>}
+          {page==="country"&&countryError&&<p className="zxh-status-error">{countryError}</p>}
           {page==="search"&&query&&<>{searchLoading&&!(rows["Search Results"]||[]).length?<div className="search-status" role="status" aria-live="polite">Searching movies and series…</div>:null}<div className="search-results-grid">{visibleSearchResults.map((item,index)=><MovieCard key={item.media_type+"-"+item.id+"-"+index} item={item} openDetails={openDetails}/>)}</div>{!searchLoading&&error&&<div className="search-status search-error" role="alert">{error}</div>}{!searchLoading&&!error&&!visibleSearchResults.length&&<div className="search-status" role="status">No movie or series results found for “{query}”. Try another title.</div>}{searchPage<searchTotalPages&&<button type="button" className="search-load-more" onClick={loadMoreSearch} disabled={searchMoreLoading}>{searchMoreLoading?"Loading more…":"LOAD MORE RESULTS"} <ChevronRight size={16}/></button>}</>}
           {page!=="search"&&page!=="ranking"&&Object.entries(sectionData).map(([name,items])=><MovieRow key={name} title={name} items={items} openDetails={openDetails} ranking onAll={(title,items)=>openAllCollection(title,items)}/>) }
           {page==="home" && <TmdbUniverse api={api} setRows={setRows} openDetails={openDetails} MovieRow={MovieRow} onAll={(title,items)=>openAllCollection(title,items)}/>}
@@ -693,9 +693,9 @@ function SearchLanding({recent,clearRecent,setSearch,searchNow,browseRows,explor
 function YouTubeSearchRow({items,loading,error,openPlayer,title="YouTube Search Results",id}){
   if(!loading&&!error&&!items.length)return null;
   return <section className="row-section youtube-search-section" id={id}>
-    <div className="row-head"><div><span className="eyebrow">WATCH INSIDE ZXH</span><h2>{title}</h2></div><span className="fak-powered">YouTube videos</span></div>
+    <div className="row-head"><div><span className="eyebrow">WATCH INSIDE ZXH</span><h2>{title}</h2></div><span className="zxh-source-label">YouTube videos</span></div>
     {loading&&!items.length&&<p>Loading videos…</p>}
-    {error&&<p className="fak-error">{error}</p>}
+    {error&&<p className="zxh-status-error">{error}</p>}
     {items.length>0&&<div className="mini-grid">{items.slice(0,10).map((video,index)=><button className="movie-card" key={video.id+"-"+index} onClick={()=>openPlayer({kind:"youtube",source:"youtube",youtubeId:video.id,title:video.title,poster:video.thumbnail,channel:video.channel,duration:video.duration,description:video.description,youtubeQueue:items,youtubeIndex:index})}>
       <div className="poster"><img src={video.thumbnail||""} alt={video.title} loading="lazy"/><span className="card-play"><Play size={18} fill="currentColor"/></span></div>
       <div className="card-info"><strong>{video.title}</strong><span>{video.channel||"YouTube"} · {video.duration||"Duration unavailable"}</span></div>
@@ -907,26 +907,26 @@ function Details({item,close,toggleWatch,saved,openDetails,openPlayer}){
             <h1>{titleOf(item)}</h1>
             <div className="meta"><span className="rating"><Star size={14} fill="currentColor"/> {scoreOf(item)}</span><span>{yearOf(item)||"—"}</span><span>{item.runtime?`${item.runtime} min`:item.number_of_seasons?`${item.number_of_seasons} Seasons`:"HD"}</span></div>
             <p>{item.overview || "No overview available."}</p>
-            <div className="hero-actions"><button className="primary-btn" onClick={watchNow} disabled={autoWatchLoading}><Play size={17} fill="currentColor"/> {autoWatchLoading?"Starting…":"WATCH"}</button>{trailer&&<button className="glass-btn" onClick={()=>{setActiveSource("trailer");setShowTrailer(true);}}><Play size={16}/> Trailer</button>}<button className="glass-btn" onClick={()=>toggleWatch(item)}>{saved?<Check/>:<Plus/>}{saved?" In My List":" Add to List"}</button></div>{autoWatchError&&<p className="fak-error" role="status">{autoWatchError}</p>}
+            <div className="hero-actions"><button className="primary-btn" onClick={watchNow} disabled={autoWatchLoading}><Play size={17} fill="currentColor"/> {autoWatchLoading?"Starting…":"WATCH"}</button>{trailer&&<button className="glass-btn" onClick={()=>{setActiveSource("trailer");setShowTrailer(true);}}><Play size={16}/> Trailer</button>}<button className="glass-btn" onClick={()=>toggleWatch(item)}>{saved?<Check/>:<Plus/>}{saved?" In My List":" Add to List"}</button></div>{autoWatchError&&<p className="zxh-status-error" role="status">{autoWatchError}</p>}
             <div className="genres">{item.genres?.map(g=><span key={g.id}>{g.name}</span>)}</div>
           </div>
         </div>
       </div>
       <div className="details-body">
         {activeSource==="youtube"&&(youtubeLoading||youtubeError||youtubeResults.length>0)&&<div className="detail-block youtube-block">
-          <div className="trailer-heading"><div><h3>YouTube · Play Inside ZXH</h3><span className="fak-powered">Official YouTube embedded player · no app redirect</span></div></div>
+          <div className="trailer-heading"><div><h3>YouTube · Play Inside ZXH</h3><span className="zxh-source-label">Official YouTube embedded player · no app redirect</span></div></div>
           {youtubeLoading&&<p>Finding embeddable long-form videos…</p>}
-          {youtubeError&&<p className="fak-error">{youtubeError}</p>}
-          {youtubeResults.map((video,index)=><button className="fak-result" key={video.id+"-"+index} onClick={()=>openPlayer({kind:"youtube",source:"youtube",youtubeId:video.id,title:video.title,poster:video.thumbnail,channel:video.channel,duration:video.duration,description:video.description,youtubeQueue:youtubeResults,youtubeIndex:index})}>
+          {youtubeError&&<p className="zxh-status-error">{youtubeError}</p>}
+          {youtubeResults.map((video,index)=><button className="zxh-source-result" key={video.id+"-"+index} onClick={()=>openPlayer({kind:"youtube",source:"youtube",youtubeId:video.id,title:video.title,poster:video.thumbnail,channel:video.channel,duration:video.duration,description:video.description,youtubeQueue:youtubeResults,youtubeIndex:index})}>
             <img src={video.thumbnail||""} alt="" loading="lazy"/><span><strong>{video.title}</strong><small>{video.channel} · {video.duration||"Duration unavailable"} · YouTube embed</small></span><Play size={17}/>
           </button>)}
           <p className="youtube-note">Only videos that allow embedding can play here. Full-film availability and viewing rights depend on the uploader.</p>
         </div>}
         {activeSource==="archive"&&(archiveLoading||archiveError||archiveResults.length>0)&&<div className="detail-block archive-block">
-          <div className="trailer-heading"><div><h3>Free Legal Streaming Sources</h3><span className="fak-powered">Internet Archive · verified license metadata</span></div></div>
+          <div className="trailer-heading"><div><h3>Free Legal Streaming Sources</h3><span className="zxh-source-label">Internet Archive · verified license metadata</span></div></div>
           {archiveLoading&&<p>Searching public-domain and Creative Commons videos…</p>}
-          {archiveError&&<p className="fak-error">{archiveError}</p>}
-          {archiveResults.map((source,index)=><button className="fak-result" key={source.id+"-"+index} onClick={()=>openPlayer({kind:"archive",source:"archive",id:source.id,title:source.title,poster:source.poster,streamUrl:source.url,format:source.format,license:source.license})}>
+          {archiveError&&<p className="zxh-status-error">{archiveError}</p>}
+          {archiveResults.map((source,index)=><button className="zxh-source-result" key={source.id+"-"+index} onClick={()=>openPlayer({kind:"archive",source:"archive",id:source.id,title:source.title,poster:source.poster,streamUrl:source.url,format:source.format,license:source.license})}>
             <span className="episode-number"><Play size={15}/></span><span><strong>{source.title}</strong><small>{source.format} · {source.license}</small></span><ChevronRight size={18}/>
           </button>)}
         </div>}
@@ -1131,7 +1131,7 @@ function PlayerScreen({entry,onBack,openDetails}){
   return <main className="player-page zxh-cinverse-player">
     <div className="player-topbar">
       <div className="player-controls"><button className="glass-btn" onClick={onBack}><ArrowLeft size={17}/> Back</button><button className="glass-btn" onClick={togglePlayerFullscreen}><span>{isFullscreen?"Exit Fullscreen":"Fullscreen"}</span></button></div>
-      <span className="fak-powered">ZXH OFFICIAL PLAYER</span>
+      <span className="zxh-source-label">ZXH OFFICIAL PLAYER</span>
     </div>
     <section className={"player-shell"+(forceLandscape?" force-landscape":"")+(entry.vertical?" short-tv-player":"")} ref={playerShellRef}>
       {entry.source==="archive" ? <video ref={nativeVideoRef} className="archive-video" controls autoPlay playsInline poster={poster||undefined}><source src={entry.streamUrl} type={entry.format==="MPEG4"?"video/mp4":entry.format==="WebM"?"video/webm":undefined}/>Your browser cannot play this video format.</video> : entry.source==="youtube" ? <YouTubeAutoPlayer key={entry.youtubeId} entry={entry}/> : activeServer?.id==="7" ? (server7Loading?<div className="server7-status">Connecting to SERVER 7…</div>:server7Error?<div className="server7-status server7-error">{server7Error}</div>:server7SelectedUrl?<iframe key={server7SelectedUrl} src={server7SelectedUrl} title={playerTitle} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen loading="eager" referrerPolicy="strict-origin-when-cross-origin"/>:<div className="server7-status">Choose an available source below.</div>) : (entry.source==="direct-servers"?<iframe key={directEmbedUrl} src={directEmbedUrl} title={playerTitle+" · ZXH OFFICIAL"} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen loading="eager" referrerPolicy="strict-origin-when-cross-origin"/>:<div className="server7-status">No playable source is available.</div>)}
