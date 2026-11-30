@@ -1160,6 +1160,18 @@ function PlayerScreen({entry,onBack,openDetails}){
   const downloads=Array.isArray(detail.downloads)?detail.downloads.filter(d=>d&&d.url):[];
   const poster=detail.poster||entry.poster||"";
   const embedPath="";
+  if(entry.vertical)return <main className="short-tv-watch-screen">
+    <div className="short-tv-watch-top"><button type="button" onClick={onBack} aria-label="Back"><ArrowLeft size={22}/></button><span>EP{String(selectedEpisode).padStart(2,"0")}</span><button type="button" onClick={togglePlayerFullscreen}>{isFullscreen?"Exit":"Fullscreen"}</button></div>
+    <section className="short-tv-watch-frame" ref={playerShellRef}>
+      {entry.source==="direct-servers"?(activeServer?.id==="7"?(server7Loading?<div className="server7-status">Connecting…</div>:server7Error?<div className="server7-status server7-error">{server7Error}</div>:server7SelectedUrl?<iframe key={server7SelectedUrl} src={server7SelectedUrl} title={playerTitle} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen loading="eager"/>:<div className="server7-status">No playable source available.</div>):<iframe key={directEmbedUrl} src={directEmbedUrl} title={playerTitle+" · ZXH OFFICIAL"} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen loading="eager" referrerPolicy="strict-origin-when-cross-origin"/>):<div className="server7-status">No playable source is available.</div>}
+      <div className="short-tv-watch-gradient"/>
+      <div className="short-tv-watch-actions"><button type="button" onClick={()=>flashDownloadNotice("Download not available — streaming only.")}><Download size={22}/></button><button type="button" onClick={toggleMyList}><Bookmark size={22} fill={savedToList?"currentColor":"none"}/></button><button type="button" onClick={sharePlayer}><Share2 size={22}/></button></div>
+      <div className="short-tv-watch-caption"><span className="short-tv-watch-series">{detail.name||playerTitle}</span><h1>{playerTitle}</h1><p>{seasonEpisodes.find(ep=>ep.episode_number===selectedEpisode)?.overview||detail.overview||"Watch short episodes in the ZXH OFFICIAL vertical player."}</p></div>
+      <div className="short-tv-watch-episode"><Layers size={17}/><span>EP{String(selectedEpisode).padStart(2,"0")} / EP{String(seasonEpisodes.length||detail.number_of_episodes||1).padStart(2,"0")}</span><select aria-label="Select episode" value={selectedEpisode} onChange={event=>setSelectedEpisode(Number(event.target.value))}>{(seasonEpisodes.length?seasonEpisodes:[{episode_number:1,name:"Episode 1"}]).map(ep=><option key={ep.id||ep.episode_number} value={ep.episode_number}>EP{String(ep.episode_number).padStart(2,"0")} · {ep.name||"Episode "+ep.episode_number}</option>)}</select><ChevronDown size={17}/></div>
+      <div className="short-tv-watch-bottom"><button type="button" onClick={togglePlayerFullscreen}><Maximize2 size={16}/> Fullscreen</button><span>VERTICAL SHORT TV · ZXH OFFICIAL</span><button type="button" onClick={()=>setSelectedEpisode(current=>Math.min(seasonEpisodes.length||current+1,current+1))}>Next <ChevronRight size={16}/></button></div>
+    </section>
+    {downloadNotice&&<div className="zxh-player-download-error" role="status">{downloadNotice}</div>}
+  </main>;
   return <main className="player-page zxh-cinverse-player">
     <div className="player-topbar">
       <div className="player-controls"><button className="glass-btn" onClick={onBack}><ArrowLeft size={17}/> Back</button><button className="glass-btn" onClick={togglePlayerFullscreen}><span>{isFullscreen?"Exit Fullscreen":"Fullscreen"}</span></button></div>
