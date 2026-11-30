@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "android:sync": "cap sync android"
+    "android:sync": "cap sync android",
+    "mobile:build": "vite build --config vite.config.js"
   },
   "dependencies": {
     "hls.js": "^1.6.15",
@@ -15,13 +16,16 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "@capacitor/android": "^6.2.1",
-    "@capacitor/core": "^6.2.1"
+    "@capacitor/core": "^6.2.1",
+    "@capacitor/app": "^6.0.2"
   },
   "devDependencies": {
     "@types/node": "^22.13.4",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
     "typescript": "^5.7.3",
-    "@capacitor/cli": "^6.2.1"
+    "@capacitor/cli": "^6.2.1",
+    "vite": "^6.4.1",
+    "@vitejs/plugin-react": "^4.7.0"
   }
 }
