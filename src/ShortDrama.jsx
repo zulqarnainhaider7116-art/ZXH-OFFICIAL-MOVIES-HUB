@@ -135,8 +135,10 @@ export default function ShortDrama() {
         {playError&&<p className="sd-error">{playError}</p>}
         {playback&&<div className="sd-player-wrap">
           <div className="sd-player-meta"><strong>Episode {playback.ep} · {playback.resolution||"Auto"}p</strong><span>Links expire in about 5 minutes</span></div>
-          <video ref={videoRef} controls playsInline poster={activeEpisode?.thumb||selected.poster||undefined}/>
-          {(playback.renditions||[]).length>1&&<label className="sd-quality">Quality <select value={resolution} onChange={e=>playEpisode(activeEpisode,e.target.value)}>{playback.renditions.map(item=><option key={item.resolution} value={item.resolution}>{item.resolution}p</option>)}</select></label>}
+          <video ref={videoRef} controls playsInline crossOrigin="anonymous" poster={activeEpisode?.thumb||selected.poster||undefined}>
+            {(playback.subtitles||[]).map(track=><track key={track.lang} kind="subtitles" src={track.url} srcLang={track.lang} label={track.label||track.lang} default={!!track.default}/>)}
+          </video>
+          {(playback.renditions||[]).length>1&&<label className="sd-quality">Quality <select value={resolution} onChange={e=>{const rendition=playback.renditions.find(item=>String(item.resolution)===e.target.value);if(rendition){setResolution(String(rendition.resolution));setPlayback(current=>({...current,url:rendition.url,resolution:rendition.resolution}));}}}>{playback.renditions.map(item=><option key={item.resolution} value={item.resolution}>{item.resolution}p</option>)}</select></label>}
           {(playback.subtitles||[]).length>0&&<div className="sd-subtitles"><span>Subtitles available: </span>{playback.subtitles.map(track=><span key={track.lang}>{track.label||track.lang}{track.default?" · Default":""}</span>)}</div>}
         </div>}
         <div className="sd-episodes-head"><strong>Episodes</strong><span>{episodes.length} total</span></div>
