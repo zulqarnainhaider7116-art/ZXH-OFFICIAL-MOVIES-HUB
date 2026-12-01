@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as FileSystem from "expo-file-system/legacy";
 import {
   createDownloadTask,
   getExistingDownloadTasks,
@@ -142,10 +143,13 @@ export const enqueueAuthorizedDownloads = async (entries: XurvynaDownload[]) => 
     const item: XurvynaDownload = { ...entry, status: "queued", bytesDownloaded: 0, bytesTotal: -1, createdAt: Date.now() };
     itemsCache = [item, ...itemsCache];
     await persist();
+    const destination = destinationFor(item);
+    const parent = destination.slice(0, destination.lastIndexOf("/"));
+    await FileSystem.makeDirectoryAsync(parent, { intermediates: true });
     const task = createDownloadTask({
       id: item.id,
       url: item.url,
-      destination: destinationFor(item),
+      destination,
       metadata: { item },
       maxRedirects: 8,
       isAllowedOverMetered: true,
