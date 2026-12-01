@@ -167,6 +167,7 @@
 .ranking-number.rank-1 { color: rgba(255,46,98,.46); -webkit-text-stroke-color: #fd3ab4; }
 .ranking-number.rank-2 { color: rgba(245,145,51,.42); -webkit-text-stroke-color: #f59133; }
 .ranking-number.rank-3 { color: rgba(255,186,31,.42); -webkit-text-stroke-color: #ffba1f; }
+.poster .ranking-number{right:2px;bottom:-10px;font-size:clamp(48px,6vw,72px);line-height:1;font-weight:950;letter-spacing:-5px;color:rgba(255,255,255,.24);-webkit-text-stroke:1px rgba(255,255,255,.48);text-shadow:0 2px 12px rgba(0,0,0,.45);pointer-events:none;z-index:4;}
 .ranking-score {
   position: absolute;
   z-index: 3;
