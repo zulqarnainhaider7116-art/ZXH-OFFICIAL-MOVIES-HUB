@@ -1,0 +1,56 @@
+name: Build XURVYNA Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "native/**"
+      - ".github/workflows/build-xurvyna-android.yml"
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build packages
+        run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.1.12297006"
+
+      - name: Install native dependencies
+        working-directory: native
+        run: npm install
+
+      - name: Generate Android project
+        working-directory: native
+        run: npx expo prebuild --platform android --non-interactive
+
+      - name: Build release APK
+        working-directory: native/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+      - name: Upload XURVYNA APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: XURVYNA-Android-APK
+          path: native/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
