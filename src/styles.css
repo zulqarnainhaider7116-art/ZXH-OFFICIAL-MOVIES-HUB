@@ -1439,7 +1439,7 @@ html[data-theme="dark"],html[data-theme="dark"] body{background:#0e1513!importan
 .downloads-for-you{margin-top:28px}
 .downloads-recommendations{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
 .downloads-recommend-card{min-width:0;padding:0;text-align:left;background:transparent;overflow:hidden;border-radius:12px}
-.downloads-recommend-card img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:11px;background:var(--panel2)}
+.downloads-recommend-card img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:11px;background:var(--panel2)}.downloads-rec-poster{position:relative;display:block;overflow:hidden;border-radius:11px;aspect-ratio:2/3}.downloads-rec-poster .ranking-number{right:2px;bottom:-10px;font-size:clamp(48px,6vw,72px);line-height:1;pointer-events:none}.downloads-rec-poster img{height:100%;aspect-ratio:auto;border-radius:0}
 .downloads-recommend-card span{display:block;padding:7px 2px 2px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:700px){
  .downloads-screen{padding:82px 17px 25px;min-height:calc(100vh - 70px)}
