@@ -207,9 +207,9 @@ const styles=StyleSheet.create({
  dashShelfTitle:{color:"#fff",fontSize:17,fontWeight:"900"},
  dashSeeAll:{color:"#f7efff",fontSize:32,lineHeight:32},
  dashPosterList:{gap:11,paddingHorizontal:14,paddingBottom:4},
- dashPosterCard:{width:68},dashPosterWrap:{position:"relative"},dashRankBadge:{position:"absolute",right:-3,bottom:-8,minWidth:0,height:"auto",borderWidth:0,backgroundColor:"transparent",alignItems:"flex-end",justifyContent:"flex-end",paddingHorizontal:0},dashRankText:{color:"rgba(255,255,255,.24)",fontSize:48,fontWeight:"900",fontStyle:"italic",lineHeight:52,textShadowColor:"rgba(0,0,0,.65)",textShadowRadius:8,textShadowOffset:{width:0,height:2}},
- dashPoster:{width:68,height:102,borderRadius:8,backgroundColor:"#17101f"},
- dashPosterTitle:{color:"#f7f2fa",fontSize:9,fontWeight:"800",marginTop:5}
+ dashPosterCard:{width:112},dashPosterWrap:{position:"relative"},dashRankBadge:{position:"absolute",right:-3,bottom:-8,minWidth:0,height:"auto",borderWidth:0,backgroundColor:"transparent",alignItems:"flex-end",justifyContent:"flex-end",paddingHorizontal:0},dashRankText:{color:"rgba(255,255,255,.24)",fontSize:66,fontWeight:"900",fontStyle:"italic",lineHeight:70,textShadowColor:"rgba(0,0,0,.65)",textShadowRadius:8,textShadowOffset:{width:0,height:2}},
+ dashPoster:{width:112,height:168,borderRadius:8,backgroundColor:"#17101f"},
+ dashPosterTitle:{color:"#f7f2fa",fontSize:11,fontWeight:"800",marginTop:5}
 ,
  recommendGrid:{flexDirection:"row",flexWrap:"wrap",justifyContent:"space-between",rowGap:15,marginTop:12},recommendCard:{width:"31.5%"},recommendPoster:{width:"100%",aspectRatio:2/3,borderRadius:9,backgroundColor:C.panel},recommendTitle:{color:C.text,fontSize:11,fontWeight:"700",marginTop:5},
  downloadForYou:{paddingHorizontal:14,paddingTop:18,paddingBottom:22},downloadForYouHead:{flexDirection:"row",justifyContent:"space-between",alignItems:"center",marginBottom:12},downloadForYouGrid:{flexDirection:"row",flexWrap:"wrap",justifyContent:"space-between",rowGap:14},downloadForYouCard:{width:"31.5%"},downloadForYouPoster:{width:"100%",aspectRatio:2/3,borderRadius:9,backgroundColor:C.panel},downloadForYouTitle:{color:C.text,fontSize:11,fontWeight:"700",marginTop:5},
