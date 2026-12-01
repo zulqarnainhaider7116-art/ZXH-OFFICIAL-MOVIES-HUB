@@ -178,6 +178,7 @@ function DownloadsScreen({navigation}:any){
  const loadStorage=async()=>{try{setStorageError("");const [free,total]=await Promise.all([FileSystem.getFreeDiskStorageAsync(),FileSystem.getTotalDiskCapacityAsync()]);setStorage({free:Number(free)||0,total:Number(total)||0});}catch(e:any){setStorageError(e.message||"Device storage information is unavailable.");}};
  useEffect(()=>{load();loadStorage();api("/trending/all/week").then(d=>setRecommendations((d.results||[]).filter((x:Item)=>x.poster_path).slice(0,9))).catch(()=>{})},[]);
  useEffect(()=>{const unsub=navigation.addListener("focus",()=>{load();loadStorage()});return unsub},[navigation]);
+ useEffect(()=>{const timer=setInterval(()=>{loadStorage()},5000);return()=>clearInterval(timer)},[]);
  const browse=async()=>{const r=await DocumentPicker.getDocumentAsync({type:["video/*","audio/*"],multiple:true,copyToCacheDirectory:true});if(!r.canceled)setFiles(r.assets||[])};
  const downloadFile=async(item:DownloadItem)=>{try{setBusy(true);const name=item.filename||item.title.replace(/[^a-z0-9]/gi,"_")+".mp4";const target=(FileSystem.documentDirectory||FileSystem.cacheDirectory||"")+name;const result=await FileSystem.downloadAsync(item.url,target);Alert.alert("Download saved",result.uri);await loadStorage();}catch(e:any){Alert.alert("Download failed",e.message||"Unable to download this file.")}finally{setBusy(false)}};
  const remove=async(id:string)=>{const next=items.filter(x=>x.id!==id);setItems(next);await AsyncStorage.setItem("zxh-download-queue",JSON.stringify(next))};
