@@ -26,15 +26,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - name: Install SVG renderer
+      - name: Verify supplied XURVYNA artwork
         run: |
-          sudo apt-get update
-          sudo apt-get install -y librsvg2-bin
-      - name: Generate Android launcher and splash assets
-        run: |
-          rsvg-convert -w 1024 -h 1024 native/assets/icon.svg -o native/assets/icon.png
-          rsvg-convert -w 1024 -h 1024 native/assets/icon.svg -o native/assets/adaptive-icon.png
-          rsvg-convert -w 1024 -h 1024 native/assets/splash.svg -o native/assets/splash.png
+          test -s native/assets/icon.png
+          test -s native/assets/splash.png
       - name: Install native app dependencies
         working-directory: native
         run: npm install
