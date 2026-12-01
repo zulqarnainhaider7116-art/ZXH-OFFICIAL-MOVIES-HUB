@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#08090c"/><circle cx="512" cy="512" r="260" fill="none" stroke="#00d8c6" stroke-width="14"/><path d="M300 350H730L565 490 730 670H295L455 510Z" fill="#d9e6e8"/><path d="M485 440 630 510 485 580Z" fill="#00d8c6"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#05030c"/><stop offset="1" stop-color="#17002c"/></linearGradient><linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#9ca9c2"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="violet"><stop stop-color="#f34cff"/><stop offset="1" stop-color="#7800ff"/></linearGradient></defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<circle cx="512" cy="420" r="310" fill="none" stroke="#9b00ff" stroke-width="12" opacity=".8"/>
+<circle cx="512" cy="420" r="270" fill="none" stroke="#d4a2ff" stroke-width="5" stroke-dasharray="10 25" opacity=".6"/>
+<path d="M320 270H455L705 575H570Z M704 270H569L319 575H454Z" fill="url(#metal)" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>
+<path d="M505 360L660 422L505 484Z" fill="url(#violet)" stroke="#f5d8ff" stroke-width="12"/>
+<path d="M400 205L430 145L480 180L512 120L545 180L595 145L625 205L590 230H435Z" fill="url(#metal)"/>
+<text x="512" y="700" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="92" font-weight="900" letter-spacing="7">XURVYNA</text>
+<text x="512" y="770" text-anchor="middle" fill="#d946ff" font-family="Arial,sans-serif" font-size="36" font-weight="700" letter-spacing="5">ZXH OFFICIAL</text>
+<text x="512" y="850" text-anchor="middle" fill="#c5c1d0" font-family="Arial,sans-serif" font-size="23" letter-spacing="2">POWERED BY ZULQARNAIN X HAIDER</text>
+</svg>
