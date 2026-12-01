@@ -22,10 +22,9 @@ export async function GET(request: NextRequest) {
       const q = (params.get("q") || "").trim().slice(0, 100);
       if (q.length < 2) return json(400, { success: false, error: "Enter at least 2 characters to search." });
       upstreamParams.set("q", q);
-    } else {
-      upstreamParams.set("content_type", "short_drama");
-      upstreamParams.set("has_media", "true");
     }
+    upstreamParams.set("content_type", "short_drama");
+    upstreamParams.set("has_media", "true");
     for (const key of ["platform", "lang"]) {
       const value = (params.get(key) || "").trim();
       if (value) upstreamParams.set(key, value);
