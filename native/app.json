@@ -5,19 +5,19 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#08090c",
+    "backgroundColor": "#05040a",
     "icon": "./assets/icon.png",
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#08090c"
+      "backgroundColor": "#05040a"
     },
     "android": {
       "package": "com.zxh.official.movieshub",
       "versionCode": 1,
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#08090c"
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#05040a"
       },
       "permissions": [
         "INTERNET",
