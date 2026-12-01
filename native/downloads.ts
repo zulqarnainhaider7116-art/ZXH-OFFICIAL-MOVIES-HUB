@@ -137,7 +137,8 @@ export const initializeDownloads = async () => {
 export const enqueueAuthorizedDownloads = async (entries: XurvynaDownload[]) => {
   const accepted = entries.filter((entry) => /^https:\/\//i.test(entry.url) && !itemsCache.some((x) => x.url === entry.url && x.status !== "failed" && x.status !== "cancelled"));
   if (!accepted.length) throw new Error("No new direct download links are available.");
-  if (accepted.length > 3) throw new Error("Select a maximum of 3 episodes per download batch.");
+  const activeCount = itemsCache.filter((x) => x.status === "queued" || x.status === "downloading").length;
+  if (accepted.length > 3 || activeCount + accepted.length > 3) throw new Error("XURVYNA supports up to 3 active downloads at a time. Wait for a slot to become free.");
   for (const entry of accepted) {
     if (!/^https:\/\//i.test(entry.url)) continue;
     const item: XurvynaDownload = { ...entry, status: "queued", bytesDownloaded: 0, bytesTotal: -1, createdAt: Date.now() };
