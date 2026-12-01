@@ -52,7 +52,7 @@ jobs:
       - name: Install Android SDK platform 37
         run: |
           yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platforms;android-37" "build-tools;37.0.0"
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
       - name: Generate native Android project
         working-directory: native
         env:
