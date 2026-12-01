@@ -198,7 +198,7 @@ const styles=StyleSheet.create({
  dashShelfTitle:{color:"#fff",fontSize:17,fontWeight:"900"},
  dashSeeAll:{color:"#f7efff",fontSize:32,lineHeight:32},
  dashPosterList:{gap:11,paddingHorizontal:14,paddingBottom:4},
- dashPosterCard:{width:68},dashPosterWrap:{position:"relative"},dashRankBadge:{position:"absolute",right:0,bottom:0,minWidth:32,height:36,borderTopLeftRadius:15,borderBottomRightRadius:8,backgroundColor:"rgba(4,3,8,.92)",borderWidth:2,borderColor:"#e3a7ff",alignItems:"center",justifyContent:"center",paddingHorizontal:5},dashRankText:{color:"#fff",fontSize:22,fontWeight:"900",fontStyle:"italic",textShadowColor:"#c000ff",textShadowRadius:10},
+ dashPosterCard:{width:68},dashPosterWrap:{position:"relative"},dashRankBadge:{position:"absolute",right:-3,bottom:-8,minWidth:0,height:"auto",borderWidth:0,backgroundColor:"transparent",alignItems:"flex-end",justifyContent:"flex-end",paddingHorizontal:0},dashRankText:{color:"rgba(255,255,255,.24)",fontSize:48,fontWeight:"900",fontStyle:"italic",lineHeight:52,textShadowColor:"rgba(0,0,0,.65)",textShadowRadius:8,textShadowOffset:{width:0,height:2}},
  dashPoster:{width:68,height:102,borderRadius:8,backgroundColor:"#17101f"},
  dashPosterTitle:{color:"#f7f2fa",fontSize:9,fontWeight:"800",marginTop:5}
 ,
