@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "ZXH OFFICIAL",
-    "slug": "zxh-official-native",
+    "name": "XURVYNA",
+    "slug": "xurvyna",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
@@ -25,13 +25,16 @@
         "READ_MEDIA_VIDEO",
         "READ_MEDIA_AUDIO"
       ],
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "label": "XURVYNA"
     },
     "plugins": [
       "expo-video"
     ],
     "extra": {
-      "apiBaseUrl": "https://zxh-official-movies-hub.vercel.app"
+      "apiBaseUrl": "https://zxh-official-movies-hub.vercel.app",
+      "appName": "XURVYNA",
+      "developer": "ZULQARNAIN X HAIDER"
     }
   }
 }
