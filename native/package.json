@@ -24,7 +24,8 @@
     "expo-video": "*",
     "expo-file-system": "*",
     "expo-document-picker": "*",
-    "expo-status-bar": "*"
+    "expo-status-bar": "*",
+    "@kesha-antonov/react-native-background-downloader": "^5.0.0"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
