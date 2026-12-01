@@ -146,7 +146,7 @@ export const enqueueAuthorizedDownloads = async (entries: XurvynaDownload[]) => 
     await persist();
     const destination = destinationFor(item);
     const parent = destination.slice(0, destination.lastIndexOf("/"));
-    await FileSystem.makeDirectoryAsync(parent, { intermediates: true });
+    await FileSystem.makeDirectoryAsync(parent, { intermediates: true, idempotent: true });
     const task = createDownloadTask({
       id: item.id,
       url: item.url,
