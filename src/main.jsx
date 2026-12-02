@@ -321,7 +321,7 @@ function App(){
   const chooseCategory=async(key,label)=>{
     setMobileOpen(false);
     if(key==="live"){setActiveCategory(key);go("live");return;}
-    if(key==="shortdrama"){window.history.pushState({zxhPage:"category"},"","#category");setActiveCategory(key);setPage("category");setPlayer(null);setCategoryData({});setCategoryLoading(false);setCategoryError("");window.scrollTo({top:0,behavior:"auto"});return;}
+    if(key==="shortdrama"){window.history.pushState({zxhPage:"shortdrama"},"","#shortdrama");setActiveCategory(key);setPage("shortdrama");setPlayer(null);setSelected(null);setCategoryData({});setCategoryLoading(false);setCategoryError("");window.scrollTo({top:0,behavior:"auto"});return;}
     if(key==="midnight"){
       window.history.pushState({zxhPage:"category"},"","#category");
       setActiveCategory(key);setPage("category");setPlayer(null);
