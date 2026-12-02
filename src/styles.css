@@ -1663,3 +1663,6 @@ html[data-theme="dark"],html[data-theme="dark"] body{background:#0e1513!importan
 .sd-episode-numbers button.active{background:#168e58;color:#fff;box-shadow:0 0 0 1px #52e49c inset}
 @media(min-width:700px){.sd-player-stage video{object-fit:contain}.sd-player-bottom{left:max(calc((100vw - 430px)/2),25px);right:max(calc((100vw - 430px)/2),25px)}.sd-episode-modal{width:min(100%,430px);left:50%;transform:translateX(-50%);border-left:1px solid #ffffff16;border-right:1px solid #ffffff16}}
 @media(max-width:480px){.sd-player-bottom{left:13px;right:13px}.sd-player-bottom>strong{font-size:14px}.sd-episode-feature{min-height:165px}}
+
+/* Keep the hero artwork directly tappable; the visual shade must not block mapping. */
+.sd-featured-shade{pointer-events:none}
