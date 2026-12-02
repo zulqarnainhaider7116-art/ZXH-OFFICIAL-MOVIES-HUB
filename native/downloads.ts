@@ -179,3 +179,62 @@ export const cancelDownload = async (id: string) => {
   lastProgress.delete(id);
   await patch(id, { status: "cancelled", speed: 0 });
 };
+
+
+/** Retry a failed/cancelled transfer as a fresh native task. */
+export const retryDownload = async (id: string) => {
+  const previous = itemsCache.find((item) => item.id === id);
+  if (!previous) throw new Error("Download record was not found.");
+  if (!/^https:\/\//i.test(previous.url)) throw new Error("This item does not have a valid HTTPS source.");
+  const oldTask = tasks.get(id);
+  if (oldTask) {
+    try { await oldTask.stop(); } catch {}
+  }
+  tasks.delete(id);
+  lastProgress.delete(id);
+  itemsCache = itemsCache.filter((item) => item.id !== id);
+  await persist();
+  const next: XurvynaDownload = {
+    ...previous,
+    id: previous.id + "-retry-" + Date.now(),
+    status: "queued",
+    bytesDownloaded: 0,
+    bytesTotal: -1,
+    speed: 0,
+    localUri: undefined,
+    error: undefined,
+    createdAt: Date.now(),
+  };
+  return enqueueAuthorizedDownloads([next]);
+};
+
+/** Remove a queue record and its app-managed downloaded file, if present. */
+export const removeDownload = async (id: string) => {
+  const item = itemsCache.find((entry) => entry.id === id);
+  if (!item) return [...itemsCache];
+  const task = tasks.get(id);
+  if (task) {
+    try { await task.stop(); } catch {}
+  }
+  tasks.delete(id);
+  lastProgress.delete(id);
+  if (item.localUri) {
+    try { await FileSystem.deleteAsync(item.localUri, { idempotent: true }); } catch {}
+  }
+  itemsCache = itemsCache.filter((entry) => entry.id !== id);
+  await persist();
+  return [...itemsCache];
+};
+
+/** Return only completed files managed by XURVYNA; this is not a device-wide MediaStore scan. */
+export const listSavedDownloads = async () => {
+  const saved: XurvynaDownload[] = [];
+  for (const item of itemsCache) {
+    if (item.status !== "completed" || !item.localUri) continue;
+    try {
+      const info = await FileSystem.getInfoAsync(item.localUri);
+      if (info.exists) saved.push(item);
+    } catch {}
+  }
+  return saved;
+};
