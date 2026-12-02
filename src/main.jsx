@@ -648,7 +648,7 @@ function App(){
           {page==="search"&&query&&<YouTubeSearchRow title="YouTube Videos" items={youtubeSearchResults} loading={youtubeSearchLoading} error={youtubeSearchError} openPlayer={openPlayer}/>}
           {page==="search"&&query&&<YouTubeSearchRow title="Related Music" items={youtubeRelatedMusicResults} loading={youtubeSearchLoading} error="" openPlayer={openPlayer}/>}
           {page==="search"&&query&&<YouTubeSearchRow title="Related Videos & Clips" items={youtubeRelatedVideoResults} loading={youtubeSearchLoading} error="" openPlayer={openPlayer}/>} 
-          {Object.values(sectionData).every(a=>!a?.length) && !(page==="search"&&(youtubeSearchLoading||youtubeSearchResults.length||youtubeRelatedMusicResults.length||youtubeRelatedVideoResults.length)) && !(page==="category"&&categoryLoading) && !(page==="country"&&countryLoading) && page!=="home" && page!=="downloads" && page!=="shortdrama" && !(page==="search"&&!query) && <Empty page={page}/>}
+          {Object.values(sectionData).every(a=>!a?.length) && !(page==="search"&&(youtubeSearchLoading||youtubeSearchResults.length||youtubeRelatedMusicResults.length||youtubeRelatedVideoResults.length)) && !(page==="category"&&categoryLoading) && !(page==="country"&&countryLoading) && page!=="home" && page!=="downloads" && page!=="shortdrama" && page!=="shortdrama-collection" && !(page==="category"&&activeCategory==="shortdrama") && !(page==="search"&&(!query||shortDramaSearchLoading)) && <Empty page={page}/>}
         </main>
         </>}
       </>
