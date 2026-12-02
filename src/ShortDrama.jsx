@@ -42,7 +42,7 @@ const findArray = payload => {
 };
 const normalizeDrama = raw => {
   const x = record(raw);
-  const id = String(first(x, ["id","bookId","book_id","seriesId","series_id","dramaId","drama_id","videoId","vid"], ""));
+  const id = String(first(x, ["id","showId","show_id","contentId","content_id","bookId","book_id","seriesId","series_id","dramaId","drama_id","videoId","vid","code"], ""));
   const poster = String(first(x, ["poster","cover","coverUrl","cover_url","image","imageUrl","thumb","thumbnail","verticalCover"], ""));
   return {
     ...x, id,
@@ -55,10 +55,24 @@ const normalizeDrama = raw => {
 };
 const episodeUrl = raw => {
   const x = record(raw);
-  const value = first(x, ["url","playUrl","play_url","videoUrl","video_url","src","m3u8","streamUrl"], "");
-  return /^https:\/\//i.test(String(value)) ? String(value) : "";
+  const value = first(x, ["url","playUrl","play_url","videoUrl","video_url","src","m3u8","streamUrl","hls","hls_url","play_url_list"], "");
+  if (typeof value === "string" && /^https:\/\//i.test(value)) return value;
+  if (Array.isArray(value)) { for (const entry of value) { const found = episodeUrl(entry); if (found) return found; } }
+  return "";
 };
-const episodeNumber = (raw, index) => Number(first(record(raw), ["episode","ep","episodeNo","episode_no","index","number","chapter"], index + 1)) || index + 1;
+const episodeNumber = (raw, index) => Number(first(record(raw), ["episode","ep","episodeNo","episode_no","index","number","chapter","serialNo"], index + 1)) || index + 1;
+const playableUrl = payload => {
+  const seen = new Set();
+  const walk = (value, depth = 0) => {
+    if (!value || depth > 7 || typeof value !== "object" || seen.has(value)) return "";
+    seen.add(value);
+    const direct = episodeUrl(value);
+    if (direct) return direct;
+    for (const child of Object.values(value)) { const found = walk(child, depth + 1); if (found) return found; }
+    return "";
+  };
+  return walk(payload);
+};
 
 export default function ShortDrama() {
   const [items,setItems] = useState([]);
@@ -82,7 +96,7 @@ export default function ShortDrama() {
     setError("");
     try {
       const params = mode==="category"
-        ? {op:"category",category,lang:"en",pageSize:"24"}
+        ? {op:"category",category,lang:"en",page:String(nextPage),pageSize:"24"}
         : {op:mode,lang:"en",page:String(nextPage)};
       const payload = await request(params);
       const next = findArray(payload).map(normalizeDrama).filter(item=>item.id && item.title);
@@ -109,12 +123,16 @@ export default function ShortDrama() {
     finally { setEpisodesLoading(false); }
   };
 
-  const playEpisode = episode => {
-    if(!episode.url) {
-      setPlayError("APIShort ShortMax episode data did not include a direct playback URL. The documented ShortMax API provides episode listings, but no dedicated playback endpoint.");
-      return;
-    }
-    setActiveEpisode(episode);setPlayUrl(episode.url);setPlayError("");
+  const playEpisode = async episode => {
+    setActiveEpisode(episode);setPlayError("");
+    if (episode.url) { setPlayUrl(episode.url); return; }
+    setPlayUrl("");
+    try {
+      const payload = await request({op:"play",id:selected.id,episode:String(episode.number),lang:"en"});
+      const url = playableUrl(payload);
+      if (!url) throw new Error("StarShort did not return a supported video stream for this episode.");
+      setPlayUrl(url);
+    } catch (e) { setPlayError(e.message || "Unable to resolve episode playback."); }
   };
 
   useEffect(()=>{
@@ -137,7 +155,7 @@ export default function ShortDrama() {
       {mode==="category"&&<select aria-label="Category ID" value={category} onChange={e=>setCategory(e.target.value)}><option value="1">Category 1</option><option value="2">Category 2</option><option value="3">Category 3</option><option value="4">Category 4</option></select>}
     </div>
     {error&&<p className="sd-error" role="alert">{error}</p>}
-    {loading?<div className="sd-loading"><LoaderCircle className="sd-spin"/><span>Loading ShortMax dramas…</span></div>:items.length?<div className="sd-grid">{items.map(item=><button type="button" className="sd-card" key={item.id} onClick={()=>openDrama(item)}><span className="sd-poster">{item.poster?<img src={item.poster} alt={item.title} loading="lazy"/>:<span className="sd-no-poster"><Clapperboard/></span>}<b>{item.status}</b><i><Play size={18} fill="currentColor"/></i></span><span className="sd-card-copy"><strong>{item.title}</strong><small>ShortMax · {item.episodeCount||"—"} episodes</small></span></button>)}</div>:!error?<div className="sd-empty"><Clapperboard size={32}/><strong>No short dramas found</strong><span>Try another collection or search.</span></div>:null}
+    {loading?<div className="sd-loading"><LoaderCircle className="sd-spin"/><span>Loading StarShort dramas…</span></div>:items.length?<div className="sd-grid">{items.map(item=><button type="button" className="sd-card" key={item.id} onClick={()=>openDrama(item)}><span className="sd-poster">{item.poster?<img src={item.poster} alt={item.title} loading="lazy"/>:<span className="sd-no-poster"><Clapperboard/></span>}<b>{item.status}</b><i><Play size={18} fill="currentColor"/></i></span><span className="sd-card-copy"><strong>{item.title}</strong><small>StarShort · {item.episodeCount||"—"} episodes</small></span></button>)}</div>:!error?<div className="sd-empty"><Clapperboard size={32}/><strong>No short dramas found</strong><span>Try another collection or search.</span></div>:null}
     {items.length>=20&&<button type="button" className="sd-more" disabled={more} onClick={()=>load(page+1,true)}>{more?"LOADING…":"LOAD MORE DRAMAS"}</button>}
     {selected&&<div className="sd-overlay" role="dialog" aria-modal="true" aria-label={selected.title} onMouseDown={event=>event.target===event.currentTarget&&close()}><section className="sd-detail"><button type="button" className="sd-close" onClick={close} aria-label="Close"><X/></button><div className="sd-detail-head">{selected.poster&&<img src={selected.poster} alt=""/>}<div><span className="sd-kicker">SHORTMAX · {selected.status}</span><h2>{selected.title}</h2><p>{selected.synopsis||"Explore the episodes and start watching."}</p><small>{selected.episodeCount||episodes.length} episodes</small></div></div>
       {playError&&<p className="sd-error">{playError}</p>}
