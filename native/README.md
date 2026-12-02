@@ -4,7 +4,7 @@ This is the independently bundled React Native Android application. It is not a 
 
 ## Included native modules
 
-- Home catalogue, Movies, Search, title details and watchlist.
+- Home catalogue, Movies, Search, Short Drama discovery, title details and watchlist.
 - Native navigation stack for Details, Player and playback screens.
 - Embedded playback providers and HLS Live TV path.
 - Downloads queue backed by Android background transfer tasks.
