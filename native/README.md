@@ -14,7 +14,7 @@ This is the independently bundled React Native Android application. It is not a 
 
 ## Build
 
-The canonical build workflow is `.github/workflows/native-android.yml`.
+The canonical build workflow is `.github/workflows/native-android.yml`. It runs automatically for changes under `native/` on `main` and supports manual release dispatch.
 
 1. Open GitHub → Actions → **Build XURVYNA Standalone Android APK**.
 2. Select **Run workflow** on the release branch.
