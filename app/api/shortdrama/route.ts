@@ -33,6 +33,8 @@ export async function GET(request: NextRequest) {
     upstream.set("p", String(page));
   } else if (op === "trending") {
     path = "/content/trending";
+  } else if (op === "recommended") {
+    path = "/content/recommended";
   } else if (op === "category") {
     const category = numberParam(params.get("category"), 1, 1, 100000);
     path = "/categories/" + category;
