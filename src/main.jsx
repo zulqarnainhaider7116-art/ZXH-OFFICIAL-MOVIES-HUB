@@ -831,7 +831,6 @@ function MovieRow({title,items,openDetails,id,onAll}){
 }
 function searchCollectionTitle(query){
   const q=String(query||"").toLowerCase().replace(/[^a-z0-9\s-]/g," ").replace(/\s+/g," ").trim();
-  if(/\b(short\s*tv|short\s*drama|mini\s*drama)\b/.test(q))return "Short Drama";
   if(/\b(korean|korea|k\s*drama|kdrama|k-drama)\b/.test(q))return /\b(movie|movies|film|films)\b/.test(q)?"Most Popular Korean Movies":"Most Popular K-Dramas";
   if(/\b(hindi|bollywood)\b/.test(q))return /\b(series|drama|show)\b/.test(q)?"Popular Hindi Series":"Popular Hindi Movies";
   if(/\b(hollywood|american)\b/.test(q))return "Popular Hollywood Movies";
