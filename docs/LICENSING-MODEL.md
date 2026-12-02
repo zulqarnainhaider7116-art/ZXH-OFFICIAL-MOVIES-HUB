@@ -19,6 +19,10 @@ The agreed package may include source access/archive, setup documentation, envir
 
 Unless expressly included in writing, the sale does not include hosting, API subscriptions, content licences, streaming rights, third-party provider accounts, ongoing maintenance, future updates, guaranteed uptime, guaranteed download success, subscribers, revenue or commercial performance.
 
+## Customization scope
+
+White-label branding changes are source-level code customizations. Do not promise a no-code CMS/admin dashboard, content-management backend, subscription billing, user analytics or other administrative module unless it is separately implemented, tested and listed in the signed order.
+
 ## Third-party components
 
 Third-party software, APIs, brands, artwork, streams and content remain subject to their owners' licences and terms. The buyer is responsible for obtaining rights and accounts required for their use.
