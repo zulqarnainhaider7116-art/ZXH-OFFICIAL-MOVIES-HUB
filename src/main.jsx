@@ -174,10 +174,9 @@ function App(){
           api("/discover/tv",{with_original_language:"hi",sort_by:"popularity.desc",language:"hi-IN"}),
           api("/discover/tv",{with_genres:"16",with_original_language:"ja",sort_by:"popularity.desc"}),
           api("/tv/top_rated"),
-          api("/discover/tv",{"with_runtime.gte":"1","with_runtime.lte":"5",sort_by:"popularity.desc"}),
           api("/discover/tv",{with_original_language:"ko",sort_by:"popularity.desc"})
         ]);
-        const [hindiMovies,hindiTV,animeTV,topTV,shortTV,koreanTV]=optionalShelves.map(result=>result.status==="fulfilled"?result.value:{results:[]});
+        const [hindiMovies,hindiTV,animeTV,topTV,koreanTV]=optionalShelves.map(result=>result.status==="fulfilled"?result.value:{results:[]});
         const clean=a=>a.results?.filter(x=>x.poster_path) || [];
         const trend=clean(trending);
         setHeroItems(trend.slice(0,5));
@@ -197,7 +196,6 @@ function App(){
           "Hindi Series":clean(hindiTV),
           "Anime":clean(animeTV),
           "Top Rated Series":clean(topTV),
-          "Short TV":clean(shortTV),
           "Korean Series":clean(koreanTV)
         });
       }catch(e){setError(e.message || "Unable to load movies.");}
@@ -412,7 +410,7 @@ function App(){
         const tv=[tvPath,{...extra,with_original_language:code,sort_by:"popularity.desc"}];
         return {label,requests:seriesOnly&&!movieOnly?[tv]:movieOnly?[movie]:[movie,tv]};
       };
-      if(/\b(short\s*tv|short\s*drama|mini\s*drama)\b/.test(normalized))return {label:"Short TV",requests:[["/discover/tv",{"with_runtime.gte":"1","with_runtime.lte":"5",sort_by:"popularity.desc"}]]};
+      if(/\b(short\s*tv|short\s*drama|mini\s*drama)\b/.test(normalized)){go("shortdrama");return;}
       if(/\b(korean|korea|k\s*drama|kdrama|k-drama)\b/.test(normalized))return pair("Korean","ko");
       if(/\b(hollywood|american)\b/.test(normalized))return pair("Hollywood","en","/discover/movie","/discover/tv",{region:"US",with_origin_country:"US"});
       if(/\b(bollywood|hindi)\b/.test(normalized))return pair("Hindi","hi","/discover/movie","/discover/tv",{region:"IN"});
@@ -522,7 +520,7 @@ function App(){
     window.history.pushState({zxhPage:"ranking"},"","#ranking");
     setPage("ranking");setMobileOpen(false);window.scrollTo({top:0,behavior:"auto"});
     const seed=Array.isArray(items)?items:[];
-    if(title.startsWith("Search:")){const shortTv=/short\s*tv/i.test(title);setAllCollection({title,items:seed.map(item=>({...item,shortTv:shortTv||!!item.shortTv})),loading:false,error:"",page:1,totalPages:1,path:"",params:{}});return;}
+    if(title.startsWith("Search:")){setAllCollection({title,items:seed,loading:false,error:"",page:1,totalPages:1,path:"",params:{}});return;}
     const firstType=seed.some(item=>item.media_type==="tv"||item.first_air_date)?"tv":"movie";
     const configs={
       "Trending This Week":["/trending/all/week",{}],"Trending":["/trending/all/week",{}],
@@ -531,7 +529,7 @@ function App(){
       "Top Rated":["/movie/top_rated",{}],"Top Rated Series":["/tv/top_rated",{}],
       "Now Playing":["/movie/now_playing",{}],"On Air":["/tv/on_the_air",{}],
       "Currently Airing":["/tv/on_the_air",{}],"Hindi Movies":["/discover/movie",{with_original_language:"hi",region:"IN"}],
-      "Hindi Series":["/discover/tv",{with_original_language:"hi"}],"Anime":["/discover/tv",{with_genres:"16",with_original_language:"ja"}],"Short TV":["/discover/tv",{"with_runtime.gte":"1","with_runtime.lte":"5",sort_by:"popularity.desc"}],"Korean Series":["/discover/tv",{with_original_language:"ko",sort_by:"popularity.desc"}],
+      "Hindi Series":["/discover/tv",{with_original_language:"hi"}],"Anime":["/discover/tv",{with_genres:"16",with_original_language:"ja"}],"Korean Series":["/discover/tv",{with_original_language:"ko",sort_by:"popularity.desc"}],
       "Action":["/discover/movie",{with_genres:"28"}],"Comedy":["/discover/movie",{with_genres:"35"}],
       "Horror":["/discover/movie",{with_genres:"27"}]
     };
@@ -674,13 +672,13 @@ function SearchLanding({recent,clearRecent,setSearch,searchNow,browseRows,explor
   const [activeTab,setActiveTab]=useState("Movie");
   const [communityItems]=useState(["Game of Thrones [Hindi]","Naruto: Shippuden [Hindi]","Money Heist [Hindi]","Bigg Boss [Hindi]"]);
   const trending=(browseRows["Trending Movies"]||browseRows["Trending This Week"]||[]).slice(0,10);
-  const shortTvItems=(browseRows["Short TV"]||[]).filter(item=>{const runtime=Number(item.episode_run_time?.[0]||item.runtime||0);return runtime>=1&&runtime<=5;}).slice(0,20);
+  
   
   const series=(browseRows["Trending Series"]||[]).slice(0,10);
   const videos=activeTab==="Music"?(exploreVideos.music||[]):activeTab==="Community"?(exploreVideos.fight||[]):[];
   const pick=value=>{setSearch(value);searchNow(value);};
-  const activeItems=activeTab==="Movie"?trending:activeTab==="Series"?series:activeTab==="Short TV"?shortTvItems.map(item=>({...item,shortTv:true})):[];
-  useEffect(()=>{if(focusShelf){const target=focusShelf==="shelf-series"?"Series":focusShelf==="shelf-shorttv"?"Short TV":focusShelf==="shelf-music"?"Music":focusShelf==="shelf-fightzone"?"Community":focusShelf==="shelf-anime"||focusShelf==="shelf-hindi"?"Movie":"Movie";setActiveTab(target);}},[focusShelf]);
+  const activeItems=activeTab==="Movie"?trending:activeTab==="Series"?series:[];
+  useEffect(()=>{if(focusShelf){const target=focusShelf==="shelf-series"?"Series":focusShelf==="shelf-music"?"Music":focusShelf==="shelf-fightzone"?"Community":focusShelf==="shelf-anime"||focusShelf==="shelf-hindi"?"Movie":"Movie";setActiveTab(target);}},[focusShelf]);
   return <section className="search-landing search-moviebox">
     <div className="search-chip-section">
       <div className="search-chip-heading"><h2>🔥 Everyone is searching</h2></div>
@@ -688,10 +686,10 @@ function SearchLanding({recent,clearRecent,setSearch,searchNow,browseRows,explor
     </div>
     {recent.length>0&&<div className="search-chip-section recent-searches"><div className="search-chip-heading"><h2>Recent Searches</h2><button type="button" onClick={clearRecent}>Clear <X size={14}/></button></div><div className="search-chips">{recent.map((term,index)=><button type="button" key={term+index} onClick={()=>pick(term)}>{term}</button>)}</div></div>}
     <div className="search-category-tabs moviebox-tabs" role="tablist" aria-label="Explore categories">
-      {["Movie","Series","Short TV","Music","Community"].map((name,index)=><button type="button" role="tab" aria-selected={activeTab===name} className={activeTab===name?"active":""} key={name} onClick={()=>setActiveTab(name)}>{index===0?"♟ ": ""}{name}</button>)}
+      {["Movie","Series","Short Drama","Music","Community"].map((name,index)=><button type="button" role="tab" aria-selected={activeTab===name} className={activeTab===name?"active":""} key={name} onClick={()=>setActiveTab(name)}>{index===0?"♟ ": ""}{name}</button>)}
     </div>
     {browseLoading&&!trending.length?<div className="search-status">Loading ranked titles…</div>:null}
-    {activeTab==="Movie"||activeTab==="Series"||activeTab==="Short TV"?(
+    {activeTab==="Short Drama"?<Suspense fallback={<div className="search-status">Loading Short Drama…</div>}><ShortDrama/></Suspense>:activeTab==="Movie"||activeTab==="Series" ?(
       <section className="moviebox-ranking-list">
         {activeItems.slice(0,10).map((item,index)=><button type="button" className="moviebox-rank-item" key={item.id+"-"+index} onClick={()=>openDetails(item)}>
           <span className="moviebox-rank-poster"><img src={img(item.poster_path,"w342")} alt={titleOf(item)} loading="lazy"/><b className={"moviebox-rank-number rank-"+(index+1)}>{index+1}</b><small className="moviebox-lang-tag">{item.original_language==="hi"?"Hindi":item.original_language==="pa"?"Punjabi":(item.original_language||"").toUpperCase()}</small></span>
@@ -823,7 +821,7 @@ function MovieRow({title,items,openDetails,id,onAll}){
 }
 function searchCollectionTitle(query){
   const q=String(query||"").toLowerCase().replace(/[^a-z0-9\s-]/g," ").replace(/\s+/g," ").trim();
-  if(/\b(short\s*tv|short\s*drama|mini\s*drama)\b/.test(q))return "Short TV";
+  if(/\b(short\s*tv|short\s*drama|mini\s*drama)\b/.test(q))return "Short Drama";
   if(/\b(korean|korea|k\s*drama|kdrama|k-drama)\b/.test(q))return /\b(movie|movies|film|films)\b/.test(q)?"Most Popular Korean Movies":"Most Popular K-Dramas";
   if(/\b(hindi|bollywood)\b/.test(q))return /\b(series|drama|show)\b/.test(q)?"Popular Hindi Series":"Popular Hindi Movies";
   if(/\b(hollywood|american)\b/.test(q))return "Popular Hollywood Movies";
