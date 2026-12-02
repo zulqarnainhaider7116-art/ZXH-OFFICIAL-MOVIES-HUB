@@ -41,6 +41,9 @@ jobs:
       - name: Align Expo SDK package versions
         working-directory: native
         run: npx expo install --fix
+      - name: Expo project diagnostics
+        working-directory: native
+        run: npx expo-doctor
       - name: TypeScript validation
         working-directory: native
         run: npx tsc --noEmit
