@@ -128,7 +128,7 @@ function ShortDramaNativePlayer({entry,onClose,onNext,onEpisodes}:any){
     <Pressable onPress={()=>setMuted(v=>!v)} style={{padding:8}}><Text style={{color:"#e6b8ff",fontSize:11,fontWeight:"900"}}>{muted?"UNMUTE":"MUTE"}</Text></Pressable>
    </View>
    <View style={{flex:1,justifyContent:"center",backgroundColor:"#000"}}>
-    {entry?.url?<VideoView player={player} style={{width:"100%",height:"100%"}} contentFit="contain" nativeControls allowsFullscreen/>:<View style={{alignItems:"center"}}><ActivityIndicator color={C.teal}/><Text style={{color:"#fff",marginTop:12}}>Preparing episode…</Text></View>}
+    {entry?.url?<VideoView player={player} style={{width:"100%",height:"100%"}} contentFit="contain" nativeControls/>:<View style={{alignItems:"center"}}><ActivityIndicator color={C.teal}/><Text style={{color:"#fff",marginTop:12}}>Preparing episode…</Text></View>}
    </View>
    <View style={{padding:16,paddingBottom:24,backgroundColor:"#100c14",borderTopWidth:1,borderTopColor:"#30243a"}}>
     <View style={{flexDirection:"row",alignItems:"center",gap:12}}>
