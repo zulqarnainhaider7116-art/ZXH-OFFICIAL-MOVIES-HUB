@@ -22,7 +22,7 @@ The canonical build workflow is `.github/workflows/native-android.yml`.
 4. Download the `XURVYNA-STANDALONE-ANDROID-APK` artifact.
 5. Install and test on a physical Android device.
 
-The workflow compiles against Android SDK Platform 37 (Android 17 preview channel) with target SDK 36 and Java 17. It bundles the JavaScript into the release APK; Metro is not required at runtime.
+The workflow compiles against Android SDK Platform 37.0 and Build Tools 37.0.0-rc2 (Android 17 preview channel), with target SDK 36 and Java 17. It bundles the JavaScript into the release APK; Metro is not required at runtime.
 
 ## Downloads — important boundaries
 
