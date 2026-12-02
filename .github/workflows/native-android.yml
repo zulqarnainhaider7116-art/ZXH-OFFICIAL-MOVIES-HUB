@@ -57,10 +57,19 @@ jobs:
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" "platform-tools"
+      - name: Update Android command-line tools and inspect SDK 37 packages
+        run: |
+          sdkmanager --update
+          sdkmanager --channel=3 "cmdline-tools;latest"
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          "$SDKMANAGER" --version
+          "$SDKMANAGER" --list --channel=3 | grep -E "platforms;android-37|build-tools;37" || true
       - name: Install Android SDK platform 37
         run: |
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager --channel=3 "platforms;android-37" "build-tools;37.0.0"
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" --channel=3 "platforms;android-37" "build-tools;37.0.0"
       - name: Generate native Android project
         working-directory: native
         env:
