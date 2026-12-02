@@ -1,7 +1,7 @@
 "use client";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Hls from "hls.js";
-import { Clapperboard, LoaderCircle, Play, X } from "lucide-react";
+import { Clapperboard, LoaderCircle, Play, X, ArrowLeft, Maximize2, ChevronRight } from "lucide-react";
 
 const request = async (params) => {
   const query = new URLSearchParams(params);
@@ -74,7 +74,7 @@ const playableUrl = payload => {
   return walk(payload);
 };
 
-export default function ShortDrama({initialItems=[],onPlay,onBack}) {
+export default function ShortDrama({initialItems=null,onPlay,onBack}) {
   const [items,setItems] = useState([]);
   const [mode,setMode] = useState("popular");
   const [category,setCategory] = useState("1");
