@@ -1,7 +1,7 @@
 "use client";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Hls from "hls.js";
-import { Clapperboard, LoaderCircle, Play, Search, X } from "lucide-react";
+import { Clapperboard, LoaderCircle, Play, X } from "lucide-react";
 
 const request = async (params) => {
   const query = new URLSearchParams(params);
@@ -65,8 +65,6 @@ export default function ShortDrama() {
   const [mode,setMode] = useState("popular");
   const [category,setCategory] = useState("1");
   const [page,setPage] = useState(1);
-  const [searchInput,setSearchInput] = useState("");
-  const [query,setQuery] = useState("");
   const [loading,setLoading] = useState(true);
   const [more,setMore] = useState(false);
   const [error,setError] = useState("");
@@ -83,18 +81,16 @@ export default function ShortDrama() {
     if(append)setMore(true);else setLoading(true);
     setError("");
     try {
-      const params = query
-        ? {op:"search",q:query,lang:"en"}
-        : mode==="category"
-          ? {op:"category",category,lang:"en",page:String(nextPage),pageSize:"24"}
-          : {op:mode,lang:"en",page:String(nextPage)};
+      const params = mode==="category"
+        ? {op:"category",category,lang:"en",pageSize:"24"}
+        : {op:mode,lang:"en",page:String(nextPage)};
       const payload = await request(params);
       const next = findArray(payload).map(normalizeDrama).filter(item=>item.id && item.title);
       setItems(current=>append?[...current,...next.filter(item=>!current.some(old=>old.id===item.id))]:next);
       setPage(nextPage);
     } catch(e) { setError(e.message || "Unable to load short dramas."); }
     finally { setLoading(false);setMore(false); }
-  },[query,mode,category]);
+  },[mode,category]);
 
   useEffect(()=>{load(1,false);},[load]);
 
@@ -134,18 +130,15 @@ export default function ShortDrama() {
   useEffect(()=>()=>{if(hlsRef.current)hlsRef.current.destroy();},[]);
 
   const close = ()=>{setSelected(null);setEpisodes([]);setPlayUrl("");setActiveEpisode(null);setPlayError("");};
-  const submit = event=>{event.preventDefault();setQuery(searchInput.trim());};
   return <section className="sd-page">
     <div className="sd-heading"><div><span className="sd-kicker"><Clapperboard size={14}/> XURVYNA ORIGINAL DISCOVERY</span><h1>Short <em>Drama</em></h1><p>Vertical stories. Quick episodes. One more chapter.</p></div><span className="sd-count">{items.length} TITLES</span></div>
-    <form className="sd-toolbar" onSubmit={submit}>
-      <label className="sd-search"><Search size={18}/><input value={searchInput} onChange={e=>setSearchInput(e.target.value)} placeholder="Search ShortMax dramas…"/>{searchInput&&<button type="button" onClick={()=>{setSearchInput("");setQuery("");}} aria-label="Clear search"><X size={15}/></button>}</label>
+    <div className="sd-toolbar">
       <select aria-label="Short Drama collection" value={mode} onChange={e=>setMode(e.target.value)}><option value="popular">Popular</option><option value="new">Latest</option><option value="hot">Hot</option><option value="category">Category</option></select>
       {mode==="category"&&<select aria-label="Category ID" value={category} onChange={e=>setCategory(e.target.value)}><option value="1">Category 1</option><option value="2">Category 2</option><option value="3">Category 3</option><option value="4">Category 4</option></select>}
-      <button className="sd-search-submit" type="submit">SEARCH</button>
-    </form>
+    </div>
     {error&&<p className="sd-error" role="alert">{error}</p>}
     {loading?<div className="sd-loading"><LoaderCircle className="sd-spin"/><span>Loading ShortMax dramas…</span></div>:items.length?<div className="sd-grid">{items.map(item=><button type="button" className="sd-card" key={item.id} onClick={()=>openDrama(item)}><span className="sd-poster">{item.poster?<img src={item.poster} alt={item.title} loading="lazy"/>:<span className="sd-no-poster"><Clapperboard/></span>}<b>{item.status}</b><i><Play size={18} fill="currentColor"/></i></span><span className="sd-card-copy"><strong>{item.title}</strong><small>ShortMax · {item.episodeCount||"—"} episodes</small></span></button>)}</div>:!error?<div className="sd-empty"><Clapperboard size={32}/><strong>No short dramas found</strong><span>Try another collection or search.</span></div>:null}
-    {!query&&items.length>=20&&<button type="button" className="sd-more" disabled={more} onClick={()=>load(page+1,true)}>{more?"LOADING…":"LOAD MORE DRAMAS"}</button>}
+    {items.length>=20&&<button type="button" className="sd-more" disabled={more} onClick={()=>load(page+1,true)}>{more?"LOADING…":"LOAD MORE DRAMAS"}</button>}
     {selected&&<div className="sd-overlay" role="dialog" aria-modal="true" aria-label={selected.title} onMouseDown={event=>event.target===event.currentTarget&&close()}><section className="sd-detail"><button type="button" className="sd-close" onClick={close} aria-label="Close"><X/></button><div className="sd-detail-head">{selected.poster&&<img src={selected.poster} alt=""/>}<div><span className="sd-kicker">SHORTMAX · {selected.status}</span><h2>{selected.title}</h2><p>{selected.synopsis||"Explore the episodes and start watching."}</p><small>{selected.episodeCount||episodes.length} episodes</small></div></div>
       {playError&&<p className="sd-error">{playError}</p>}
       {playUrl&&<div className="sd-player-wrap"><div className="sd-player-meta"><strong>Episode {activeEpisode?.number}</strong><span>Playback URL supplied by upstream response</span></div><video ref={videoRef} controls playsInline/></div>}
