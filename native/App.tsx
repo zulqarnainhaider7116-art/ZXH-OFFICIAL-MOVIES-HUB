@@ -14,7 +14,7 @@ import {StatusBar as ExpoStatusBar} from "expo-status-bar";
 import {initializeDownloads,subscribeDownloads,readDownloads,pauseDownload,resumeDownload,cancelDownload,retryDownload,removeDownload,listSavedDownloads,enqueueAuthorizedDownloads,XurvynaDownload} from "./downloads";
 import {discoverDownloadSources,chooseVerifiedDownloadSource} from "./downloadSources";
 
-const API="https://zxh-official-movies-hub.vercel.app";
+const API=(process.env.EXPO_PUBLIC_API_BASE_URL||"https://zxh-official-movies-hub.vercel.app").replace(/\\/+$/,"");
 const IMG="https://image.tmdb.org/t/p";
 const Tab=createBottomTabNavigator();
 const Stack=createNativeStackNavigator();
