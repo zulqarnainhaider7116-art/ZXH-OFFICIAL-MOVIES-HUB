@@ -1666,3 +1666,26 @@ html[data-theme="dark"],html[data-theme="dark"] body{background:#0e1513!importan
 
 /* Keep the hero artwork directly tappable; the visual shade must not block mapping. */
 .sd-featured-shade{pointer-events:none}
+
+/* Short Drama: complete shelf navigation, bottom hero pagination and player controls */
+.sd-featured-dots{top:auto!important;bottom:12px!important;left:50%!important;transform:translateX(-50%);z-index:4}
+.sd-featured-dots button{width:7px;height:7px;min-width:7px;opacity:.85}
+.sd-featured-dots button.active{width:20px}
+.sd-featured-next{position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:4;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#08090dbb;color:#fff}
+.sd-shelf{margin:22px 0 27px}
+.sd-shelf .sd-trending-head{justify-content:space-between}
+.sd-shelf .sd-trending-head button{display:flex;align-items:center;gap:4px;background:transparent;color:#bfc5ce;font-size:10px;padding:6px}
+.sd-category-shelf{margin:25px 0}
+.sd-category-chips{display:flex;gap:8px;overflow-x:auto;padding:3px 0 10px;scrollbar-width:none}
+.sd-category-chips button{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:10px 13px;border:1px solid #ffffff20;border-radius:18px;background:#ffffff0b;color:#e9ebef;font-size:11px}
+.sd-category-chips button:active{background:#168e58}
+.sd-load-more{display:block;margin:22px auto 8px;padding:12px 25px;border:1px solid #ffffff24;border-radius:22px;background:#20242a;color:#fff;font-size:12px;font-weight:750}
+.sd-load-more:disabled{opacity:.5}
+.sd-player-actions{display:flex;align-items:center;gap:7px}
+.sd-player-bottom>div:last-child .sd-player-actions button{padding:8px 11px;border:1px solid #ffffff20;border-radius:7px}
+.sd-player-stage video{touch-action:pan-y}
+@media(max-width:650px){
+ .sd-shelf{margin:19px 0 24px}
+ .sd-category-chips button{padding:9px 11px}
+ .sd-featured-dots{bottom:12px!important}
+}
