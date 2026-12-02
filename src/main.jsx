@@ -369,11 +369,11 @@ function App(){
   const openShortDramaItem = async item => {
     try {
       const call = async params => {const response=await fetch("/api/shortdrama?"+new URLSearchParams(params),{cache:"no-store"});const payload=await response.json().catch(()=>({}));if(!response.ok||payload.success===false)throw new Error(payload.error?.message||payload.error||"Short Drama request failed.");return payload;};
-      const [detail,list]=await Promise.all([call({op:"detail",id:String(item.id),lang:"en"}),call({op:"episodes",id:String(item.id),lang:"en"})]);
+      const locale=item.locale||"en";const [detail,list]=await Promise.all([call({op:"detail",id:String(item.id),lang:locale}),call({op:"episodes",id:String(item.id),lang:locale})]);
       const unwrap=value=>{if(Array.isArray(value))return value;if(value&&typeof value==="object"){for(const key of ["data","result","list","items","episodes","records","content"])if(value[key]!==undefined){const found=unwrap(value[key]);if(found.length)return found;}}return [];};
       const raw=detail.data||detail.result||detail;const title=raw.title||raw.name||raw.showName||raw.show_name||raw.dramaName||item.title||"Short Drama";const poster=raw.poster||raw.cover||raw.coverUrl||raw.cover_url||raw.cover_image||raw.image||raw.imageUrl||item.poster||"";const logo=raw.logo||raw.logoUrl||raw.logo_url||raw.brandLogo||raw.brand_logo||"";const description=raw.description||raw.synopsis||raw.intro||raw.desc||raw.story||raw.summary||"";const episodes=unwrap(list).map((ep,index)=>({...ep,number:Number(ep.episode||ep.ep||ep.episodeNo||ep.episode_no||ep.episode_order||ep.order||ep.number||index+1),url:ep.url||ep.playUrl||ep.play_url||ep.videoUrl||ep.video_url||ep.video||ep.m3u8||ep.streamUrl||""}));
       if(!episodes.length)throw new Error("اس ڈرامے کی episodes list ابھی دستیاب نہیں۔");
-      openPlayer({kind:"shortdrama",source:"shortdrama",title,poster,logo,description,showId:String(item.id),episodeNumber:episodes[0].number,episodes,streamUrl:episodes[0].url});
+      openPlayer({kind:"shortdrama",source:"shortdrama",title,poster,logo,description,showId:String(item.id),episodeNumber:episodes[0].number,episodes,streamUrl:episodes[0].url,locale});
     } catch(e) {setError(e.message||"Unable to open this Short Drama.");}
   };
   const closePlayer = () => { if(window.history.state?.zxhPage==="player") window.history.back(); else {setPlayer(null);setPage(playerBackPage||"home");window.scrollTo({top:0,behavior:"auto"});} };
