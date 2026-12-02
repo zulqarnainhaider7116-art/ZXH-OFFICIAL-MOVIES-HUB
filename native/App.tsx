@@ -90,6 +90,33 @@ function HomeScreen({navigation}:any){
  </Screen>;
 }
 
+
+const shortDramaArray=(payload:any):any[]=>{
+ const seen=new Set<any>();
+ const walk=(value:any,depth=0):any[]|null=>{
+  if(!value||depth>5||typeof value!=="object"||seen.has(value))return null;
+  seen.add(value);
+  if(Array.isArray(value)){
+   if(value.length&&value.some((v:any)=>v&&typeof v==="object"&&["title","name","bookName","seriesName","dramaName","episode","ep"].some(k=>v[k]!==undefined)))return value;
+   for(const child of value.slice(0,8)){const found=walk(child,depth+1);if(found)return found;}
+   return value.length?value:null;
+  }
+  for(const key of ["data","result","list","items","dramas","videos","books","records","episodes","content"]){if(value[key]!==undefined){const found=walk(value[key],depth+1);if(found)return found;}}
+  for(const child of Object.values(value)){const found=walk(child,depth+1);if(found)return found;}
+  return null;
+ };
+ return walk(payload)||[];
+};
+const shortDramaItem=(raw:any)=>({
+ ...raw,
+ id:String(raw?.id??raw?.bookId??raw?.book_id??raw?.seriesId??raw?.series_id??raw?.dramaId??raw?.drama_id??raw?.shortPlayId??raw?.videoId??""),
+ title:String(raw?.title??raw?.name??raw?.bookName??raw?.book_name??raw?.seriesName??raw?.dramaName??raw?.shortPlayName??"Untitled drama"),
+ poster:String(raw?.poster??raw?.cover??raw?.coverUrl??raw?.cover_url??raw?.image??raw?.imageUrl??raw?.thumb??raw?.verticalCover??""),
+ synopsis:String(raw?.synopsis??raw?.description??raw?.intro??raw?.desc??""),
+ episodeCount:Number(raw?.episode_count??raw?.episodeCount??raw?.totalEpisodes??raw?.total_episodes??raw?.chapterCount??0)||0
+});
+const shortDramaEpisodeUrl=(raw:any)=>{const url=String(raw?.url??raw?.playUrl??raw?.play_url??raw?.videoUrl??raw?.video_url??raw?.src??raw?.m3u8??"");return /^https:\/\//i.test(url)?url:"";};
+
 function ShortDramaScreen({navigation}:any){
  const [items,setItems]=useState<any[]>([]);const [mode,setMode]=useState("popular");const [search,setSearch]=useState("");const [loading,setLoading]=useState(true);const [error,setError]=useState("");const [selected,setSelected]=useState<any>(null);const [episodes,setEpisodes]=useState<any[]>([]);const [episodesLoading,setEpisodesLoading]=useState(false);
  const load=async(nextMode=mode,q="")=>{setLoading(true);setError("");try{const params=new URLSearchParams({op:q?"search":nextMode,lang:"en",page:"1",pageSize:"24"});if(q)params.set("q",q);const response=await fetch(API+"/api/shortdrama?"+params.toString());const payload=await response.json().catch(()=>({}));if(!response.ok||payload.success===false)throw new Error(payload.error?.message||payload.message||payload.error||"Short Drama service is not configured.");const list=shortDramaArray(payload).map(shortDramaItem).filter(x=>x.id&&x.title);setItems(list);}catch(e:any){setError(e.message||"Unable to load Short Drama.");setItems([]);}finally{setLoading(false)}};
