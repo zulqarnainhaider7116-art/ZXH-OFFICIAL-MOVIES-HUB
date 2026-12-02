@@ -38,7 +38,6 @@
       "@kesha-antonov/react-native-background-downloader"
     ],
     "extra": {
-      "apiBaseUrl": "https://zxh-official-movies-hub.vercel.app",
       "appName": "XURVYNA",
       "developer": "ZULQARNAIN X HAIDER"
     }
