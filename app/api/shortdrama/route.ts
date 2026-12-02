@@ -52,7 +52,7 @@ export async function GET(request: NextRequest) {
     return json(400, { success: false, error: "Unsupported ShortMax operation." });
   }
 
-  const url = new URL(path, API_ORIGIN);
+  const url = new URL(API_ORIGIN + path);
   upstream.forEach((value, key) => url.searchParams.set(key, value));
   const cacheSeconds = op === "search" ? 30 : op === "detail" || op === "episodes" ? 180 : 60;
 
@@ -62,9 +62,15 @@ export async function GET(request: NextRequest) {
       next: { revalidate: cacheSeconds },
       signal: AbortSignal.timeout(18000),
     });
-    const payload = await response.json().catch(() => null);
-    if (!payload || typeof payload !== "object") {
-      return json(502, { success: false, error: "APIShort returned an invalid JSON response." });
+    const rawBody = await response.text();
+    let payload = null;
+    try { payload = JSON.parse(rawBody); } catch { /* upstream returned HTML or plain text */ }
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+      const contentType = response.headers.get("content-type") || "unknown content type";
+      return json(502, {
+        success: false,
+        error: `APIShort returned a non-JSON response (HTTP ${response.status}, ${contentType}).`,
+      });
     }
     const headers = new Headers();
     headers.set("Cache-Control", "s-maxage=" + cacheSeconds + ", stale-while-revalidate=" + cacheSeconds * 2);
