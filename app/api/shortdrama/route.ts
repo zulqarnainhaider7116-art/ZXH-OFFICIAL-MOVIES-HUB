@@ -62,28 +62,39 @@ export async function GET(request: NextRequest) {
   if (op !== "languages") upstream.forEach((value, key) => url.searchParams.set(key, value));
   const cacheSeconds = op === "play" ? 15 : op === "detail" || op === "episodes" ? 120 : op === "search" ? 30 : 60;
 
-  try {
-    const response = await fetch(url, {
-      headers: { "X-API-Key": apiKey, Accept: "application/json" },
-      next: { revalidate: cacheSeconds },
-      signal: AbortSignal.timeout(18000),
-    });
-    const rawBody = await response.text();
-    let payload: unknown = null;
-    try { payload = JSON.parse(rawBody); } catch { /* upstream returned HTML or plain text */ }
-    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
-      const contentType = response.headers.get("content-type") || "unknown content type";
-      return json(502, { success: false, error: `APIShort returned a non-JSON response (HTTP ${response.status}, ${contentType}).` });
+  let lastError = "Network request failed";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await fetch(url, {
+        headers: { "X-API-Key": apiKey, Accept: "application/json" },
+        cache: "no-store",
+        signal: AbortSignal.timeout(25000),
+      });
+      const rawBody = await response.text();
+      let payload: unknown = null;
+      try { payload = JSON.parse(rawBody); } catch { /* upstream returned HTML or plain text */ }
+      if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+        const contentType = response.headers.get("content-type") || "unknown content type";
+        return json(502, { success: false, error: `APIShort returned non-JSON data (HTTP ${response.status}, ${contentType}).` });
+      }
+      const headers = new Headers();
+      headers.set("Cache-Control", "s-maxage=" + cacheSeconds + ", stale-while-revalidate=" + cacheSeconds * 2);
+      headers.set("X-Content-Type-Options", "nosniff");
+      for (const name of ["retry-after", "x-ratelimit-remaining", "x-ratelimit-reset"]) {
+        const value = response.headers.get(name);
+        if (value) headers.set(name, value);
+      }
+      if (!response.ok) {
+        const body = payload as Record<string, unknown>;
+        const detail = body.message || body.error || `HTTP ${response.status}`;
+        return NextResponse.json({ success: false, error: `APIShort ${response.status}: ${String(detail).slice(0, 240)}` }, { status: response.status, headers });
+      }
+      return NextResponse.json(payload, { status: response.status, headers });
+    } catch (error) {
+      lastError = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+      if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 700));
     }
-    const headers = new Headers();
-    headers.set("Cache-Control", "s-maxage=" + cacheSeconds + ", stale-while-revalidate=" + cacheSeconds * 2);
-    headers.set("X-Content-Type-Options", "nosniff");
-    for (const name of ["retry-after", "x-ratelimit-remaining", "x-ratelimit-reset"]) {
-      const value = response.headers.get(name);
-      if (value) headers.set(name, value);
-    }
-    return NextResponse.json(payload, { status: response.status, headers });
-  } catch {
-    return json(502, { success: false, error: "Could not connect to APIShort. Try again later." });
   }
+  return json(502, { success: false, error: `APIShort connection failed after retry (${lastError}). Check APIShort availability and the server network.` });
+}
 }
