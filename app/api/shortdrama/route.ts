@@ -54,11 +54,6 @@ export async function GET(request: NextRequest) {
     return json(400, { success: false, error: "Unsupported StarShort operation." });
   }
 
-  upstream.forEach((value, key) => {
-    if (key !== "locale" || op !== "languages") {
-      if (["p", "limit", "locale"].includes(key)) return;
-    }
-  });
   const url = new URL(API_ORIGIN + path);
   if (op !== "languages") upstream.forEach((value, key) => url.searchParams.set(key, value));
   const cacheSeconds = op === "play" ? 15 : op === "detail" || op === "episodes" ? 120 : 60;
