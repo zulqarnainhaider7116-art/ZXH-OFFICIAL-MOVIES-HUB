@@ -15,7 +15,7 @@ XURVYNA is a white-label OTT software project with a Next.js web application and
 | Live TV | HLS/native playback path | Requires authorized channel URLs and device testing |
 | Multi-server playback | Configured external embed providers | Provider availability is not guaranteed |
 | Downloads | Browser link queue + native background transfer engine | Only validated direct HTTPS media URLs are accepted |
-| Short Drama | APIShort adapter planned | Requires buyer-owned APIShort key and verified response schema |
+| Short Drama | APIShort ShortMax catalog, search, detail and episode proxy | Requires buyer-owned API key; playback depends on returned media URLs |
 | Android | Expo/React Native standalone APK workflow | Build artifact and real-device acceptance test required |
 
 ## Technology
