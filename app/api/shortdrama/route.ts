@@ -97,4 +97,3 @@ export async function GET(request: NextRequest) {
   }
   return json(502, { success: false, error: `APIShort connection failed after retry (${lastError}). Check APIShort availability and the server network.` });
 }
-}
