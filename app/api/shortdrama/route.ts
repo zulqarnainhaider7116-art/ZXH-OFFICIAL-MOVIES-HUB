@@ -40,6 +40,10 @@ export async function GET(request: NextRequest) {
     upstream.set("limit", String(pageSize));
   } else if (op === "categories") {
     path = "/categories";
+  } else if (op === "search") {
+    const keyword=(params.get("q")||"").trim().slice(0,100);
+    if(keyword.length<2)return json(400,{success:false,error:"Search requires at least two characters."});
+    path="/search";upstream.set("keyword",keyword);
   } else if (op === "detail" || op === "episodes" || op === "play") {
     const id = (params.get("id") || "").trim();
     if (!/^[A-Za-z0-9_-]{1,100}$/.test(id)) return json(400, { success: false, error: "A valid StarShort show ID is required." });
@@ -56,7 +60,7 @@ export async function GET(request: NextRequest) {
 
   const url = new URL(API_ORIGIN + path);
   if (op !== "languages") upstream.forEach((value, key) => url.searchParams.set(key, value));
-  const cacheSeconds = op === "play" ? 15 : op === "detail" || op === "episodes" ? 120 : 60;
+  const cacheSeconds = op === "play" ? 15 : op === "detail" || op === "episodes" ? 120 : op === "search" ? 30 : 60;
 
   try {
     const response = await fetch(url, {
