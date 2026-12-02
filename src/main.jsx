@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 const LiveTV = React.lazy(() => import("./LiveTV.jsx"));
 const ShortDrama = React.lazy(() => import("./ShortDrama.jsx"));
+const ShortDramaPlayer = React.lazy(() => import("./ShortDrama.jsx").then(module => ({default:module.ShortDramaPlayer})));
 import TmdbUniverse from "./TmdbUniverse.jsx";
 
 const IMG_BASE = "https://image.tmdb.org/t/p";
@@ -36,7 +37,7 @@ const genreLabelOf = item => {
 };
 
 const navItems = [
-  ["Home", Home, "home"], ["Movies", Film, "movie"], ["Series", Tv, "tv"], ["Short Drama", Clapperboard, "shortdrama"],
+  ["Home", Home, "home"], ["Movies", Film, "movie"], ["Series", Tv, "tv"],
   ["Live TV", Radio, "live"], ["Downloads", Download, "downloads"], ["My List", Heart, "list"], ["History", Clock3, "history"]
 ];
 
@@ -80,6 +81,9 @@ function App(){
   const [searchTotalPages,setSearchTotalPages] = useState(1);
   const [searchMoreLoading,setSearchMoreLoading] = useState(false);
   const [searchLoading,setSearchLoading] = useState(false);
+  const [shortDramaSearchResults,setShortDramaSearchResults] = useState([]);
+  const [shortDramaSearchLoading,setShortDramaSearchLoading] = useState(false);
+  const [shortDramaCollectionItems,setShortDramaCollectionItems] = useState([]);
   const [youtubeSearchResults,setYoutubeSearchResults] = useState([]);
   const [youtubeSearchError,setYoutubeSearchError] = useState("");
   const [youtubeSearchLoading,setYoutubeSearchLoading] = useState(false);
@@ -315,6 +319,7 @@ function App(){
   const chooseCategory=async(key,label)=>{
     setMobileOpen(false);
     if(key==="live"){setActiveCategory(key);go("live");return;}
+    if(key==="shortdrama"){window.history.pushState({zxhPage:"category"},"","#category");setActiveCategory(key);setPage("category");setPlayer(null);setCategoryData({});setCategoryLoading(false);setCategoryError("");window.scrollTo({top:0,behavior:"auto"});return;}
     if(key==="midnight"){
       window.history.pushState({zxhPage:"category"},"","#category");
       setActiveCategory(key);setPage("category");setPlayer(null);
@@ -357,6 +362,7 @@ function App(){
   };
 
   const openPlayer = entry => { setPlayerBackPage(page === "player" ? playerBackPage : page); window.history.pushState({zxhPage:"player"},"","#player"); setPlayer(entry); setSelected(null); setPage("player"); window.scrollTo({top:0,behavior:"auto"}); };
+  const openShortDramaCollection = items => {setShortDramaCollectionItems(items);window.history.pushState({zxhPage:"shortdrama-collection"},"","#shortdrama-collection");setPage("shortdrama-collection");setPlayer(null);window.scrollTo({top:0,behavior:"auto"});};
   const closePlayer = () => { if(window.history.state?.zxhPage==="player") window.history.back(); else {setPlayer(null);setPage(playerBackPage||"home");window.scrollTo({top:0,behavior:"auto"});} };
 
   const openDetails=async(item)=>{
@@ -410,7 +416,7 @@ function App(){
         const tv=[tvPath,{...extra,with_original_language:code,sort_by:"popularity.desc"}];
         return {label,requests:seriesOnly&&!movieOnly?[tv]:movieOnly?[movie]:[movie,tv]};
       };
-      if(/\b(short\s*tv|short\s*drama|mini\s*drama)\b/.test(normalized)){go("shortdrama");return;}
+      
       if(/\b(korean|korea|k\s*drama|kdrama|k-drama)\b/.test(normalized))return pair("Korean","ko");
       if(/\b(hollywood|american)\b/.test(normalized))return pair("Hollywood","en","/discover/movie","/discover/tv",{region:"US",with_origin_country:"US"});
       if(/\b(bollywood|hindi)\b/.test(normalized))return pair("Hindi","hi","/discover/movie","/discover/tv",{region:"IN"});
@@ -438,6 +444,8 @@ function App(){
     if(page!=="search")window.history.pushState({zxhPage:"search"},"","#search");
     setSearch(q);setPage("search");setQuery(q);setSearchFilter("all");setSearchGenre("all");setSearchSort("relevance");
     setSearchPage(1);setSearchTotalPages(1);setSearchLoading(true);setError("");
+    setShortDramaSearchResults([]);setShortDramaSearchLoading(true);
+    fetch("/api/shortdrama?op=search&q="+encodeURIComponent(q)+"&lang=en",{cache:"no-store"}).then(async response=>{const payload=await response.json().catch(()=>({}));if(!response.ok||payload.success===false)throw new Error(payload.error||"Short Drama search unavailable");const unwrap=value=>{if(Array.isArray(value))return value;if(value&&typeof value==="object"){for(const key of ["data","result","list","items","shows","dramas","records","content"])if(value[key]!==undefined){const found=unwrap(value[key]);if(found.length)return found;}}return [];};return unwrap(payload).map(item=>({...item,id:String(item.id||item.showId||item.show_id||item.contentId||item.bookId||item.code||""),title:item.title||item.name||item.showName||item.bookName||"Untitled drama",poster:item.poster||item.cover||item.coverUrl||item.image||item.thumb||item.thumbnail||""})).filter(item=>item.id&&item.title);}).then(items=>setShortDramaSearchResults(items)).catch(()=>setShortDramaSearchResults([])).finally(()=>setShortDramaSearchLoading(false));
     setRows(current=>({...current,"Search Results":[]}));setYoutubeSearchLoading(true);setYoutubeSearchError("");
     setYoutubeSearchResults([]);setYoutubeRelatedMusicResults([]);setYoutubeRelatedVideoResults([]);
     window.scrollTo({top:0,behavior:"auto"});
@@ -582,7 +590,7 @@ function App(){
   };
 
   const sectionData = useMemo(()=>{
-    if(page==="ranking"||page==="shortdrama") return {};
+    if(page==="ranking"||page==="shortdrama"||page==="shortdrama-collection") return {};
     if(page==="list") return {"My List":watchlist};
     if(page==="history") return {"Continue Exploring":history};
     if(page==="movie") return {"Trending Movies":rows["Trending Movies"]||[],"Popular Movies":rows["Popular Movies"]||[],"Top Rated":rows["Top Rated"]||[],"Now Playing":rows["Now Playing"]||[]};
@@ -613,10 +621,11 @@ function App(){
     {loading && !hero && page!=="home" && page!=="downloads" ? <div className="loading-screen" role="status" aria-live="polite"><div className="loading-mark"><span className="brand-mark">Z</span><span className="loading-progress"><i/></span></div><strong>ZXH OFFICIAL</strong><span>Preparing your cinema experience…</span></div> :
       <>
         {loading && !hero && page==="home" && <section className="hero hero-loading" aria-label="Featured titles loading"><div className="hero-shade"/><div className="hero-content"><span className="eyebrow">MOVIBOX · HOME</span><h1>Discover your next story</h1><p>Loading featured movies and series…</p><div className="hero-actions"><span className="hero-skeleton-pill"/><span className="hero-skeleton-pill"/></div></div></section>}
-        {page==="player" && player ? <PlayerScreen entry={player} onBack={closePlayer} openDetails={openDetails}/> : page==="live" ? <><Suspense fallback={<div className="loading-screen live-route-loading" role="status" aria-live="polite"><div className="loading-mark"><span className="brand-mark">Z</span><span className="loading-progress"><i/></span></div><strong>ZXH OFFICIAL</strong><span>Opening Live TV…</span></div>}><LiveTV/></Suspense></> : <>
+        {page==="player" && player ? (player.source==="shortdrama" ? <Suspense fallback={<div className="country-loading">Opening Short Drama Player…</div>}><ShortDramaPlayer entry={player} onBack={closePlayer}/></Suspense> : <PlayerScreen entry={player} onBack={closePlayer} openDetails={openDetails}/>) : page==="live" ? <><Suspense fallback={<div className="loading-screen live-route-loading" role="status" aria-live="polite"><div className="loading-mark"><span className="brand-mark">Z</span><span className="loading-progress"><i/></span></div><strong>ZXH OFFICIAL</strong><span>Opening Live TV…</span></div>}><LiveTV/></Suspense></> : <>
         {(page==="home"||page==="movie"||page==="tv"||page==="category") && (page==="home"?hero:page==="movie"?movieHero:page==="tv"?seriesHero:Object.values(categoryData).flat().find(x=>x?.backdrop_path)) && <Hero item={page==="home"?hero:page==="movie"?movieHero:page==="tv"?seriesHero:Object.values(categoryData).flat().find(x=>x?.backdrop_path)} openDetails={openDetails} openTrailer={openHeroTrailer} toggleWatch={toggleWatch} saved={isSaved((page==="home"?hero:page==="movie"?movieHero:page==="tv"?seriesHero:Object.values(categoryData).flat().find(x=>x?.backdrop_path)).id)}/>}
         <main className={["home","movie","tv"].includes(page) ? "content home-content":"content"}>
-          {page==="shortdrama" && <Suspense fallback={<div className="country-loading">Opening Short Drama…</div>}><ShortDrama/></Suspense>}
+          {page==="shortdrama" && <Suspense fallback={<div className="country-loading">Opening Short Drama…</div>}><ShortDrama onPlay={openPlayer}/></Suspense>}
+          {page==="shortdrama-collection" && <Suspense fallback={<div className="country-loading">Opening Short Drama collection…</div>}><ShortDrama initialItems={shortDramaCollectionItems} onPlay={openPlayer} onBack={()=>window.history.back()}/></Suspense>}
           {page==="downloads" && <DownloadsScreen onBrowse={()=>go("search")} recommendations={rows["Trending This Week"]||[]} openDetails={openDetails}/>}
           {page==="home" && <RankingModule api={api} openDetails={openDetails} onAll={(tab,items)=>openAllCollection("Ranking",items,tab)}/> }
           {page==="search" && (query ? <><div className="page-head search-results-head"><div><span className="eyebrow">MOVIEBOX · EXPLORE</span><h1>Filter, Explore and Search</h1><p>Results for “{query}” · {(rows["Search Results"]||[]).length} titles</p></div><button className="glass-btn" onClick={()=>go("home")}><ArrowLeft size={16}/> Home</button></div><div className="search-filter-bar" role="group" aria-label="Content type"><button type="button" className={searchFilter==="all"?"active":""} onClick={()=>setSearchFilter("all")}>All <span>{(rows["Search Results"]||[]).length}</span></button><button type="button" className={searchFilter==="movie"?"active":""} onClick={()=>setSearchFilter("movie")}>Movie <span>{(rows["Search Results"]||[]).filter(x=>x.media_type==="movie").length}</span></button><button type="button" className={searchFilter==="tv"?"active":""} onClick={()=>setSearchFilter("tv")}>Series <span>{(rows["Search Results"]||[]).filter(x=>x.media_type==="tv").length}</span></button><button type="button" className={searchFilter==="anime"?"active":""} onClick={()=>setSearchFilter("anime")}>Anime <span>{(rows["Search Results"]||[]).filter(x=>(x.genre_ids||[]).includes(16)).length}</span></button></div><div className="search-genre-bar" role="group" aria-label="Genre filters"><span>GENRE</span>{[["all","All"],["28","Action"],["35","Comedy"],["18","Drama"],["99","Documentary"],["27","Horror"],["53","Thriller"]].map(([id,label])=><button type="button" key={id} className={searchGenre===id?"active":""} onClick={()=>setSearchGenre(id)}>{label}</button>)}</div><div className="search-sort-bar" role="group" aria-label="Sort results"><button type="button" className={searchSort==="relevance"?"active":""} onClick={()=>setSearchSort("relevance")}>Best match</button><button type="button" className={searchSort==="popular"?"active":""} onClick={()=>setSearchSort("popular")}>For you</button><button type="button" className={searchSort==="latest"?"active":""} onClick={()=>setSearchSort("latest")}>Latest</button><button type="button" className={searchSort==="rating"?"active":""} onClick={()=>setSearchSort("rating")}>Rating</button></div></> : <SearchLanding recent={recentSearches} clearRecent={()=>{setRecentSearches([]);localStorage.removeItem("zxh-recent-searches");}} setSearch={setSearch} searchNow={term=>doSearch(null,term)} browseRows={rows} exploreVideos={youtubeExploreVideos} exploreLoading={youtubeExploreLoading} exploreError={youtubeExploreError} browseLoading={loading} focusShelf={browseFocus} openDetails={openDetails} openPlayer={openPlayer} onCollection={openAllCollection}/> )}
@@ -626,13 +635,14 @@ function App(){
           {page==="ranking"&&allCollection.loading&&<p className="country-loading">Loading all available titles…</p>}
           {page==="ranking"&&allCollection.error&&<p className="zxh-status-error">{allCollection.error}</p>}
           {page==="ranking"&&!allCollection.error&&(allCollection.title.startsWith("Search:")?<SearchCollectionPage title={allCollection.title} items={allCollection.items} openDetails={openDetails} onBack={()=>window.history.back()}/>:<div className="all-ranking-page"><AllCollectionGrid items={allCollection.items} openDetails={openDetails}/>{allCollection.page<allCollection.totalPages&&<button type="button" className="all-ranking-load-more" onClick={loadMoreAllCollection} disabled={allCollection.loading}>{allCollection.loading?"Loading…":"LOAD MORE TITLES"}</button>}</div>)}
-          {page==="category" && <div className="page-head category-page-head"><div><span className="eyebrow">ZXH COLLECTION</span><h1>{categoryLabels[activeCategory]||"Trending"}</h1><p>{activeCategory==="midnight"?"Explore late-night movies and TV-MA series, with each title listed only once.":activeCategory==="series"?"Discover trending TV shows, web series, popular seasons and top-rated series.":"Explore separate trending, popular and top-rated picks in this collection."}</p></div></div>}
-          {page==="category"&&categoryLoading&&<p className="country-loading">Building your {categoryLabels[activeCategory]||"category"} collection…</p>}
-          {page==="category"&&categoryError&&<p className="zxh-status-error">{categoryError}</p>}
+          {page==="category" && <div className="page-head category-page-head"><div><span className="eyebrow">ZXH COLLECTION</span><h1>{categoryLabels[activeCategory]||"Trending"}</h1><p>{activeCategory==="shortdrama"?"Discover vertical short dramas, episode collections and quick stories.":activeCategory==="midnight"?"Explore late-night movies and TV-MA series, with each title listed only once.":activeCategory==="series"?"Discover trending TV shows, web series, popular seasons and top-rated series.":"Explore separate trending, popular and top-rated picks in this collection."}</p></div></div>}
+          {page==="category"&&activeCategory==="shortdrama"&&<Suspense fallback={<div className="country-loading">Loading Short Drama collection…</div>}><ShortDrama onPlay={openPlayer}/></Suspense>}
+          {page==="category"&&activeCategory!=="shortdrama"&&categoryLoading&&<p className="country-loading">Building your {categoryLabels[activeCategory]||"category"} collection…</p>}
+          {page==="category"&&activeCategory!=="shortdrama"&&categoryError&&<p className="zxh-status-error">{categoryError}</p>}
           {page==="country" && <div className="page-head category-page-head"><div><span className="eyebrow">COUNTRY COLLECTION</span><h1>{countryOptions.find(x=>x[0]===countryCode)?.[1]||countryCode}</h1><p>Movies, genres, anime and television from your selected country.</p></div></div>}
           {page==="country"&&countryLoading&&<p className="country-loading">Loading country collections…</p>}
           {page==="country"&&countryError&&<p className="zxh-status-error">{countryError}</p>}
-          {page==="search"&&query&&<>{searchLoading&&!(rows["Search Results"]||[]).length?<div className="search-status" role="status" aria-live="polite">Searching movies and series…</div>:null}{matchedCollectionTitle&&!searchLoading&&matchedCollectionItems.length>0&&<button type="button" className="search-query-collection-card" onClick={()=>openAllCollection("Search: "+matchedCollectionTitle,matchedCollectionItems)}><span className="search-query-collection-poster"><img src={img(matchedCollectionItems[0]?.poster_path,"w342")} alt="" loading="lazy"/></span><span><strong>{matchedCollectionTitle}</strong><small>{matchedCollectionItems.length} titles · Open collection</small></span><ChevronRight size={20}/></button>}<div className="search-results-grid">{visibleSearchResults.map((item,index)=><MovieCard key={item.media_type+"-"+item.id+"-"+index} item={item} index={index} openDetails={openDetails}/>)}</div>{!searchLoading&&error&&<div className="search-status search-error" role="alert">{error}</div>}{!searchLoading&&!error&&!visibleSearchResults.length&&<div className="search-status" role="status">No movie or series results found for “{query}”. Try another title.</div>}{searchPage<searchTotalPages&&<button type="button" className="search-load-more" onClick={loadMoreSearch} disabled={searchMoreLoading}>{searchMoreLoading?"Loading more…":"LOAD MORE RESULTS"} <ChevronRight size={16}/></button>}</>}
+          {page==="search"&&query&&<>{(searchLoading||shortDramaSearchLoading)&&!(rows["Search Results"]||[]).length&&!shortDramaSearchResults.length?<div className="search-status" role="status" aria-live="polite">Searching movies, series & short dramas…</div>:null}{!shortDramaSearchLoading&&shortDramaSearchResults.length>0&&<button type="button" className="search-query-collection-card short-drama-search-card" onClick={()=>openShortDramaCollection(shortDramaSearchResults)}><span className="search-query-collection-poster"><img src={shortDramaSearchResults[0]?.poster||""} alt="" loading="lazy"/></span><span><strong>Short Drama Collection</strong><small>{shortDramaSearchResults.length} matching dramas · Open collection</small></span><ChevronRight size={20}/></button>}{matchedCollectionTitle&&!searchLoading&&matchedCollectionItems.length>0&&<button type="button" className="search-query-collection-card" onClick={()=>openAllCollection("Search: "+matchedCollectionTitle,matchedCollectionItems)}><span className="search-query-collection-poster"><img src={img(matchedCollectionItems[0]?.poster_path,"w342")} alt="" loading="lazy"/></span><span><strong>{matchedCollectionTitle}</strong><small>{matchedCollectionItems.length} titles · Open collection</small></span><ChevronRight size={20}/></button>}<div className="search-results-grid">{visibleSearchResults.map((item,index)=><MovieCard key={item.media_type+"-"+item.id+"-"+index} item={item} index={index} openDetails={openDetails}/>)}</div>{!searchLoading&&error&&<div className="search-status search-error" role="alert">{error}</div>}{!searchLoading&&!error&&!visibleSearchResults.length&&<div className="search-status" role="status">No movie or series results found for “{query}”. Try another title or open the Short Drama collection above.</div>}{searchPage<searchTotalPages&&<button type="button" className="search-load-more" onClick={loadMoreSearch} disabled={searchMoreLoading}>{searchMoreLoading?"Loading more…":"LOAD MORE RESULTS"} <ChevronRight size={16}/></button>}</>}
           {page!=="downloads"&&page!=="search"&&page!=="ranking"&&Object.entries(sectionData).map(([name,items])=><MovieRow key={name} title={name} items={items} openDetails={openDetails} ranking onAll={(title,items)=>openAllCollection(title,items)}/>) }
           {page==="home" && <TmdbUniverse api={api} setRows={setRows} openDetails={openDetails} MovieRow={MovieRow} onAll={(title,items)=>openAllCollection(title,items)}/>}
           {page==="search"&&query&&<YouTubeSearchRow title="YouTube Videos" items={youtubeSearchResults} loading={youtubeSearchLoading} error={youtubeSearchError} openPlayer={openPlayer}/>}
@@ -686,10 +696,10 @@ function SearchLanding({recent,clearRecent,setSearch,searchNow,browseRows,explor
     </div>
     {recent.length>0&&<div className="search-chip-section recent-searches"><div className="search-chip-heading"><h2>Recent Searches</h2><button type="button" onClick={clearRecent}>Clear <X size={14}/></button></div><div className="search-chips">{recent.map((term,index)=><button type="button" key={term+index} onClick={()=>pick(term)}>{term}</button>)}</div></div>}
     <div className="search-category-tabs moviebox-tabs" role="tablist" aria-label="Explore categories">
-      {["Movie","Series","Short Drama","Music","Community"].map((name,index)=><button type="button" role="tab" aria-selected={activeTab===name} className={activeTab===name?"active":""} key={name} onClick={()=>setActiveTab(name)}>{index===0?"♟ ": ""}{name}</button>)}
+      {["Movie","Series","Music","Community"].map((name,index)=><button type="button" role="tab" aria-selected={activeTab===name} className={activeTab===name?"active":""} key={name} onClick={()=>setActiveTab(name)}>{index===0?"♟ ": ""}{name}</button>)}
     </div>
     {browseLoading&&!trending.length?<div className="search-status">Loading ranked titles…</div>:null}
-    {activeTab==="Short Drama"?<Suspense fallback={<div className="search-status">Loading Short Drama…</div>}><ShortDrama/></Suspense>:activeTab==="Movie"||activeTab==="Series" ?(
+    {activeTab==="Movie"||activeTab==="Series" ?(
       <section className="moviebox-ranking-list">
         {activeItems.slice(0,10).map((item,index)=><button type="button" className="moviebox-rank-item" key={item.id+"-"+index} onClick={()=>openDetails(item)}>
           <span className="moviebox-rank-poster"><img src={img(item.poster_path,"w342")} alt={titleOf(item)} loading="lazy"/><b className={"moviebox-rank-number rank-"+(index+1)}>{index+1}</b><small className="moviebox-lang-tag">{item.original_language==="hi"?"Hindi":item.original_language==="pa"?"Punjabi":(item.original_language||"").toUpperCase()}</small></span>
@@ -721,7 +731,7 @@ function YouTubeSearchRow({items,loading,error,openPlayer,title="YouTube Search 
     </button>)}</div>}
   </section>;
 }
-const categoryItems=[["Trending","trending"],["Movies","movies"],["Series","series"],["Midnight","midnight"],["Anime","anime"],["Bollywood","bollywood"],["Hollywood","hollywood"],["Pakistani","pakistani"],["Korean","korean"],["Turkish","turkish"],["Action","action"],["Comedy","comedy"],["Horror","horror"],["Live TV","live"]];
+const categoryItems=[["Trending","trending"],["Movies","movies"],["Series","series"],["Short Drama","shortdrama"],["Midnight","midnight"],["Anime","anime"],["Bollywood","bollywood"],["Hollywood","hollywood"],["Pakistani","pakistani"],["Korean","korean"],["Turkish","turkish"],["Action","action"],["Comedy","comedy"],["Horror","horror"],["Live TV","live"]];
 const categoryLabels=Object.fromEntries(categoryItems.map(([label,key])=>[key,label]));
 function Header({search,setSearch,submit,openSearch,open,setOpen,go,page,activeCategory,chooseCategory,theme,toggleTheme,countryCode,countryOptions,loadCountry}){
   return <header className="header glass">
