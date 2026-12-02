@@ -57,6 +57,7 @@ jobs:
         working-directory: native
         env:
           CI: "1"
+          EXPO_PUBLIC_API_BASE_URL: ${{ vars.EXPO_PUBLIC_API_BASE_URL || 'https://zxh-official-movies-hub.vercel.app' }}
         run: npx expo prebuild --platform android --non-interactive
       - name: Build standalone release APK (bundles JavaScript; no Metro required)
         working-directory: native/android
