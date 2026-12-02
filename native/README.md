@@ -35,7 +35,7 @@ The workflow targets Android SDK 36 and Java 17. It bundles the JavaScript into 
 
 ## Runtime configuration
 
-The native app currently calls the production web API base URL configured in `App.tsx`. Before a buyer handover, confirm whether the buyer needs a separate deployment URL and update this configuration for their licensed deployment.
+The native app reads `EXPO_PUBLIC_API_BASE_URL` at build time. Set this GitHub Actions repository variable to the buyer deployment URL before building. If unset, the workflow defaults to the original XURVYNA production API. This value is public configuration, not a secret.
 
 ## Real-device acceptance tests
 
