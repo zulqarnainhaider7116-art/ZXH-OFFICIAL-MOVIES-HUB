@@ -35,13 +35,30 @@ export function ShortDramaPlayer({entry,onBack}){
  const video=useRef(null),hls=useRef(null),stage=useRef(null),episodes=entry.episodes||[],start=Math.max(0,episodes.findIndex(x=>Number(x.number)===Number(entry.episodeNumber)));
  const [index,setIndex]=useState(start),[url,setUrl]=useState(entry.streamUrl||""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[show,setShow]=useState(false);
  const current=episodes[index]||{number:index+1};
- const deep=v=>{if(!v||typeof v!=="object")return"";const u=epUrl(v);if(/^https:\/\//i.test(u))return u;for(const c of Object.values(v)){const z=deep(c);if(z)return z;}return"";};
- const choose=useCallback(async n=>{const ep=episodes[n];if(!ep)return;setIndex(n);setBusy(true);setError("");try{const d=await api({op:"play",id:entry.showId,episode:String(ep.number||n+1),lang:"en"});const u=deep(d)||ep.url;if(!/^https:\/\//i.test(u))throw Error("Playback URL unavailable.");setUrl(u);setShow(false);}catch(e){setError(e.message);}finally{setBusy(false);}},[episodes,entry.showId]);
+ const deep=v=>{if(!v||typeof v!=="object")return"";const u=epUrl(v);if(/^https?:\/\//i.test(u))return u;for(const c of Object.values(v)){const z=deep(c);if(z)return z;}return"";};
+ const choose=useCallback(async n=>{const ep=episodes[n];if(!ep)return;setIndex(n);setBusy(true);setError("");try{const d=await api({op:"play",id:entry.showId,episode:String(ep.number||n+1),lang:"en"});const u=deep(d)||ep.url;if(!/^https?:\/\//i.test(u))throw Error("Playback source is not available for this episode.");setUrl(u);setShow(false);}catch(e){setError(e.message||"Episode could not be played.");}finally{setBusy(false);}},[episodes,entry.showId]);
  useEffect(()=>{if(!url&&episodes.length)choose(start);},[]);
  useEffect(()=>{const v=video.current;if(!v||!url)return;hls.current?.destroy();if(/\.m3u8(?:$|\?)/i.test(url)&&Hls.isSupported()){const h=new Hls();hls.current=h;h.loadSource(url);h.attachMedia(v);h.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(()=>{}));}else{v.src=url;v.play().catch(()=>{});}return()=>{hls.current?.destroy();hls.current=null;v.removeAttribute("src");v.load();};},[url]);
  useEffect(()=>()=>hls.current?.destroy(),[]);
  const full=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await stage.current?.requestFullscreen?.();}catch{}};
- return <main className="sd-player"><div className="sd-player-stage" ref={stage}><video ref={video} playsInline autoPlay controls poster={entry.poster||undefined}/><div className="sd-player-top"><button onClick={onBack}><ArrowLeft/></button><span>EP{String(current.number).padStart(2,"0")}</span><button onClick={full}>⛶</button></div><div className="sd-player-bottom"><strong>{entry.title}</strong><div><span>EP{current.number} / EP{episodes.length}</span><button onClick={()=>setShow(v=>!v)}>Episodes <ChevronDown size={15}/></button></div></div>{busy&&<div className="sd-player-busy"><LoaderCircle className="sd-spin"/></div>}{error&&<div className="sd-player-error">{error}</div>}</div>
- {show&&<div className="sd-episode-drawer"><div className="sd-drawer-poster"><img src={entry.poster||""} alt=""/><strong>{entry.title}</strong><button onClick={()=>setShow(false)}><X/></button></div><div className="sd-episode-numbers">{episodes.map((ep,i)=><button key={ep.id||ep.number||i} className={i===index?"active":""} onClick={()=>choose(i)}>{ep.number||i+1}</button>)}</div></div>}
- {!show&&<div className="sd-player-compact-controls"><button disabled={!index} onClick={()=>choose(index-1)}>Previous</button><button onClick={()=>setShow(true)}>EP{current.number} <ChevronDown size={15}/></button><button disabled={index===episodes.length-1} onClick={()=>choose(index+1)}>Next <ChevronRight size={17}/></button></div>}</main>;
+ return <main className="sd-player">
+  <div className="sd-player-stage" ref={stage}>
+   <video ref={video} playsInline autoPlay controls poster={entry.poster||undefined}/>
+   <div className="sd-player-top"><button onClick={onBack}><ArrowLeft/></button><span>EP{String(current.number).padStart(2,"0")}</span><button onClick={full}>⛶</button></div>
+   <div className="sd-player-bottom">
+    <div className="sd-player-brand"><span className="sd-player-logo">{entry.logo?<img src={entry.logo} alt=""/>:"Z"}</span><span>ZXH OFFICIAL</span></div>
+    <strong>{entry.title}</strong>
+    {entry.description&&<p>{entry.description}</p>}
+    <div><span>EP{current.number} / EP{episodes.length}</span><button onClick={()=>setShow(true)}>Episodes <ChevronDown size={15}/></button></div>
+   </div>
+   {busy&&<div className="sd-player-busy"><LoaderCircle className="sd-spin"/> Loading episode…</div>}
+   {error&&<div className="sd-player-error"><span>{error}</span><button onClick={()=>choose(index)}>Retry</button></div>}
+  </div>
+  {show&&<div className="sd-episode-modal" role="dialog" aria-modal="true" aria-label="Choose episode">
+   <div className="sd-episode-modal-head"><button onClick={()=>setShow(false)}><ArrowLeft size={21}/></button><strong>Episodes</strong><button onClick={()=>setShow(false)}><X size={21}/></button></div>
+   <div className="sd-episode-feature"><img src={entry.poster||""} alt=""/><div><strong>{entry.title}</strong><span>{episodes.length} Episodes</span><small>{entry.description||"Select an episode to start watching"}</small></div></div>
+   <div className="sd-episode-modal-label"><span>All Episodes</span><span>{index+1} / {episodes.length}</span></div>
+   <div className="sd-episode-numbers">{episodes.map((ep,i)=><button key={ep.id||ep.number||i} className={i===index?"active":""} onClick={()=>choose(i)}>{ep.number||i+1}</button>)}</div>
+  </div>}
+ </main>;
 }
