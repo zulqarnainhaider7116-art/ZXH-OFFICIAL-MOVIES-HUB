@@ -1,0 +1,37 @@
+name: Web Product Quality Gate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "release/xurvyna-premium-product"]
+    paths:
+      - "app/**"
+      - "src/**"
+      - "package.json"
+      - "next.config.ts"
+      - "tsconfig.json"
+      - ".github/workflows/web-quality.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Report dependency audit findings
+        run: |
+          npm audit --json > /tmp/web-audit.json || true
+          node -e "const a=require('/tmp/web-audit.json'); Object.entries(a.vulnerabilities||{}).forEach(([n,v])=>console.log(n+': '+v.severity+' '+v.range+' via='+JSON.stringify(v.via)+' fix='+JSON.stringify(v.fixAvailable)))"
+      - name: Build Next.js production bundle
+        run: npm run build

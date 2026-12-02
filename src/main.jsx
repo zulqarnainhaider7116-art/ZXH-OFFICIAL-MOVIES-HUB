@@ -6,6 +6,7 @@ import {
   Sparkles, Bookmark, History, ArrowLeft, AlertCircle, Radio, Sun, Moon, FolderOpen
 } from "lucide-react";
 const LiveTV = React.lazy(() => import("./LiveTV.jsx"));
+const ShortDrama = React.lazy(() => import("./ShortDrama.jsx"));
 import TmdbUniverse from "./TmdbUniverse.jsx";
 
 const IMG_BASE = "https://image.tmdb.org/t/p";
@@ -35,7 +36,7 @@ const genreLabelOf = item => {
 };
 
 const navItems = [
-  ["Home", Home, "home"], ["Movies", Film, "movie"], ["Series", Tv, "tv"],
+  ["Home", Home, "home"], ["Movies", Film, "movie"], ["Series", Tv, "tv"], ["Short Drama", Clapperboard, "shortdrama"],
   ["Live TV", Radio, "live"], ["Downloads", Download, "downloads"], ["My List", Heart, "list"], ["History", Clock3, "history"]
 ];
 
@@ -583,7 +584,7 @@ function App(){
   };
 
   const sectionData = useMemo(()=>{
-    if(page==="ranking") return {};
+    if(page==="ranking"||page==="shortdrama") return {};
     if(page==="list") return {"My List":watchlist};
     if(page==="history") return {"Continue Exploring":history};
     if(page==="movie") return {"Trending Movies":rows["Trending Movies"]||[],"Popular Movies":rows["Popular Movies"]||[],"Top Rated":rows["Top Rated"]||[],"Now Playing":rows["Now Playing"]||[]};
@@ -617,6 +618,7 @@ function App(){
         {page==="player" && player ? <PlayerScreen entry={player} onBack={closePlayer} openDetails={openDetails}/> : page==="live" ? <><Suspense fallback={<div className="loading-screen live-route-loading" role="status" aria-live="polite"><div className="loading-mark"><span className="brand-mark">Z</span><span className="loading-progress"><i/></span></div><strong>ZXH OFFICIAL</strong><span>Opening Live TV…</span></div>}><LiveTV/></Suspense></> : <>
         {(page==="home"||page==="movie"||page==="tv"||page==="category") && (page==="home"?hero:page==="movie"?movieHero:page==="tv"?seriesHero:Object.values(categoryData).flat().find(x=>x?.backdrop_path)) && <Hero item={page==="home"?hero:page==="movie"?movieHero:page==="tv"?seriesHero:Object.values(categoryData).flat().find(x=>x?.backdrop_path)} openDetails={openDetails} openTrailer={openHeroTrailer} toggleWatch={toggleWatch} saved={isSaved((page==="home"?hero:page==="movie"?movieHero:page==="tv"?seriesHero:Object.values(categoryData).flat().find(x=>x?.backdrop_path)).id)}/>}
         <main className={["home","movie","tv"].includes(page) ? "content home-content":"content"}>
+          {page==="shortdrama" && <Suspense fallback={<div className="country-loading">Opening Short Drama…</div>}><ShortDrama/></Suspense>}
           {page==="downloads" && <DownloadsScreen onBrowse={()=>go("search")} recommendations={rows["Trending This Week"]||[]} openDetails={openDetails}/>}
           {page==="home" && <RankingModule api={api} openDetails={openDetails} onAll={(tab,items)=>openAllCollection("Ranking",items,tab)}/> }
           {page==="search" && (query ? <><div className="page-head search-results-head"><div><span className="eyebrow">MOVIEBOX · EXPLORE</span><h1>Filter, Explore and Search</h1><p>Results for “{query}” · {(rows["Search Results"]||[]).length} titles</p></div><button className="glass-btn" onClick={()=>go("home")}><ArrowLeft size={16}/> Home</button></div><div className="search-filter-bar" role="group" aria-label="Content type"><button type="button" className={searchFilter==="all"?"active":""} onClick={()=>setSearchFilter("all")}>All <span>{(rows["Search Results"]||[]).length}</span></button><button type="button" className={searchFilter==="movie"?"active":""} onClick={()=>setSearchFilter("movie")}>Movie <span>{(rows["Search Results"]||[]).filter(x=>x.media_type==="movie").length}</span></button><button type="button" className={searchFilter==="tv"?"active":""} onClick={()=>setSearchFilter("tv")}>Series <span>{(rows["Search Results"]||[]).filter(x=>x.media_type==="tv").length}</span></button><button type="button" className={searchFilter==="anime"?"active":""} onClick={()=>setSearchFilter("anime")}>Anime <span>{(rows["Search Results"]||[]).filter(x=>(x.genre_ids||[]).includes(16)).length}</span></button></div><div className="search-genre-bar" role="group" aria-label="Genre filters"><span>GENRE</span>{[["all","All"],["28","Action"],["35","Comedy"],["18","Drama"],["99","Documentary"],["27","Horror"],["53","Thriller"]].map(([id,label])=><button type="button" key={id} className={searchGenre===id?"active":""} onClick={()=>setSearchGenre(id)}>{label}</button>)}</div><div className="search-sort-bar" role="group" aria-label="Sort results"><button type="button" className={searchSort==="relevance"?"active":""} onClick={()=>setSearchSort("relevance")}>Best match</button><button type="button" className={searchSort==="popular"?"active":""} onClick={()=>setSearchSort("popular")}>For you</button><button type="button" className={searchSort==="latest"?"active":""} onClick={()=>setSearchSort("latest")}>Latest</button><button type="button" className={searchSort==="rating"?"active":""} onClick={()=>setSearchSort("rating")}>Rating</button></div></> : <SearchLanding recent={recentSearches} clearRecent={()=>{setRecentSearches([]);localStorage.removeItem("zxh-recent-searches");}} setSearch={setSearch} searchNow={term=>doSearch(null,term)} browseRows={rows} exploreVideos={youtubeExploreVideos} exploreLoading={youtubeExploreLoading} exploreError={youtubeExploreError} browseLoading={loading} focusShelf={browseFocus} openDetails={openDetails} openPlayer={openPlayer} onCollection={openAllCollection}/> )}
@@ -638,7 +640,7 @@ function App(){
           {page==="search"&&query&&<YouTubeSearchRow title="YouTube Videos" items={youtubeSearchResults} loading={youtubeSearchLoading} error={youtubeSearchError} openPlayer={openPlayer}/>}
           {page==="search"&&query&&<YouTubeSearchRow title="Related Music" items={youtubeRelatedMusicResults} loading={youtubeSearchLoading} error="" openPlayer={openPlayer}/>}
           {page==="search"&&query&&<YouTubeSearchRow title="Related Videos & Clips" items={youtubeRelatedVideoResults} loading={youtubeSearchLoading} error="" openPlayer={openPlayer}/>} 
-          {Object.values(sectionData).every(a=>!a?.length) && !(page==="search"&&(youtubeSearchLoading||youtubeSearchResults.length||youtubeRelatedMusicResults.length||youtubeRelatedVideoResults.length)) && !(page==="category"&&categoryLoading) && !(page==="country"&&countryLoading) && page!=="home" && page!=="downloads" && !(page==="search"&&!query) && <Empty page={page}/>}
+          {Object.values(sectionData).every(a=>!a?.length) && !(page==="search"&&(youtubeSearchLoading||youtubeSearchResults.length||youtubeRelatedMusicResults.length||youtubeRelatedVideoResults.length)) && !(page==="category"&&categoryLoading) && !(page==="country"&&countryLoading) && page!=="home" && page!=="downloads" && page!=="shortdrama" && !(page==="search"&&!query) && <Empty page={page}/>}
         </main>
         </>}
       </>
@@ -1269,6 +1271,6 @@ function DownloadsScreen({onBrowse,recommendations=[],openDetails}){
 }
 
 function MobileNav({page,go}){
- return <nav className="mobile-nav glass">{navItems.filter(([,Icon,key])=>["home","movie","tv","live","downloads"].includes(key)).map(([label,Icon,key])=><button className={page===key?"active":""} key={key} onClick={()=>go(key)}><Icon size={19}/><span>{label}</span></button>)}</nav>
+ return <nav className="mobile-nav glass">{navItems.filter(([,Icon,key])=>["home","movie","tv","shortdrama","live","downloads"].includes(key)).map(([label,Icon,key])=><button className={page===key?"active":""} key={key} onClick={()=>go(key)}><Icon size={19}/><span>{label}</span></button>)}</nav>
 }
 export default App;

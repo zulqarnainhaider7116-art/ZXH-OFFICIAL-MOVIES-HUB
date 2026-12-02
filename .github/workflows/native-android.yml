@@ -3,7 +3,7 @@ name: Build XURVYNA Standalone Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, "release/xurvyna-premium-product"]
     paths:
       - "native/**"
       - ".github/workflows/native-android.yml"
@@ -16,13 +16,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
-          node-version: 22.13.1
+          node-version: 22
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
@@ -33,9 +33,17 @@ jobs:
       - name: Install native app dependencies
         working-directory: native
         run: npm install
+      - name: Report native dependency audit findings
+        working-directory: native
+        run: |
+          npm audit --json > /tmp/native-audit.json || true
+          node -e "const a=require('/tmp/native-audit.json'); Object.entries(a.vulnerabilities||{}).forEach(([n,v])=>console.log(n+': '+v.severity+' '+v.range+' via='+JSON.stringify(v.via)+' fix='+JSON.stringify(v.fixAvailable)))"
       - name: Align Expo SDK package versions
         working-directory: native
         run: npx expo install --fix
+      - name: Expo project diagnostics
+        working-directory: native
+        run: npx expo-doctor
       - name: TypeScript validation
         working-directory: native
         run: npx tsc --noEmit
@@ -49,14 +57,24 @@ jobs:
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" "platform-tools"
+      - name: Update Android command-line tools and inspect SDK 37 packages
+        run: |
+          sdkmanager --update
+          sdkmanager --channel=3 "cmdline-tools;latest"
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          "$SDKMANAGER" --version
+          "$SDKMANAGER" --list --channel=3 | grep -E "platforms;android-37|build-tools;37" || true
       - name: Install Android SDK platform 37
         run: |
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" --channel=3 "platforms;android-37.0" "build-tools;37.0.0-rc2"
       - name: Generate native Android project
         working-directory: native
         env:
           CI: "1"
+          EXPO_PUBLIC_API_BASE_URL: ${{ vars.EXPO_PUBLIC_API_BASE_URL || 'https://zxh-official-movies-hub.vercel.app' }}
         run: npx expo prebuild --platform android --non-interactive
       - name: Build standalone release APK (bundles JavaScript; no Metro required)
         working-directory: native/android
@@ -64,7 +82,7 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon clean assembleRelease
       - name: Upload native APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: XURVYNA-STANDALONE-ANDROID-APK
           path: native/android/app/build/outputs/apk/release/app-release.apk

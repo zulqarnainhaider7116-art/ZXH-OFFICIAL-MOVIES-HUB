@@ -7,11 +7,6 @@
     "userInterfaceStyle": "dark",
     "backgroundColor": "#05040a",
     "icon": "./assets/icon.png",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#05040a"
-    },
     "android": {
       "package": "com.zxh.official.movieshub",
       "versionCode": 1,
@@ -28,16 +23,21 @@
         "FOREGROUND_SERVICE",
         "FOREGROUND_SERVICE_DATA_SYNC",
         "WAKE_LOCK"
-      ],
-      "edgeToEdgeEnabled": true,
-      "label": "XURVYNA"
+      ]
     },
     "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "imageWidth": 220,
+          "backgroundColor": "#05040a"
+        }
+      ],
       "expo-video",
       "@kesha-antonov/react-native-background-downloader"
     ],
     "extra": {
-      "apiBaseUrl": "https://zxh-official-movies-hub.vercel.app",
       "appName": "XURVYNA",
       "developer": "ZULQARNAIN X HAIDER"
     }

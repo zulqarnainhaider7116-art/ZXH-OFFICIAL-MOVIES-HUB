@@ -2,7 +2,7 @@ name: Native App Typecheck
 
 on:
   push:
-    branches: [main]
+    branches: [main, "release/xurvyna-premium-product"]
     paths:
       - "native/**"
       - ".github/workflows/native-typecheck.yml"
@@ -16,9 +16,9 @@ jobs:
         working-directory: native
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Install native dependencies
