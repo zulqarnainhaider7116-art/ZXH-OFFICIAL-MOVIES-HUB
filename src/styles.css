@@ -1624,3 +1624,8 @@ html[data-theme="dark"],html[data-theme="dark"] body{background:#0e1513!importan
 .content:has(.sd-landing) > .page-head.category-page-head{display:none!important}
 .sd-landing-error{min-height:100px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:#d6d8dc;font-size:12px;text-align:center}
 .sd-landing-error button{padding:8px 18px;border-radius:18px;background:#168e58;color:#fff;font-weight:700}
+
+
+/* Short Drama uses a dedicated page route, not the generic category route */
+.app[data-page="shortdrama"] .content:has(.sd-landing){padding-top:0}
+@media(max-width:700px){.app[data-page="shortdrama"] .content:has(.sd-landing){padding:0 0 100px}}
