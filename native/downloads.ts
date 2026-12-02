@@ -113,7 +113,7 @@ export const initializeDownloads = async () => {
   initialized = true;
   await readDownloads();
   try {
-    const existing = await getExistingDownloadTasks();
+    const existing = await getExistingDownloadTasks() as any[];
     for (const task of existing) {
       const metadata = task.metadata || {};
       const item = itemsCache.find((x) => x.id === task.id) || metadata.item;
@@ -146,7 +146,7 @@ export const enqueueAuthorizedDownloads = async (entries: XurvynaDownload[]) => 
     await persist();
     const destination = destinationFor(item);
     const parent = destination.slice(0, destination.lastIndexOf("/"));
-    await FileSystem.makeDirectoryAsync(parent, { intermediates: true, idempotent: true });
+    try { await FileSystem.makeDirectoryAsync(parent, { intermediates: true }); } catch (error) { const info = await FileSystem.getInfoAsync(parent); if (!info.exists) throw error; }
     const task = createDownloadTask({
       id: item.id,
       url: item.url,
