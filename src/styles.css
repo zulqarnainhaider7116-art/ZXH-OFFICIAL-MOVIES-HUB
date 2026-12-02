@@ -1607,3 +1607,13 @@ html[data-theme="dark"],html[data-theme="dark"] body{background:#0e1513!importan
 .sd-episode-drawer{width:min(100%,440px);margin:0 auto;padding:8px 12px 18px;background:#08090c}.sd-drawer-poster{display:flex;align-items:center;gap:10px;margin-bottom:12px}.sd-drawer-poster img{width:48px;height:68px;object-fit:cover;border-radius:4px}.sd-drawer-poster strong{flex:1;font-size:12px}.sd-drawer-poster button{background:transparent;color:#fff}
 .sd-episode-numbers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.sd-episode-numbers button{height:40px;background:#24262b;color:#e9e9e9;border-radius:3px;font-size:12px}.sd-episode-numbers button.active{background:#168e58;color:#fff}
 @media(max-width:650px){.sd-landing{padding:0 14px 24px}.sd-featured{width:min(100%,290px);height:405px}.sd-collection{padding:0 10px 24px}.sd-player-stage{height:calc(100svh - 76px);min-height:500px;width:100%}}
+
+
+/* Remove site chrome and unused offsets on MovieBox Short Drama sub-screens */
+.app[data-page="category"] .content:has(.sd-landing){padding-top:112px}
+.app[data-page="shortdrama-collection"] .content{padding:0 12px 30px;max-width:100%}
+.sd-collection-bar>button:first-child:not(.sd-keyword-trigger){display:none}
+@media(max-width:700px){
+ .app[data-page="category"] .content:has(.sd-landing){padding:116px 0 100px}
+ .app[data-page="shortdrama-collection"] .content{padding:0 8px 25px}
+}
