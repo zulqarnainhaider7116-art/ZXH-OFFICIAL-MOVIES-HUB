@@ -119,7 +119,7 @@ const shortDramaEpisodeNumber=(raw:any,index:number)=>Number(sdFirst(raw,["episo
 
 function ShortDramaNativePlayer({entry,onClose,onNext,onEpisodes,onSelectEpisode}:any){
  const [muted,setMuted]=useState(true);
- useEffect(()=>{let active=true;if(entry){ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE).catch(()=>{});}return()=>{if(active)ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(()=>{});active=false;};},[entry?.url]);
+
  const player=useVideoPlayer(entry?.url||"", (p:any)=>{p.muted=true;p.play();});
  useEffect(()=>{player.muted=muted;},[muted,player]);
  useEffect(()=>{const sub=player.addListener("playToEnd",()=>onNext?.());return()=>sub.remove();},[player,onNext]);
@@ -281,7 +281,7 @@ function DetailsScreen({navigation,route}:any){
 function PlayerScreen({route,navigation}:any){
  const {item,imdbId="",season=1,episode=1,shortTv=false}=route.params;
  const [server,setServer]=useState(0);const [s,setS]=useState(season);const [e,setE]=useState(episode);const [download,setDownload]=useState<any>(null);const [error,setError]=useState("");const [loading,setLoading]=useState(false);const [recommendations,setRecommendations]=useState<Item[]>([]);const [episodes,setEpisodes]=useState<any[]>([]);const [seasonCount,setSeasonCount]=useState(1);const [serverModal,setServerModal]=useState(false);
- useEffect(()=>{ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE).catch(()=>{});return()=>{ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(()=>{});};},[]);
+
  const tv=typeOf(item)==="tv";const [playerTab,setPlayerTab]=useState("For You");const selected=servers[server];const embed=selected?(tv?selected.tv(item.id,s,e,imdbId):selected.movie(item.id,imdbId)):"";
  useEffect(()=>{api("/"+(tv?"tv":"movie")+"/"+item.id+"/recommendations").then(d=>setRecommendations((d.results||[]).filter((x:Item)=>x.poster_path).slice(0,20).map((x:Item)=>({...x,media_type:tv?"tv":"movie"})))).catch(()=>{});if(tv)api("/tv/"+item.id).then(d=>setSeasonCount(Math.max(1,Number(d.number_of_seasons)||1))).catch(()=>{});},[item.id]);
  useEffect(()=>{if(!tv)return;api("/tv/"+item.id+"/season/"+s).then(d=>{const list=d.episodes||[];setEpisodes(list);setE((old:number)=>list.some((x:any)=>x.episode_number===old)?old:(list[0]?.episode_number||1));}).catch(()=>setEpisodes([]));},[s,item.id]);
@@ -403,7 +403,7 @@ function HomeStackNavigator(){return <HomeStack.Navigator id="ZXHHomeStack" scre
 function Tabs(){const insets=useSafeAreaInsets();return <Tab.Navigator id="ZXHBottomTabs" screenOptions={{headerShown:false,tabBarStyle:{backgroundColor:"#09090f",borderTopColor:"#342044",height:56+insets.bottom,paddingTop:5,paddingBottom:Math.max(insets.bottom,5),elevation:18},tabBarActiveTintColor:"#d52bff",tabBarInactiveTintColor:"#9ca7ae",tabBarLabelStyle:{fontSize:10,fontWeight:"700"}}}><Tab.Screen name="Home" component={HomeStackNavigator} options={{tabBarLabel:"Home",tabBarIcon:({color})=><Text style={{color,fontSize:19}}>⌂</Text>}}/><Tab.Screen name="Movies" component={CatalogScreen} options={{tabBarLabel:"Movies",tabBarIcon:({color})=><Text style={{color,fontSize:18}}>▣</Text>}}/><Tab.Screen name="Series" component={CatalogScreen} options={{tabBarLabel:"Series",tabBarIcon:({color})=><Text style={{color,fontSize:18}}>▤</Text>}}/><Tab.Screen name="Live TV" component={LiveTVScreen} options={{tabBarLabel:"Live TV",tabBarIcon:({color})=><Text style={{color,fontSize:18}}>▣</Text>}}/><Tab.Screen name="Downloads" component={DownloadsScreen} options={{tabBarLabel:"Downloads",tabBarIcon:({color})=><Text style={{color,fontSize:18}}>↓</Text>}}/></Tab.Navigator>}
 const navigationRef=createNavigationContainerRef();
 function Root(){
- useEffect(()=>{ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(()=>{});},[]);
+
  const [firstLaunchReady,setFirstLaunchReady]=useState(false);
  useEffect(()=>{let active=true;(async()=>{
   try{
