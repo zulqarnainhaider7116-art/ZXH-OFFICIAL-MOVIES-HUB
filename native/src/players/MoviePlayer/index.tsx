@@ -1,4 +1,5 @@
 import React,{useEffect,useMemo,useState} from "react";
+import {WebView} from "react-native-webview";
 import {ActivityIndicator,Alert,Dimensions,FlatList,Image,Linking,Modal,Platform,Pressable,ScrollView,StatusBar,StyleSheet,Text,TextInput,View} from "react-native";
 import {C} from "../../shared/theme/colors";
 import {styles} from "../../shared/theme/styles";
