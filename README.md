@@ -65,6 +65,8 @@ Deploy the repository to Vercel as a Next.js project. Configure the required env
 ## Buyer handover package
 
 - Source repository or licensed source archive.
+- Indicative package comparison: [docs/SALES-PACKAGES.md](docs/SALES-PACKAGES.md).
+- Real screenshot/video capture plan: [docs/DEMO-RECORDING-GUIDE.md](docs/DEMO-RECORDING-GUIDE.md).
 - Web deployment instructions.
 - Android build workflow and APK artifact.
 - Environment-variable checklist.
@@ -82,7 +84,7 @@ Deploy the repository to Vercel as a Next.js project. Configure the required env
 
 ## Release acceptance checklist
 
-See [docs/RELEASE-ACCEPTANCE.md](docs/RELEASE-ACCEPTANCE.md), [docs/PROVIDER-MATRIX.md](docs/PROVIDER-MATRIX.md), and [docs/LICENSING-MODEL.md](docs/LICENSING-MODEL.md).
+See [docs/SALES-PACKAGES.md](docs/SALES-PACKAGES.md), [docs/DEMO-RECORDING-GUIDE.md](docs/DEMO-RECORDING-GUIDE.md), [docs/RELEASE-ACCEPTANCE.md](docs/RELEASE-ACCEPTANCE.md), [docs/PROVIDER-MATRIX.md](docs/PROVIDER-MATRIX.md), and [docs/LICENSING-MODEL.md](docs/LICENSING-MODEL.md).
 
 ## Credits
 
