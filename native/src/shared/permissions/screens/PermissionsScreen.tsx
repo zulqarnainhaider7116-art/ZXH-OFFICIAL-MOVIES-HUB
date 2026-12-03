@@ -2,9 +2,9 @@ import React,{useEffect,useState} from "react";
 import {Alert,Linking,PermissionsAndroid,Platform,Pressable,ScrollView,Text,View} from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import * as MediaLibrary from "expo-media-library/legacy";
-import {C} from "../../shared/theme/colors";
-import {styles} from "../../shared/theme/styles";
-import {Header,Screen} from "../../shared/components/Primitives";
+import {C} from "../../theme/colors";
+import {styles} from "../../theme/styles";
+import {Header,Screen} from "../../components/Primitives";
 function PermissionsScreen({navigation}:any){
  const [status,setStatus]=useState<Record<string,boolean>>({});
  const [busy,setBusy]=useState("");

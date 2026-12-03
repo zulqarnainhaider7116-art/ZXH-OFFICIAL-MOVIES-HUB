@@ -1,5 +1,5 @@
 import React,{useEffect,useMemo,useState} from "react";
-import {ActivityIndicator,Alert,FlatList,Image,Keyboard,Pressable,RefreshControl,ScrollView,Text,TextInput,View} from "react-native";
+import {ActivityIndicator,Alert,FlatList,Image,Keyboard,Pressable,RefreshControl,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {C} from "../../../shared/theme/colors";
 import {styles} from "../../../shared/theme/styles";
