@@ -1,7 +1,6 @@
 import React,{useEffect,useMemo,useState} from "react";
 import {ActivityIndicator,Alert,FlatList,Image,Linking,Modal,Platform,Pressable,RefreshControl,ScrollView,Text,TextInput,View} from "react-native";
 import * as DocumentPicker from "expo-document-picker";
-import * as MediaLibrary from "expo-media-library/legacy";
 import * as FileSystem from "expo-file-system/legacy";
 import {C} from "../../../shared/theme/colors";
 import {styles} from "../../../shared/theme/styles";
@@ -9,13 +8,13 @@ import {Busy,Header,PosterCard,Screen} from "../../../shared/components/Primitiv
 import {api,poster,titleOf,typeOf} from "../../../services/api/apiClient";
 import type {Item} from "../../../services/api/apiClient";
 import {initializeDownloads,subscribeDownloads,readDownloads,pauseDownload,resumeDownload,cancelDownload,retryDownload,removeDownload,listSavedDownloads,XurvynaDownload} from "../services/downloadManager";
+import {useLocalFiles} from "../../local-files/hooks/useLocalFiles";
 function DownloadsScreen({navigation}:any){
- const [tab,setTab]=useState("MovieBox");const [items,setItems]=useState<XurvynaDownload[]>([]);const [files,setFiles]=useState<any[]>([]);const [busy,setBusy]=useState(false);const [recommendations,setRecommendations]=useState<Item[]>([]);const [mediaPermission,setMediaPermission]=useState(false);
+ const [tab,setTab]=useState("MovieBox");const [items,setItems]=useState<XurvynaDownload[]>([]);const [recommendations,setRecommendations]=useState<Item[]>([]);const {files,busy,mediaPermission,loadLocalMedia}=useLocalFiles();
  const load=async()=>{const current=await readDownloads();setItems(current);};
  useEffect(()=>{let active=true;initializeDownloads().then(x=>{if(active)setItems(x)});const off=subscribeDownloads(x=>{if(active)setItems(x)});api("/trending/all/week").then(d=>{if(active)setRecommendations((d.results||[]).filter((x:Item)=>x.poster_path).slice(0,9).map((x:Item)=>({...x,media_type:x.media_type||typeOf(x)})));}).catch(()=>{});return()=>{active=false;off();};},[]);
  useEffect(()=>{const unsub=navigation.addListener("focus",()=>{load()});return unsub},[navigation]);
- const loadLocalMedia=async()=>{try{setBusy(true);let permission=await MediaLibrary.getPermissionsAsync(false,["video","audio"] as any);if(!permission.granted)permission=await MediaLibrary.requestPermissionsAsync(false,["video","audio"] as any);setMediaPermission(!!permission.granted);if(!permission.granted){setFiles([]);return;}const result=await MediaLibrary.getAssetsAsync({mediaType:[MediaLibrary.MediaType.video,MediaLibrary.MediaType.audio],first:500});setFiles(result.assets||[]);}catch(e:any){Alert.alert("Local files",e.message||"Unable to read device media.");}finally{setBusy(false)}};
- useEffect(()=>{if(tab==="Local files")loadLocalMedia();},[tab]);
+ useEffect(()=>{if(tab==="Local files")loadLocalMedia();},[tab,loadLocalMedia]);
  const bytes=(n:number)=>{if(!n||n<0)return "—";const units=["B","KB","MB","GB","TB"];let v=n,i=0;while(v>=1024&&i<units.length-1){v/=1024;i++;}return v.toFixed(i>=3?2:1)+" "+units[i]};
  const control=async(item:XurvynaDownload,action:"pause"|"resume"|"cancel")=>{try{if(action==="pause")await pauseDownload(item.id);else if(action==="resume")await resumeDownload(item.id);else await cancelDownload(item.id);}catch(e:any){Alert.alert("Download",e.message||"Unable to update this download.")}};
  const openLocal=(uri:string,title:string)=>navigation.navigate("NativeStream",{url:uri,title});
