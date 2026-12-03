@@ -180,8 +180,6 @@ function ShortDramaScreen({navigation}:any){
   <ShortDramaNativePlayer key={playerEntry?.url||"short-drama-player"} entry={playerEntry?{...playerEntry,episodesOpen}:null} onClose={()=>{setPlayerEntry(null);setEpisodesOpen(false)}} onEpisodes={()=>setEpisodesOpen(v=>!v)} onSelectEpisode={(index:number)=>{setEpisodesOpen(false);playEpisode(index)}} onNext={nextEpisode}/>
  </Screen>;
 }
-onAll={()=>navigation.navigate("Collection",x)}/>)}</ScrollView></Screen>;
-}
 function PlayerScreen({route,navigation}:any){
  const {item,imdbId="",season=1,episode=1,shortTv=false}=route.params;
  const [server,setServer]=useState(0);const [s,setS]=useState(season);const [e,setE]=useState(episode);const [download,setDownload]=useState<any>(null);const [error,setError]=useState("");const [loading,setLoading]=useState(false);const [recommendations,setRecommendations]=useState<Item[]>([]);const [episodes,setEpisodes]=useState<any[]>([]);const [seasonCount,setSeasonCount]=useState(1);const [serverModal,setServerModal]=useState(false);
