@@ -1,7 +1,6 @@
-import React,{useEffect,useRef,useState} from "react";
-import {Alert,Dimensions,FlatList,Image,Pressable,RefreshControl,ScrollView,StyleSheet,Text,View} from "react-native";
+import {useEffect,useRef,useState} from "react";
+import {Alert,Dimensions,FlatList,Image,Pressable,RefreshControl,ScrollView,Text,View} from "react-native";
 import {readStoredJSON,writeStoredJSON,STORAGE_KEYS} from "../../../shared/storage/appStorage";
-import {C} from "../../../shared/theme/colors";
 import {styles} from "../../../shared/theme/styles";
 import {Busy,Screen} from "../../../shared/components/Primitives";
 import {api,poster,titleOf,typeOf} from "../../../services/api/apiClient";
@@ -50,9 +49,4 @@ function HomeScreen({navigation}:any){
  </ScrollView></View><View style={{flex:1}}/></View>}
  </Screen>;
 }
-
-
-
-
-
 export {HomeScreen,NativeRanking};
