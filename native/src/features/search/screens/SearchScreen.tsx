@@ -3,7 +3,7 @@ import {ActivityIndicator,Alert,FlatList,Image,Keyboard,Pressable,RefreshControl
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {C} from "../../../shared/theme/colors";
 import {styles} from "../../../shared/theme/styles";
-import {Busy,Header,PosterCard,Screen} from "../../../shared/components/Primitives";
+import {Busy,Header,PosterCard,Screen,Shelf} from "../../../shared/components/Primitives";
 import {API,api,poster,titleOf,typeOf} from "../../../services/api/apiClient";
 import type {Item} from "../../../services/api/apiClient";
 function CatalogScreen({navigation,route}:any){
