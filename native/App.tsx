@@ -324,12 +324,14 @@ function PermissionsScreen({navigation}:any){
   {key:"notifications",label:"Notifications",detail:"Download progress, completion and important app alerts.",permission:"android.permission.POST_NOTIFICATIONS",min:33},
   {key:"images",label:"Photos & images",detail:"Access images only when you choose to use a media feature.",permission:"android.permission.READ_MEDIA_IMAGES",legacy:"android.permission.READ_EXTERNAL_STORAGE",min:33},
   {key:"videos",label:"Video library",detail:"Access shared videos when you choose a media-library feature.",permission:"android.permission.READ_MEDIA_VIDEO",legacy:"android.permission.READ_EXTERNAL_STORAGE",min:33},
-  {key:"audio",label:"Audio library",detail:"Access shared audio files when you choose an audio feature.",permission:"android.permission.READ_MEDIA_AUDIO",legacy:"android.permission.READ_EXTERNAL_STORAGE",min:33}
+  {key:"audio",label:"Audio library",detail:"Access shared audio files when you choose an audio feature.",permission:"android.permission.READ_MEDIA_AUDIO",legacy:"android.permission.READ_EXTERNAL_STORAGE",min:33},
+  {key:"storage",label:"Files & storage access",detail:"Verify Android's system file picker so you can select files without unsafe unrestricted storage access.",permission:""}
  ];
  const refresh=async()=>{
   if(!android){setStatus({});return;}
   const next:Record<string,boolean>={};
   for(const item of permissionList){
+   if(item.key==="storage"){next[item.key]=status.storage||false;continue;}
    if(item.key==="notifications"&&Number(Platform.Version)<33){next[item.key]=true;continue;}
    const version=Number(Platform.Version);
    try{
@@ -348,6 +350,18 @@ function PermissionsScreen({navigation}:any){
  const ask=async(item:any)=>{
   if(!android){Alert.alert("Not required","This permission screen is for Android devices.");return;}
   if(item.key==="notifications"&&Number(Platform.Version)<33){Alert.alert("Already available","Android does not require notification runtime permission on this version.");return;}
+  if(item.key==="storage"){
+   setBusy(item.key);
+   try{
+    const result=await DocumentPicker.getDocumentAsync({copyToCacheDirectory:true,multiple:false});
+    const verified=!result.canceled&&!!result.assets?.length;
+    setStatus(current=>({...current,storage:verified}));
+    if(verified)Alert.alert("File access verified","Android opened the system picker and XURVYNA received access to the file you selected. This is scoped access, not unrestricted access to all phone storage.");
+    else Alert.alert("No file selected","Storage access was not changed.");
+   }catch(e:any){Alert.alert("File access",e.message||"Android's system file picker could not be opened.");}
+   finally{setBusy("");}
+   return;
+  }
   const version=Number(Platform.Version);
   const permission=version<33?(item.legacy||item.permission):item.permission;
   setBusy(item.key);
@@ -370,7 +384,7 @@ function PermissionsScreen({navigation}:any){
   }catch(e:any){Alert.alert("Permission request",e.message||"Unable to request this permission.");}
   finally{setBusy("");}
  };
- const row=(item:any)=><View key={item.key} style={{padding:14,marginBottom:10,borderRadius:14,backgroundColor:C.panel,borderWidth:1,borderColor:C.line}}><View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:8}}><View style={{flex:1}}><Text style={{color:C.text,fontSize:14,fontWeight:"900"}}>{item.label}</Text><Text style={{color:C.muted,fontSize:11,lineHeight:16,marginTop:5}}>{item.detail}</Text></View><Text style={{color:status[item.key]?"#20d890":"#d6a65a",fontSize:10,fontWeight:"900"}}>{status[item.key]?"ALLOWED":"NOT ALLOWED"}</Text></View><Pressable disabled={!!busy} onPress={()=>ask(item)} style={{alignSelf:"flex-start",marginTop:12,paddingHorizontal:15,paddingVertical:9,borderRadius:9,backgroundColor:"#3a174b",opacity:busy===item.key?0.6:1}}><Text style={{color:"#fff",fontSize:11,fontWeight:"900"}}>{busy===item.key?"PLEASE WAIT…":status[item.key]?"CHECK / UPDATE":"ALLOW PERMISSION"}</Text></Pressable></View>;
+ const row=(item:any)=><View key={item.key} style={{padding:14,marginBottom:10,borderRadius:14,backgroundColor:C.panel,borderWidth:1,borderColor:C.line}}><View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:8}}><View style={{flex:1}}><Text style={{color:C.text,fontSize:14,fontWeight:"900"}}>{item.label}</Text><Text style={{color:C.muted,fontSize:11,lineHeight:16,marginTop:5}}>{item.detail}</Text></View><Text style={{color:status[item.key]?"#20d890":"#d6a65a",fontSize:10,fontWeight:"900"}}>{item.key==="storage"?(status[item.key]?"VERIFIED":"SYSTEM PICKER"):status[item.key]?"ALLOWED":"NOT ALLOWED"}</Text></View><Pressable disabled={!!busy} onPress={()=>ask(item)} style={{alignSelf:"flex-start",marginTop:12,paddingHorizontal:15,paddingVertical:9,borderRadius:9,backgroundColor:"#3a174b",opacity:busy===item.key?0.6:1}}><Text style={{color:"#fff",fontSize:11,fontWeight:"900"}}>{busy===item.key?"PLEASE WAIT…":item.key==="storage"?"VERIFY FILE ACCESS":status[item.key]?"CHECK / UPDATE":"ALLOW PERMISSION"}</Text></Pressable></View>;
  return <Screen><Header title="App Permissions" right={<Pressable onPress={refresh}><Text style={styles.teal}>↻ REFRESH</Text></Pressable>}/><ScrollView contentContainerStyle={{padding:14,paddingBottom:30}}><Text style={{color:C.text,fontSize:20,fontWeight:"900",marginBottom:6}}>Your choice. Your control.</Text><Text style={{color:C.muted,fontSize:12,lineHeight:18,marginBottom:17}}>XURVYNA never grants permissions silently. Tap Allow only for the access you want. You can change these choices later in Android Settings.</Text>{permissionList.map(row)}<View style={{padding:14,borderRadius:13,backgroundColor:"#171421",borderWidth:1,borderColor:"#493255",marginTop:3}}><Text style={{color:C.text,fontSize:13,fontWeight:"900"}}>Files, APKs & downloads</Text><Text style={{color:C.muted,fontSize:11,lineHeight:17,marginTop:5}}>App downloads stay in XURVYNA's private storage. When you choose a file or folder, Android's system picker asks you to select it. No unrestricted access to all phone files is requested.</Text></View><Pressable onPress={()=>Linking.openSettings()} style={{marginTop:16,padding:14,alignItems:"center",borderRadius:11,backgroundColor:C.panel2,borderWidth:1,borderColor:C.line}}><Text style={{color:C.text,fontSize:12,fontWeight:"900"}}>OPEN ANDROID APP SETTINGS</Text></Pressable></ScrollView></Screen>;
 }
 function MeScreen({navigation}:any){const [list,setList]=useState<any[]>([]);const load=()=>AsyncStorage.getItem("zxh-watchlist").then(x=>setList(JSON.parse(x||"[]"))).catch(()=>{});useEffect(()=>{load();return navigation.addListener("focus",load)},[navigation]);return <Screen><Header title="My List" right={<View style={{flexDirection:"row",alignItems:"center",gap:12}}><Pressable onPress={()=>navigation.navigate("Permissions")}><Text style={styles.teal}>PERMISSIONS</Text></Pressable><Pressable onPress={()=>navigation.navigate("History")}><Text style={styles.teal}>HISTORY ›</Text></Pressable></View>}/>{list.length?<FlatList data={list} numColumns={3} keyExtractor={(x:any)=>String(x.id)+typeOf(x)} contentContainerStyle={styles.grid} renderItem={({item,index}:any)=><PosterCard item={item} index={index} onPress={()=>navigation.navigate("Details",{item})}/>} />:<View style={styles.empty}><Text style={styles.emptyIcon}>♡</Text><Text style={styles.emptyText}>Your saved titles will appear here</Text><Pressable onPress={()=>navigation.navigate("Search")} style={styles.primaryButton}><Text style={styles.primaryButtonText}>DISCOVER TITLES</Text></Pressable></View>}</Screen>}
