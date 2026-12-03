@@ -30,7 +30,7 @@ export default function ProductPage() {
         <div className="xp-eyebrow"><span/> WHITE-LABEL OTT SOFTWARE · WEB + ANDROID</div>
         <h1>Your OTT.<br/><em>Your brand.</em><br/>Your platform.</h1>
         <p className="xp-lead">XURVYNA is a configurable OTT software foundation for teams that want to deploy their own branded movies, series and live-TV experience.</p>
-        <div className="xp-actions"><a className="xp-primary" href="https://zxh-official-movies-hub.vercel.app/" target="_blank" rel="noreferrer">Explore live demo <span>↗</span></a><a className="xp-secondary" href="#delivery">Explore the software package</a></div>
+        <div className="xp-actions"><a className="xp-primary" href="https://zxh-official-movies-hub.vercel.app/" target="_blank" rel="noreferrer">Open current application <span>↗</span></a><a className="xp-secondary" href="#delivery">Explore the software package</a></div>
         <div className="xp-proof-row"><span>WEB APPLICATION</span><i/><span>NATIVE ANDROID SOURCE</span><i/><span>NON-EXCLUSIVE LICENCE</span></div>
       </section>
 
@@ -65,7 +65,7 @@ export default function ProductPage() {
 
       <section className="xp-boundaries"><span className="xp-eyebrow">TRANSPARENT PRODUCT SCOPE</span><h2>Software is included.<br/><em>Business guarantees are not.</em></h2><div className="xp-boundary-grid"><p>No guaranteed revenue, users, subscribers or commercial performance.</p><p>No guarantee of third-party streaming uptime, source availability or successful downloads.</p><p>Buyers are responsible for content rights, API subscriptions, hosting and compliance with provider terms.</p><p>Only features that pass the release acceptance checklist should be represented as verified.</p><p>Branding and white-label changes are source-level customizations; a no-code CMS/admin dashboard is not included unless separately built and agreed.</p></div></section>
 
-      <footer className="xp-footer"><div className="xp-brand"><span className="xp-mark">X</span><span>XURVYNA <small>ZXH OFFICIAL</small></span></div><p>Created by <strong>ZULQARNAIN X HAIDER</strong><br/>Premium white-label OTT software.</p><a href="https://zxh-official-movies-hub.vercel.app/" target="_blank" rel="noreferrer">Open live application ↗</a></footer>
+      <footer className="xp-footer"><div className="xp-brand"><span className="xp-mark">X</span><span>XURVYNA <small>ZXH OFFICIAL</small></span></div><p>Created by <strong>ZULQARNAIN X HAIDER</strong><br/>Premium white-label OTT software.</p><a href="https://zxh-official-movies-hub.vercel.app/" target="_blank" rel="noreferrer">Open current application ↗</a></footer>
     </main>
   );
 }
