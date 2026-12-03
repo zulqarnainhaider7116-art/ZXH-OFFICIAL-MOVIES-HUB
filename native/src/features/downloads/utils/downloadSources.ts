@@ -54,7 +54,7 @@ export const DOWNLOAD_PROVIDER_REGISTRY: DownloadProviderRecord[] = [
 ];
 
 const MEDIA_EXTENSION = /\.(mp4|m4v|mkv|webm|mov|avi)(?:$|[?#])/i;
-const BLOCKED_PAGE_HINTS = /\/(?:embed|player|watch|file|download-page)(?:\/|\?|$)/i;
+const BLOCKED_PAGE_HINTS = /\/(?:embed|player|watch|download-page)(?:\/|\?|$)/i;
 
 function asRecord(value: any): Record<string, any> {
   return value && typeof value === "object" ? value : {};
@@ -63,7 +63,7 @@ function asRecord(value: any): Record<string, any> {
 function candidateFrom(value: any, fallbackProvider: string): DiscoveredDownloadSource | null {
   const source = asRecord(value);
   const url = String(source.download_url || source.url || source.direct_url || source.link || "");
-  if (!/^https:\/\//i.test(url) || BLOCKED_PAGE_HINTS.test(new URL(url).pathname)) return null;
+  if (!/^https:\/\//i.test(url)) return null;\n  let pathname = "";\n  try { pathname = new URL(url).pathname; } catch { return null; }\n  if (BLOCKED_PAGE_HINTS.test(pathname)) return null;
   const directFlag = source.direct === true || source.is_direct === true || source.type === "direct";
   if (!MEDIA_EXTENSION.test(url) && !directFlag) return null;
   return {
