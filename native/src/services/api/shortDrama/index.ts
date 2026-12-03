@@ -44,15 +44,15 @@ export async function resolveShortDramaPlayback(episode:any,drama:any,lang="en")
   const payload=await requestShortDrama({op:"play",id:drama.id,episode:String(episode.number),lang});
   const deep=(value:any,depth=0):string=>{
    if(depth>6||!value)return"";
-   if(typeof value==="string")return /^https?:\\/\\//i.test(value)?value:"";
+   if(typeof value==="string")return (value.startsWith("https://")||value.startsWith("http://"))?value:"";
    if(typeof value!=="object")return"";
    const direct=shortDramaEpisodeUrl(value);
-   if(/^https?:\\/\\//i.test(direct))return direct;
+   if((direct.startsWith("https://")||direct.startsWith("http://")))return direct;
    for(const child of Object.values(value)){const found=deep(child,depth+1);if(found)return found;}
    return"";
   };
   url=deep(payload)||episode.url;
  }catch{url=episode.url||"";}
- if(!/^https?:\\/\\//i.test(url))throw new Error("Playback URL is not available for this episode.");
+ if(!(url.startsWith("https://")||url.startsWith("http://")))throw new Error("Playback URL is not available for this episode.");
  return url;
 }
