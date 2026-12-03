@@ -2,7 +2,7 @@ name: Native App Typecheck
 
 on:
   push:
-    branches: [main, "release/xurvyna-premium-product"]
+    branches: [main, "release/xurvyna-premium-product", "refactor/native-modular-screens"]
     paths:
       - "native/**"
       - ".github/workflows/native-typecheck.yml"
