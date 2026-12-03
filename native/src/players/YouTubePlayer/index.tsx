@@ -1,4 +1,4 @@
-import React,{useState} from "react";
+import {useState} from "react";
 import {Text,View} from "react-native";
 import {WebView} from "react-native-webview";
 import {styles} from "../../shared/theme/styles";
