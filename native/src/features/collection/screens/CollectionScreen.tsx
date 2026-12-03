@@ -1,9 +1,9 @@
 import React,{useEffect,useState} from "react";
-import {ActivityIndicator,Alert,FlatList,Image,Pressable,ScrollView,Text,View} from "react-native";
+import {ActivityIndicator,Alert,FlatList,Image,Pressable,ScrollView,Share,StyleSheet,Text,View} from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {C} from "../../../shared/theme/colors";
 import {styles} from "../../../shared/theme/styles";
-import {Busy,Header,PosterCard,Screen} from "../../../shared/components/Primitives";
+import {Busy,Header,PosterCard,Screen,Shelf} from "../../../shared/components/Primitives";
 import {API,api,poster,titleOf,typeOf} from "../../../services/api/apiClient";
 import type {Item} from "../../../services/api/apiClient";
 import {discoverDownloadSources,chooseVerifiedDownloadSource} from "../../downloads/utils/downloadSources";
