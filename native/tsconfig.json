@@ -3,6 +3,7 @@
   "compilerOptions": {
     "strict": false,
     "allowJs": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "noUnusedLocals": true
   }
 }
