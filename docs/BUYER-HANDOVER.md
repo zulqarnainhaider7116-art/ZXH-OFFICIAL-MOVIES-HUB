@@ -1,6 +1,8 @@
 # XURVYNA Buyer Handover
 
 ## Before delivery
+- Confirm the buyer's selected package against [SALES-PACKAGES.md](SALES-PACKAGES.md); package prices are indicative until written agreement.
+- Review [DEMO-RECORDING-GUIDE.md](DEMO-RECORDING-GUIDE.md) and provide only real, verified screenshots/video as evidence.
 - Confirm selected non-exclusive package and licence terms.
 - Confirm buyer has their own hosting/Vercel account and domain.
 - Confirm buyer has their own TMDB and optional provider API credentials.
