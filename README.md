@@ -62,6 +62,10 @@ Never commit real API keys. Each buyer should configure their own credentials in
 
 Deploy the repository to Vercel as a Next.js project. Configure the required environment variables, deploy a preview, and run the release acceptance checklist before promoting to production.
 
+## Sales showcase
+
+The separate buyer-facing product and licensing page is available at `/product` after deploying this branch. It includes indicative package pricing, the current application link, buyer handover scope and direct seller contact. The production home route and entertainment UI remain unchanged.
+
 ## Buyer handover package
 
 - Source repository or licensed source archive.
