@@ -1,9 +1,9 @@
 import React,{useEffect,useMemo,useState} from "react";
 import {ActivityIndicator,Alert,FlatList,Image,Linking,Modal,Pressable,ScrollView,Text,TextInput,View} from "react-native";
-import {C} from "../../shared/theme/colors";
-import {styles} from "../../shared/theme/styles";
-import {Busy,Header,Screen} from "../../shared/components/Primitives";
-import {API} from "../../services/api/apiClient";
+import {C} from "../../../shared/theme/colors";
+import {styles} from "../../../shared/theme/styles";
+import {Busy,Header,Screen} from "../../../shared/components/Primitives";
+import {API} from "../../../services/api/apiClient";
 function LiveTVScreen({navigation}:any){
  const [channels,setChannels]=useState<any[]>([]);const [streams,setStreams]=useState<any[]>([]);const [countries,setCountries]=useState<any[]>([]);const [logos,setLogos]=useState<any[]>([]);const [country,setCountry]=useState("PK");const [category,setCategory]=useState("all");const [q,setQ]=useState("");const [busy,setBusy]=useState(true);const [err,setErr]=useState("");const [countryModal,setCountryModal]=useState(false);const [feedModal,setFeedModal]=useState(false);const [activeChannel,setActiveChannel]=useState<any>(null);
  useEffect(()=>{let alive=true;(async()=>{try{setBusy(true);setErr("");const [c,ch,st,lg]=await Promise.all(["countries","channels","streams","logos"].map(name=>fetch("https://iptv-org.github.io/api/"+name+".json").then(r=>{if(!r.ok)throw new Error("Live TV directory unavailable");return r.json()})));if(alive){setCountries(c.slice().sort((a:any,b:any)=>a.name.localeCompare(b.name)));setChannels(ch);setStreams(st);setLogos(lg||[]);}}catch(e:any){if(alive)setErr(e.message||"Live TV could not load.");}finally{if(alive)setBusy(false)}})();return()=>{alive=false}},[]);
