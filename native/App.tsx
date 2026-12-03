@@ -8,6 +8,7 @@ import ProfileScreen from "./src/features/profile/screens/ProfileScreen";
 import HistoryScreen from "./src/features/history/screens/HistoryScreen";
 import ShortDramaScreen from "./src/features/short-drama/screens/ShortDramaScreen";
 import DownloadsScreen from "./src/features/downloads/screens/DownloadsScreen";
+import PermissionsScreen from "./src/shared/permissions/PermissionsScreen";
 import React, {useEffect,useMemo,useRef,useState} from "react";
 import {ActivityIndicator,Alert,BackHandler,Dimensions,FlatList,Image,Keyboard,Linking,Platform,Pressable,RefreshControl,ScrollView,Share,StatusBar,StyleSheet,Text,TextInput,View,Modal,PermissionsAndroid} from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -85,79 +86,7 @@ function LiveTVScreen({navigation}:any){
  const playFeed=(feed:any,index:number)=>{setFeedModal(false);navigation.navigate("NativeStream",{url:feed.url,title:activeChannel.name+" · "+(feed.title||feed.quality||("Feed "+(index+1)))});};
  return <Screen><Header title="Live TV" right={<Pressable onPress={()=>setCountryModal(true)} style={styles.liveCountryButton}><Text style={styles.teal}>🌍 {country} ⌄</Text></Pressable>}/><View style={styles.liveHeroNative}><Text style={styles.liveEyebrow}>WORLD TELEVISION</Text><Text style={styles.liveHeroTitle}>Live TV <Text style={{color:"#d52bff"}}>Worldwide.</Text></Text><Text style={styles.muted}>{countries.length} countries · {filtered.length.toLocaleString()} channels</Text></View><View style={styles.searchBox}><Text style={styles.teal}>⌕</Text><TextInput value={q} onChangeText={setQ} placeholder={"Search "+countryName+" channels…"} placeholderTextColor={C.muted} style={styles.searchInput}/></View><ScrollView horizontal showsHorizontalScrollIndicator={false} style={{maxHeight:48,flexGrow:0}} contentContainerStyle={{gap:8,paddingHorizontal:14,paddingVertical:5}}>{categories.map((name:string)=><Pressable key={name} onPress={()=>setCategory(name)} style={[styles.chip,category===name&&styles.chipActive]}><Text style={[styles.chipText,category===name&&{color:C.bg}]}>{name==="all"?"All":name.replace(/-/g," ")}</Text></Pressable>)}</ScrollView>{busy?<Busy/>:err?<Text style={styles.error}>{err}</Text>:<FlatList data={filtered} keyExtractor={(x:any)=>x.id} contentContainerStyle={{paddingHorizontal:13,paddingBottom:22}} ListHeaderComponent={<View style={styles.liveResultsHead}><Text style={styles.blockTitle}>{countryName}</Text><Text style={styles.muted}>{filtered.length.toLocaleString()} available channels</Text></View>} ListEmptyComponent={<View style={styles.empty}><Text style={styles.emptyIcon}>◉</Text><Text style={styles.emptyText}>No matching live channels</Text></View>} renderItem={({item}:any)=><Pressable style={styles.liveChannelCard} onPress={()=>openChannel(item)}><View style={styles.liveLogoNative}>{item.logo?<Image source={{uri:item.logo}} style={{width:42,height:42,resizeMode:"contain"}}/>:<Text style={styles.teal}>{item.name.slice(0,2).toUpperCase()}</Text>}</View><View style={{flex:1}}><Text style={styles.channelName}>{item.name}</Text><Text style={styles.muted}>{item.network||item.categories?.[0]||"Television"} · {item.feeds.length} feed{item.feeds.length===1?"":"s"}</Text></View><Text style={styles.teal}>LIVE ›</Text></Pressable>}/>}<Modal visible={countryModal} transparent animationType="slide" onRequestClose={()=>setCountryModal(false)}><View style={styles.serverModalBackdrop}><View style={styles.serverModalSheet}><View style={styles.serverModalHead}><Text style={styles.serverModalTitle}>SELECT COUNTRY</Text><Pressable onPress={()=>setCountryModal(false)}><Text style={styles.serverModalClose}>✕</Text></Pressable></View><ScrollView style={{maxHeight:500}}>{countries.map((x:any)=><Pressable key={x.code} onPress={()=>{setCountry(x.code);setCategory("all");setCountryModal(false)}} style={styles.serverModalItem}><Text style={styles.serverModalItemName}>{x.flag||"🌍"}  {x.name}</Text><Text style={styles.serverModalItemStatus}>{country===x.code?"SELECTED":x.code}</Text></Pressable>)}</ScrollView></View></View></Modal><Modal visible={feedModal} transparent animationType="slide" onRequestClose={()=>setFeedModal(false)}><View style={styles.serverModalBackdrop}><View style={styles.serverModalSheet}><View style={styles.serverModalHead}><Text style={styles.serverModalTitle}>{activeChannel?.name||"AVAILABLE FEEDS"}</Text><Pressable onPress={()=>setFeedModal(false)}><Text style={styles.serverModalClose}>✕</Text></Pressable></View><ScrollView style={{maxHeight:430}}>{(activeChannel?.feeds||[]).map((feed:any,index:number)=><Pressable key={feed.url} onPress={()=>playFeed(feed,index)} style={styles.serverModalItem}><Text style={styles.serverModalItemName}>{feed.title||feed.quality||"Feed "+(index+1)}</Text><Text style={styles.serverModalItemStatus}>PLAY FEED</Text></Pressable>)}</ScrollView></View></View></Modal></Screen>;
 }
-function PermissionsScreen({navigation}:any){
- const [status,setStatus]=useState<Record<string,boolean>>({});
- const [busy,setBusy]=useState("");
- const android=Platform.OS==="android";
- const permissionList=[
-  {key:"notifications",label:"Notifications",detail:"Download progress, completion and important app alerts.",permission:"android.permission.POST_NOTIFICATIONS",min:33},
-  {key:"images",label:"Photos & images",detail:"Access images only when you choose to use a media feature.",permission:"android.permission.READ_MEDIA_IMAGES",legacy:"android.permission.READ_EXTERNAL_STORAGE",min:33},
-  {key:"videos",label:"Video library",detail:"Access shared videos when you choose a media-library feature.",permission:"android.permission.READ_MEDIA_VIDEO",legacy:"android.permission.READ_EXTERNAL_STORAGE",min:33},
-  {key:"audio",label:"Audio library",detail:"Access shared audio files when you choose an audio feature.",permission:"android.permission.READ_MEDIA_AUDIO",legacy:"android.permission.READ_EXTERNAL_STORAGE",min:33},
-  {key:"storage",label:"Files & storage access",detail:"Verify Android's system file picker so you can select files without unsafe unrestricted storage access.",permission:""}
- ];
- const refresh=async()=>{
-  if(!android){setStatus({});return;}
-  const next:Record<string,boolean>={};
-  for(const item of permissionList){
-   if(item.key==="storage"){next[item.key]=(await AsyncStorage.getItem("xurvyna-file-picker-verified"))==="true";continue;}
-   if(item.key==="notifications"&&Number(Platform.Version)<33){next[item.key]=true;continue;}
-   const version=Number(Platform.Version);
-   try{
-    if(version>=34&&(item.key==="images"||item.key==="videos")){
-     const [full,selected]=await Promise.all([PermissionsAndroid.check(item.permission as any),PermissionsAndroid.check("android.permission.READ_MEDIA_VISUAL_USER_SELECTED" as any)]);
-     next[item.key]=full||selected;
-    }else{
-     const permission=version<33?(item.legacy||item.permission):item.permission;
-     next[item.key]=await PermissionsAndroid.check(permission as any);
-    }
-   }catch{next[item.key]=false;}
-  }
-  setStatus(next);
- };
- useEffect(()=>{refresh();const off=navigation.addListener("focus",refresh);return off;},[navigation]);
- const ask=async(item:any)=>{
-  if(!android){Alert.alert("Not required","This permission screen is for Android devices.");return;}
-  if(item.key==="notifications"&&Number(Platform.Version)<33){Alert.alert("Already available","Android does not require notification runtime permission on this version.");return;}
-  if(item.key==="storage"){
-   setBusy(item.key);
-   try{
-    const result=await DocumentPicker.getDocumentAsync({copyToCacheDirectory:true,multiple:false});
-    const verified=!result.canceled&&!!result.assets?.length;
-    if(verified)await AsyncStorage.setItem("xurvyna-file-picker-verified","true");
-    setStatus(current=>({...current,storage:verified}));
-    if(verified)Alert.alert("File access verified","Android opened the system picker and XURVYNA received access to the file you selected. This is scoped access, not unrestricted access to all phone storage.");
-    else Alert.alert("No file selected","Storage access was not changed.");
-   }catch(e:any){Alert.alert("File access",e.message||"Android's system file picker could not be opened.");}
-   finally{setBusy("");}
-   return;
-  }
-  const version=Number(Platform.Version);
-  const permission=version<33?(item.legacy||item.permission):item.permission;
-  setBusy(item.key);
-  try{
-   const rationale={title:"XURVYNA · "+item.label,message:"Allow XURVYNA to use this permission only when you choose the related feature.",buttonPositive:"Allow",buttonNegative:"Deny",buttonNeutral:"Later"};
-   let granted=false,blocked=false;
-   if(version>=34&&(item.key==="images"||item.key==="videos")){
-    const results=await PermissionsAndroid.requestMultiple([item.permission,"android.permission.READ_MEDIA_VISUAL_USER_SELECTED"] as any);
-    granted=results[item.permission]===PermissionsAndroid.RESULTS.GRANTED||results["android.permission.READ_MEDIA_VISUAL_USER_SELECTED"]===PermissionsAndroid.RESULTS.GRANTED;
-    blocked=Object.values(results).some((value:any)=>value===PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN);
-   }else{
-    const result=await PermissionsAndroid.request(permission as any,rationale as any);
-    granted=result===PermissionsAndroid.RESULTS.GRANTED;
-    blocked=result===PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN;
-   }
-   await refresh();
-   if(granted)Alert.alert("Permission allowed",item.label+" access is enabled. Android may limit access to only the media you select.");
-   else if(blocked)Alert.alert("Permission blocked","You can enable it any time from Android Settings.",[{text:"Cancel",style:"cancel"},{text:"Open Settings",onPress:()=>Linking.openSettings()}]);
-   else Alert.alert("Permission not allowed", "XURVYNA will continue without "+item.label.toLowerCase()+" access.");
-  }catch(e:any){Alert.alert("Permission request",e.message||"Unable to request this permission.");}
-  finally{setBusy("");}
- };
- const row=(item:any)=><View key={item.key} style={{padding:14,marginBottom:10,borderRadius:14,backgroundColor:C.panel,borderWidth:1,borderColor:C.line}}><View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:8}}><View style={{flex:1}}><Text style={{color:C.text,fontSize:14,fontWeight:"900"}}>{item.label}</Text><Text style={{color:C.muted,fontSize:11,lineHeight:16,marginTop:5}}>{item.detail}</Text></View><Text style={{color:status[item.key]?"#20d890":"#d6a65a",fontSize:10,fontWeight:"900"}}>{item.key==="storage"?(status[item.key]?"VERIFIED":"SYSTEM PICKER"):status[item.key]?"ALLOWED":"NOT ALLOWED"}</Text></View><Pressable disabled={!!busy} onPress={()=>ask(item)} style={{alignSelf:"flex-start",marginTop:12,paddingHorizontal:15,paddingVertical:9,borderRadius:9,backgroundColor:"#3a174b",opacity:busy===item.key?0.6:1}}><Text style={{color:"#fff",fontSize:11,fontWeight:"900"}}>{busy===item.key?"PLEASE WAIT…":item.key==="storage"?"VERIFY FILE ACCESS":status[item.key]?"CHECK / UPDATE":"ALLOW PERMISSION"}</Text></Pressable></View>;
- return <Screen><Header title="App Permissions" right={<Pressable onPress={refresh}><Text style={styles.teal}>↻ REFRESH</Text></Pressable>}/><ScrollView contentContainerStyle={{padding:14,paddingBottom:30}}><Text style={{color:C.text,fontSize:20,fontWeight:"900",marginBottom:6}}>Your choice. Your control.</Text><Text style={{color:C.muted,fontSize:12,lineHeight:18,marginBottom:17}}>XURVYNA never grants permissions silently. Tap Allow only for the access you want. You can change these choices later in Android Settings.</Text>{permissionList.map(row)}<View style={{padding:14,borderRadius:13,backgroundColor:"#171421",borderWidth:1,borderColor:"#493255",marginTop:3}}><Text style={{color:C.text,fontSize:13,fontWeight:"900"}}>Files, APKs & downloads</Text><Text style={{color:C.muted,fontSize:11,lineHeight:17,marginTop:5}}>App downloads stay in XURVYNA's private storage. When you choose a file or folder, Android's system picker asks you to select it. No unrestricted access to all phone files is requested.</Text></View><Pressable onPress={()=>Linking.openSettings()} style={{marginTop:16,padding:14,alignItems:"center",borderRadius:11,backgroundColor:C.panel2,borderWidth:1,borderColor:C.line}}><Text style={{color:C.text,fontSize:12,fontWeight:"900"}}>OPEN ANDROID APP SETTINGS</Text></Pressable></ScrollView></Screen>;
-}
-function HomeStackNavigator(){return <HomeStack.Navigator id="ZXHHomeStack" screenOptions={{headerShown:false,animation:"slide_from_right"}}><HomeStack.Screen name="HomeMain">{props=><HomeScreen {...props} api={api} styles={styles} Screen={Screen} Busy={Busy} AsyncStorage={AsyncStorage} titleOf={titleOf} typeOf={typeOf} poster={poster}/>}</HomeStack.Screen><HomeStack.Screen name="Search">{props=><SearchScreen {...props} API={API} C={C} api={api} AsyncStorage={AsyncStorage} Keyboard={Keyboard} Alert={Alert} Platform={Platform} Screen={Screen} styles={styles} Busy={Busy} poster={poster} titleOf={titleOf} typeOf={typeOf}/>}</HomeStack.Screen><HomeStack.Screen name="Collection">{props=><CollectionScreen {...props} api={api} styles={styles} Screen={Screen} Header={Header} Busy={Busy} PosterCard={PosterCard} typeOf={typeOf} titleOf={titleOf} poster={poster}/>}</HomeStack.Screen><HomeStack.Screen name="Me">{props=><ProfileScreen {...props} AsyncStorage={AsyncStorage} Screen={Screen} Header={Header} PosterCard={PosterCard} typeOf={typeOf} styles={styles}/>}</HomeStack.Screen><HomeStack.Screen name="Permissions" component={PermissionsScreen}/><HomeStack.Screen name="History">{props=><HistoryScreen {...props} AsyncStorage={AsyncStorage} Screen={Screen} Header={Header} PosterCard={PosterCard} typeOf={typeOf} styles={styles}/>}</HomeStack.Screen><HomeStack.Screen name="ShortDrama">{props=><ShortDramaScreen {...props} API={API} C={C} Screen={Screen} Header={Header} Busy={Busy} styles={styles}/>}</HomeStack.Screen></HomeStack.Navigator>}
+function HomeStackNavigator(){return <HomeStack.Navigator id="ZXHHomeStack" screenOptions={{headerShown:false,animation:"slide_from_right"}}><HomeStack.Screen name="HomeMain">{props=><HomeScreen {...props} api={api} styles={styles} Screen={Screen} Busy={Busy} AsyncStorage={AsyncStorage} titleOf={titleOf} typeOf={typeOf} poster={poster}/>}</HomeStack.Screen><HomeStack.Screen name="Search">{props=><SearchScreen {...props} API={API} C={C} api={api} AsyncStorage={AsyncStorage} Keyboard={Keyboard} Alert={Alert} Platform={Platform} Screen={Screen} styles={styles} Busy={Busy} poster={poster} titleOf={titleOf} typeOf={typeOf}/>}</HomeStack.Screen><HomeStack.Screen name="Collection">{props=><CollectionScreen {...props} api={api} styles={styles} Screen={Screen} Header={Header} Busy={Busy} PosterCard={PosterCard} typeOf={typeOf} titleOf={titleOf} poster={poster}/>}</HomeStack.Screen><HomeStack.Screen name="Me">{props=><ProfileScreen {...props} AsyncStorage={AsyncStorage} Screen={Screen} Header={Header} PosterCard={PosterCard} typeOf={typeOf} styles={styles}/>}</HomeStack.Screen><HomeStack.Screen name="Permissions">{props=><PermissionsScreen {...props} AsyncStorage={AsyncStorage} DocumentPicker={DocumentPicker} PermissionsAndroid={PermissionsAndroid} Platform={Platform} Alert={Alert} Linking={Linking} C={C} Screen={Screen} Header={Header} styles={styles}/>}</HomeStack.Screen><HomeStack.Screen name="History">{props=><HistoryScreen {...props} AsyncStorage={AsyncStorage} Screen={Screen} Header={Header} PosterCard={PosterCard} typeOf={typeOf} styles={styles}/>}</HomeStack.Screen><HomeStack.Screen name="ShortDrama">{props=><ShortDramaScreen {...props} API={API} C={C} Screen={Screen} Header={Header} Busy={Busy} styles={styles}/>}</HomeStack.Screen></HomeStack.Navigator>}
 function Tabs(){const insets=useSafeAreaInsets();return <Tab.Navigator id="ZXHBottomTabs" screenOptions={{headerShown:false,tabBarStyle:{backgroundColor:"#09090f",borderTopColor:"#342044",height:56+insets.bottom,paddingTop:5,paddingBottom:Math.max(insets.bottom,5),elevation:18},tabBarActiveTintColor:"#d52bff",tabBarInactiveTintColor:"#9ca7ae",tabBarLabelStyle:{fontSize:10,fontWeight:"700"}}}><Tab.Screen name="Home" component={HomeStackNavigator} options={{tabBarLabel:"Home",tabBarIcon:({color})=><Text style={{color,fontSize:19}}>⌂</Text>}}/><Tab.Screen name="Movies" options={{tabBarLabel:"Movies",tabBarIcon:({color})=><Text style={{color,fontSize:18}}>▣</Text>}}>{props=><CatalogScreen {...props} api={api} styles={styles} Screen={Screen} Header={Header} Busy={Busy} Shelf={Shelf}/>}</Tab.Screen><Tab.Screen name="Series" options={{tabBarLabel:"Series",tabBarIcon:({color})=><Text style={{color,fontSize:18}}>▤</Text>}}>{props=><CatalogScreen {...props} api={api} styles={styles} Screen={Screen} Header={Header} Busy={Busy} Shelf={Shelf}/>}</Tab.Screen><Tab.Screen name="Live TV" component={LiveTVScreen} options={{tabBarLabel:"Live TV",tabBarIcon:({color})=><Text style={{color,fontSize:18}}>▣</Text>}}/><Tab.Screen name="Downloads" options={{tabBarLabel:"Downloads",tabBarIcon:({color})=><Text style={{color,fontSize:18}}>↓</Text>}}>{props=><DownloadsScreen {...props} C={C} api={api} Alert={Alert} Screen={Screen} Header={Header} Busy={Busy} styles={styles} typeOf={typeOf} titleOf={titleOf} poster={poster}/>}</Tab.Screen></Tab.Navigator>}
 const navigationRef=createNavigationContainerRef();
 function Root(){
