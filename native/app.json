@@ -2,14 +2,14 @@
   "expo": {
     "name": "XURVYNA",
     "slug": "xurvyna",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#05040a",
     "icon": "./assets/icon.png",
     "android": {
       "package": "com.zxh.official.movieshub",
-      "versionCode": 1,
+      "versionCode": 2,
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#05040a"
