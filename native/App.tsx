@@ -331,8 +331,16 @@ function PermissionsScreen({navigation}:any){
   const next:Record<string,boolean>={};
   for(const item of permissionList){
    if(item.key==="notifications"&&Number(Platform.Version)<33){next[item.key]=true;continue;}
-   const permission=Number(Platform.Version)<33?(item.legacy||item.permission):item.permission;
-   try{next[item.key]=await PermissionsAndroid.check(permission as any);}catch{next[item.key]=false;}
+   const version=Number(Platform.Version);
+   try{
+    if(version>=34&&(item.key==="images"||item.key==="videos")){
+     const [full,selected]=await Promise.all([PermissionsAndroid.check(item.permission as any),PermissionsAndroid.check("android.permission.READ_MEDIA_VISUAL_USER_SELECTED" as any)]);
+     next[item.key]=full||selected;
+    }else{
+     const permission=version<33?(item.legacy||item.permission):item.permission;
+     next[item.key]=await PermissionsAndroid.check(permission as any);
+    }
+   }catch{next[item.key]=false;}
   }
   setStatus(next);
  };
@@ -340,13 +348,24 @@ function PermissionsScreen({navigation}:any){
  const ask=async(item:any)=>{
   if(!android){Alert.alert("Not required","This permission screen is for Android devices.");return;}
   if(item.key==="notifications"&&Number(Platform.Version)<33){Alert.alert("Already available","Android does not require notification runtime permission on this version.");return;}
-  const permission=Number(Platform.Version)<33?(item.legacy||item.permission):item.permission;
+  const version=Number(Platform.Version);
+  const permission=version<33?(item.legacy||item.permission):item.permission;
   setBusy(item.key);
   try{
-   const result=await PermissionsAndroid.request(permission as any,{title:"XURVYNA · "+item.label,message:"Allow XURVYNA to use this permission only when you choose the related feature.",buttonPositive:"Allow",buttonNegative:"Deny",buttonNeutral:"Later"} as any);
+   const rationale={title:"XURVYNA · "+item.label,message:"Allow XURVYNA to use this permission only when you choose the related feature.",buttonPositive:"Allow",buttonNegative:"Deny",buttonNeutral:"Later"};
+   let granted=false,blocked=false;
+   if(version>=34&&(item.key==="images"||item.key==="videos")){
+    const results=await PermissionsAndroid.requestMultiple([item.permission,"android.permission.READ_MEDIA_VISUAL_USER_SELECTED"] as any,rationale as any);
+    granted=results[item.permission]===PermissionsAndroid.RESULTS.GRANTED||results["android.permission.READ_MEDIA_VISUAL_USER_SELECTED"]===PermissionsAndroid.RESULTS.GRANTED;
+    blocked=Object.values(results).some((value:any)=>value===PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN);
+   }else{
+    const result=await PermissionsAndroid.request(permission as any,rationale as any);
+    granted=result===PermissionsAndroid.RESULTS.GRANTED;
+    blocked=result===PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN;
+   }
    await refresh();
-   if(result===PermissionsAndroid.RESULTS.GRANTED)Alert.alert("Permission allowed",item.label+" access is enabled.");
-   else if(result===PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN)Alert.alert("Permission blocked","You can enable it any time from Android Settings.",[{text:"Cancel",style:"cancel"},{text:"Open Settings",onPress:()=>Linking.openSettings()}]);
+   if(granted)Alert.alert("Permission allowed",item.label+" access is enabled. Android may limit access to only the media you select.");
+   else if(blocked)Alert.alert("Permission blocked","You can enable it any time from Android Settings.",[{text:"Cancel",style:"cancel"},{text:"Open Settings",onPress:()=>Linking.openSettings()}]);
    else Alert.alert("Permission not allowed", "XURVYNA will continue without "+item.label.toLowerCase()+" access.");
   }catch(e:any){Alert.alert("Permission request",e.message||"Unable to request this permission.");}
   finally{setBusy("");}
