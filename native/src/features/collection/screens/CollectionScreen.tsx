@@ -1,6 +1,5 @@
 import {useEffect,useState} from "react";
 import {FlatList,Image,Pressable,ScrollView,StyleSheet,Text,View} from "react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import {styles} from "../../../shared/theme/styles";
 import {Busy,Header,PosterCard,Screen} from "../../../shared/components/Primitives";
 import {api,poster,titleOf,typeOf} from "../../../services/api/apiClient";
