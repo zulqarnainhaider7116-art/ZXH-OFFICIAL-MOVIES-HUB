@@ -1,11 +1,9 @@
-import React,{useEffect,useMemo,useRef,useState} from "react";
-import {ActivityIndicator,Alert,BackHandler,Dimensions,FlatList,Image,Keyboard,Linking,Modal,Platform,Pressable,RefreshControl,ScrollView,Share,StatusBar,StyleSheet,Text,TextInput,View} from "react-native";
-import {VideoView,useVideoPlayer} from "expo-video";
-import * as ScreenOrientation from "expo-screen-orientation";
+import {useEffect,useState} from "react";
+import {Alert,FlatList,Image,Modal,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import {C} from "../../../shared/theme/colors";
 import {styles} from "../../../shared/theme/styles";
-import {Busy,Header,PosterCard,Screen} from "../../../shared/components/Primitives";
-import {API,api,poster,titleOf,typeOf} from "../../../services/api/apiClient";
+import {Busy,Header,Screen} from "../../../shared/components/Primitives";
+import {API} from "../../../services/api/apiClient";
 import {shortDramaArray,sdFirst,shortDramaItem,shortDramaEpisodeUrl,shortDramaEpisodeNumber} from "../../../services/api/shortDrama";
 import {ShortDramaNativePlayer} from "../../../players/ShortDramaPlayer";
 function ShortDramaScreen({navigation}:any){
@@ -59,5 +57,4 @@ function ShortDramaScreen({navigation}:any){
   <ShortDramaNativePlayer key={playerEntry?.url||"short-drama-player"} entry={playerEntry?{...playerEntry,episodesOpen}:null} onClose={()=>{setPlayerEntry(null);setEpisodesOpen(false)}} onEpisodes={()=>setEpisodesOpen(v=>!v)} onSelectEpisode={(index:number)=>{setEpisodesOpen(false);playEpisode(index)}} onNext={nextEpisode}/>
  </Screen>;
 }
-
 export {ShortDramaScreen};
