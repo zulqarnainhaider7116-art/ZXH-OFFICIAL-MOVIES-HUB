@@ -63,7 +63,10 @@ function asRecord(value: any): Record<string, any> {
 function candidateFrom(value: any, fallbackProvider: string): DiscoveredDownloadSource | null {
   const source = asRecord(value);
   const url = String(source.download_url || source.url || source.direct_url || source.link || "");
-  if (!/^https:\/\//i.test(url)) return null;\n  let pathname = "";\n  try { pathname = new URL(url).pathname; } catch { return null; }\n  if (BLOCKED_PAGE_HINTS.test(pathname)) return null;
+  if (!/^https:\/\//i.test(url)) return null;
+  let pathname = "";
+  try { pathname = new URL(url).pathname; } catch { return null; }
+  if (BLOCKED_PAGE_HINTS.test(pathname)) return null;
   const directFlag = source.direct === true || source.is_direct === true || source.type === "direct";
   if (!MEDIA_EXTENSION.test(url) && !directFlag) return null;
   return {
