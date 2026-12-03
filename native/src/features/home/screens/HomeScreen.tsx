@@ -1,11 +1,11 @@
 import React,{useEffect,useRef,useState} from "react";
 import {Alert,Dimensions,FlatList,Image,Pressable,RefreshControl,ScrollView,Text,View} from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {C} from "../../shared/theme/colors";
-import {styles} from "../../shared/theme/styles";
-import {Busy,Screen} from "../../shared/components/Primitives";
-import {api,poster,titleOf,typeOf} from "../../services/api/apiClient";
-import type {Item} from "../../services/api/apiClient";
+import {C} from "../../../shared/theme/colors";
+import {styles} from "../../../shared/theme/styles";
+import {Busy,Screen} from "../../../shared/components/Primitives";
+import {api,poster,titleOf,typeOf} from "../../../services/api/apiClient";
+import type {Item} from "../../../services/api/apiClient";
 function NativeRanking({navigation}:any){
  const [tab,setTab]=useState("Movies");const [items,setItems]=useState<Item[]>([]);const [loading,setLoading]=useState(true);const [error,setError]=useState("");
  useEffect(()=>{let active=true;setLoading(true);setError("");(async()=>{try{let path="/movie/top_rated",params:any={region:"US",page:"1"};if(tab==="TV Series"){path="/tv/top_rated";params={page:"1"};}else if(tab==="Anime"){path="/discover/tv";params={with_genres:"16",with_original_language:"ja",sort_by:"vote_average.desc","vote_count.gte":"20"};}else if(tab==="Trending"){path="/trending/all/week";params={};}const data=await api(path,params);const next=(data.results||[]).filter((x:Item)=>x.poster_path).slice(0,5).map((x:Item)=>({...x,media_type:x.media_type||(tab==="TV Series"||tab==="Anime"?"tv":"movie")}));if(active)setItems(next);}catch(e:any){if(active){setItems([]);setError(e.message||"Ranking is temporarily unavailable.");}}finally{if(active)setLoading(false);}})();return()=>{active=false}},[tab]);

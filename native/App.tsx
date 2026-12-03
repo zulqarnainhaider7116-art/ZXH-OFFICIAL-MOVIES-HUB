@@ -8,6 +8,7 @@ import {HomeScreen} from "./src/features/home/screens/HomeScreen";
 import {CatalogScreen,SearchScreen} from "./src/features/search/screens/SearchScreen";
 import {CollectionScreen,DetailsScreen} from "./src/features/collection/screens/CollectionScreen";
 import {shortDramaArray,sdFirst,shortDramaItem,shortDramaEpisodeUrl,shortDramaEpisodeNumber} from "./src/features/short-drama/utils/normalizers";
+import {ensureDownloadNotificationPermission} from "./src/shared/permissions/notifications";
 import React, {useEffect,useMemo,useRef,useState} from "react";
 import {ActivityIndicator,Alert,BackHandler,Dimensions,FlatList,Image,Keyboard,Linking,Platform,Pressable,RefreshControl,ScrollView,Share,StatusBar,StyleSheet,Text,TextInput,View,Modal,PermissionsAndroid} from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -25,7 +26,6 @@ import {StatusBar as ExpoStatusBar} from "expo-status-bar";
 import {initializeDownloads,subscribeDownloads,readDownloads,pauseDownload,resumeDownload,cancelDownload,retryDownload,removeDownload,listSavedDownloads,enqueueAuthorizedDownloads,XurvynaDownload} from "./src/features/downloads/services/downloadManager";
 import {discoverDownloadSources,chooseVerifiedDownloadSource} from "./src/features/downloads/utils/downloadSources";
 
-async function ensureDownloadNotificationPermission(){if(Platform.OS!=="android"||Number(Platform.Version)<33)return true;try{return await PermissionsAndroid.request("android.permission.POST_NOTIFICATIONS" as any)===PermissionsAndroid.RESULTS.GRANTED;}catch{return false;}}
 function ShortDramaNativePlayer({entry,onClose,onNext,onEpisodes,onSelectEpisode}:any){
  const [muted,setMuted]=useState(true);
 
