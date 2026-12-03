@@ -331,7 +331,7 @@ function PermissionsScreen({navigation}:any){
   if(!android){setStatus({});return;}
   const next:Record<string,boolean>={};
   for(const item of permissionList){
-   if(item.key==="storage"){next[item.key]=status.storage||false;continue;}
+   if(item.key==="storage"){next[item.key]=(await AsyncStorage.getItem("xurvyna-file-picker-verified"))==="true";continue;}
    if(item.key==="notifications"&&Number(Platform.Version)<33){next[item.key]=true;continue;}
    const version=Number(Platform.Version);
    try{
@@ -355,6 +355,7 @@ function PermissionsScreen({navigation}:any){
    try{
     const result=await DocumentPicker.getDocumentAsync({copyToCacheDirectory:true,multiple:false});
     const verified=!result.canceled&&!!result.assets?.length;
+    if(verified)await AsyncStorage.setItem("xurvyna-file-picker-verified","true");
     setStatus(current=>({...current,storage:verified}));
     if(verified)Alert.alert("File access verified","Android opened the system picker and XURVYNA received access to the file you selected. This is scoped access, not unrestricted access to all phone storage.");
     else Alert.alert("No file selected","Storage access was not changed.");
