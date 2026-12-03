@@ -3,7 +3,7 @@ name: Build XURVYNA Standalone Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, "release/xurvyna-premium-product"]
+    branches: [main, "release/xurvyna-premium-product", "refactor/native-modular-structure"]
     paths:
       - "native/**"
       - ".github/workflows/native-android.yml"
