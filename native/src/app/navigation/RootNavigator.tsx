@@ -1,4 +1,4 @@
-import React,{useEffect,useState} from "react";
+import {useEffect,useState} from "react";
 import {ActivityIndicator,Alert,BackHandler,PermissionsAndroid,Platform,Text,View} from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {NavigationContainer,createNavigationContainerRef} from "@react-navigation/native";
