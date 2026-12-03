@@ -1,4 +1,4 @@
-export const API=(process.env.EXPO_PUBLIC_API_BASE_URL||"https://zxh-official-movies-hub.vercel.app").replace(/\\/+$/, "");
+export const API=(process.env.EXPO_PUBLIC_API_BASE_URL||"https://zxh-official-movies-hub.vercel.app").replace(/\/+$/, "");
 export const IMG="https://image.tmdb.org/t/p";
 export type Item={id:number;media_type?:"movie"|"tv"|"person";title?:string;name?:string;poster_path?:string|null;backdrop_path?:string|null;overview?:string;vote_average?:number;release_date?:string;first_air_date?:string;genre_ids?:number[];[key:string]:any};
 export type DownloadItem={id:string;title:string;url:string;poster?:string;filename?:string;label?:string;localUri?:string;status?:string};
