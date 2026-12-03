@@ -1,3 +1,6 @@
+import React,{useEffect,useState} from "react";
+import {FlatList,Image,Pressable,ScrollView,Text,View} from "react-native";
+
 type Item={id:number;media_type?:"movie"|"tv"|"person";title?:string;name?:string;poster_path?:string|null;backdrop_path?:string|null;overview?:string;vote_average?:number;release_date?:string;first_air_date?:string;genre_ids?:number[];[key:string]:any};
 
 export default function NativeRanking({navigation,api,styles,Busy,titleOf,typeOf,poster}:any){
