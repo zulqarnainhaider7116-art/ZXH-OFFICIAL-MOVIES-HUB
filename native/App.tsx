@@ -8,7 +8,7 @@ import {createNativeStackNavigator} from "@react-navigation/native-stack";
 import {SafeAreaProvider,useSafeAreaInsets} from "react-native-safe-area-context";
 import {WebView} from "react-native-webview";
 import * as DocumentPicker from "expo-document-picker";
-import * as MediaLibrary from "expo-media-library";
+import * as MediaLibrary from "expo-media-library/legacy";
 import * as ScreenOrientation from "expo-screen-orientation";
 import * as FileSystem from "expo-file-system/legacy";
 import {VideoView,useVideoPlayer} from "expo-video";
