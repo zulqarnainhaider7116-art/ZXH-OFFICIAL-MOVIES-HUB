@@ -26,31 +26,7 @@ const shortDramaItem=(raw:any)=>({
 const shortDramaEpisodeUrl=(raw:any)=>String(sdFirst(raw,["url","playUrl","play_url","videoUrl","video_url","video","m3u8","streamUrl","stream_url","play_url_hls","playableUrl","playbackUrl","playback_url","src"],""));
 const shortDramaEpisodeNumber=(raw:any,index:number)=>Number(sdFirst(raw,["episode","ep","episodeNo","episode_no","episode_order","episodeOrder","order","number","index"],index+1))||index+1;
 
-const shortDramaArray=(payload:any):any[]=>{
- const seen=new Set<any>();
- const walk=(value:any,depth=0):any[]|null=>{
-  if(!value||depth>6||typeof value!=="object"||seen.has(value))return null;
-  seen.add(value);
-  if(Array.isArray(value))return value;
-  for(const key of ["data","result","list","items","content","shows","dramas","episodes","categories","records"]){if(value[key]!==undefined){const found=walk(value[key],depth+1);if(found?.length)return found;}}
-  for(const child of Object.values(value)){const found=walk(child,depth+1);if(found?.length)return found;}
-  return null;
- };
- return walk(payload)||[];
-};
-const sdFirst=(raw:any,keys:string[],fallback:any="")=>{for(const key of keys){const value=raw?.[key];if(value!==undefined&&value!==null&&value!=="")return value;}return fallback;};
-const shortDramaItem=(raw:any)=>({
- ...raw,
- id:String(sdFirst(raw,["id","showId","show_id","dramaId","drama_id","bookId","book_id","seriesId","series_id","contentId","videoId","video_id"],"")),
- title:String(sdFirst(raw,["title","name","showName","show_name","bookName","book_name","seriesName","series_name","dramaName","drama_name","video_name"],"Untitled")),
- poster:String(sdFirst(raw,["poster","cover","coverUrl","cover_url","cover_image","coverImage","vertical_cover","verticalCover","image","imageUrl","image_url","thumb","thumb_url","thumbnail"],"")),
- synopsis:String(sdFirst(raw,["description","synopsis","intro","desc","story","summary"],"")),
- rating:sdFirst(raw,["rating","score","vote_average"],"")
-});
-const shortDramaEpisodeUrl=(raw:any)=>String(sdFirst(raw,["url","playUrl","play_url","videoUrl","video_url","video","m3u8","streamUrl","stream_url","play_url_hls","playableUrl","playbackUrl","playback_url","src"],""));
-const shortDramaEpisodeNumber=(raw:any,index:number)=>Number(sdFirst(raw,["episode","ep","episodeNo","episode_no","episode_order","episodeOrder","order","number","index"],index+1))||index+1;
-
-function ShortDramaNativePlayer({entry,onClose,onNext,onEpisodes,onSelectEpisode}:any){
+function ShortDramaNativePlayer({entry,onClose,onNext,onEpisodes,onSelectEpisode,C}:any){
  const [muted,setMuted]=useState(true);
 
  const player=useVideoPlayer(entry?.url||"", (p:any)=>{p.muted=true;p.play();});
@@ -148,7 +124,7 @@ function ShortDramaScreen({navigation,API,C,Screen,Header,Busy,styles}:any){
   </View>}
   <Modal visible={keywordOpen||filterOpen} transparent animationType="fade" onRequestClose={()=>{setKeywordOpen(false);setFilterOpen(false)}}><Pressable onPress={()=>{setKeywordOpen(false);setFilterOpen(false)}} style={{flex:1,backgroundColor:"rgba(0,0,0,.65)",justifyContent:"flex-start",paddingTop:92}}><Pressable onPress={()=>{}} style={{marginHorizontal:16,padding:15,borderRadius:14,backgroundColor:"#201b27",maxHeight:"72%"}}><View style={{flexDirection:"row",justifyContent:"space-between",alignItems:"center",marginBottom:12}}><Text style={{color:"#fff",fontSize:14,fontWeight:"900"}}>{keywordOpen?"Keyword":"Filter"}</Text><Pressable onPress={()=>{setKeywordOpen(false);setFilterOpen(false)}}><Text style={{color:"#fff",fontSize:22}}>×</Text></Pressable></View><ScrollView><Pressable onPress={()=>{setKeyword("all");setMode("popular");setKeywordOpen(false);setFilterOpen(false);loadCollection("popular",search,locale,"all")}} style={{paddingVertical:12,borderBottomWidth:1,borderBottomColor:C.line}}><Text style={{color:"#fff",fontSize:12,fontWeight:"800"}}>All</Text></Pressable>{categories.map(cat=><Pressable key={cat.id} onPress={()=>{setKeyword(cat.id);setKeywordOpen(false);setFilterOpen(false);loadCollection("category",search,locale,cat.id)}} style={{paddingVertical:12,borderBottomWidth:1,borderBottomColor:C.line}}><Text style={{color:"#fff",fontSize:12,fontWeight:"800"}}>{cat.name}</Text></Pressable>)}</ScrollView></Pressable></Pressable></Modal>
   <Modal visible={playerBusy} transparent animationType="fade"><View style={styles.serverModalBackdrop}><Busy/></View></Modal>
-  <ShortDramaNativePlayer key={playerEntry?.url||"short-drama-player"} entry={playerEntry?{...playerEntry,episodesOpen}:null} onClose={()=>{setPlayerEntry(null);setEpisodesOpen(false)}} onEpisodes={()=>setEpisodesOpen(v=>!v)} onSelectEpisode={(index:number)=>{setEpisodesOpen(false);playEpisode(index)}} onNext={nextEpisode}/>
+  <ShortDramaNativePlayer C={C} key={playerEntry?.url||"short-drama-player"} entry={playerEntry?{...playerEntry,episodesOpen}:null} onClose={()=>{setPlayerEntry(null);setEpisodesOpen(false)}} onEpisodes={()=>setEpisodesOpen(v=>!v)} onSelectEpisode={(index:number)=>{setEpisodesOpen(false);playEpisode(index)}} onNext={nextEpisode}/>
  </Screen>;
 }
 export default ShortDramaScreen;
