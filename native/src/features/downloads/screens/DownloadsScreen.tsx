@@ -1,13 +1,11 @@
-import React,{useEffect,useMemo,useState} from "react";
-import {ActivityIndicator,Alert,FlatList,Image,Linking,Modal,Platform,Pressable,RefreshControl,ScrollView,Text,TextInput,View} from "react-native";
-import * as DocumentPicker from "expo-document-picker";
-import * as FileSystem from "expo-file-system/legacy";
+import {useEffect,useState} from "react";
+import {Alert,Image,Pressable,RefreshControl,ScrollView,Text,View} from "react-native";
 import {C} from "../../../shared/theme/colors";
 import {styles} from "../../../shared/theme/styles";
-import {Busy,Header,PosterCard,Screen} from "../../../shared/components/Primitives";
+import {Busy,Header,Screen} from "../../../shared/components/Primitives";
 import {api,poster,titleOf,typeOf} from "../../../services/api/apiClient";
 import type {Item} from "../../../services/api/apiClient";
-import {initializeDownloads,subscribeDownloads,readDownloads,pauseDownload,resumeDownload,cancelDownload,retryDownload,removeDownload,listSavedDownloads,XurvynaDownload} from "../services/downloadManager";
+import {initializeDownloads,subscribeDownloads,readDownloads,pauseDownload,resumeDownload,cancelDownload,retryDownload,removeDownload,XurvynaDownload} from "../services/downloadManager";
 import {useLocalFiles} from "../../local-files/hooks/useLocalFiles";
 import {LocalFilesScreen} from "../../local-files/screens/LocalFilesScreen";
 function DownloadsScreen({navigation}:any){
@@ -28,5 +26,4 @@ function DownloadsScreen({navigation}:any){
  <View style={styles.downloadForYou}><View style={styles.downloadForYouHead}><Text style={styles.blockTitle}>For You</Text><Text style={styles.muted}>Picked for your next watch</Text></View><View style={styles.downloadForYouGrid}>{recommendations.map((item,index)=><Pressable key={String(item.id)+typeOf(item)} style={styles.downloadForYouCard} onPress={()=>navigation.navigate("Details",{item})}><View style={{position:"relative"}}><Image source={{uri:poster(item.poster_path)}} style={styles.downloadForYouPoster}/><View style={styles.dashRankBadge}><Text style={[styles.dashRankText,{color:["#ffd447","#c9d8e8","#e89a62","#b65cff","#20d8c5","#ff5b87"][index%6]}]}>{index+1}</Text></View></View><Text numberOfLines={2} style={styles.downloadForYouTitle}>{titleOf(item)}</Text></Pressable>)}</View></View>
  </ScrollView>{busy&&<Busy/>}</Screen>;
 }
-
 export {DownloadsScreen};
