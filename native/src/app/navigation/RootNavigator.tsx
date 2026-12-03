@@ -5,7 +5,7 @@ import {NavigationContainer,createNavigationContainerRef} from "@react-navigatio
 import {createNativeStackNavigator} from "@react-navigation/native-stack";
 import {C} from "../../shared/theme/colors";
 import {Tabs} from "./TabNavigator";
-import {DetailsScreen} from "../../features/collection/screens/CollectionScreen";
+import {DetailsScreen} from "../../features/details/screens/DetailsScreen";
 import {PlayerScreen,ShortTVPlayerScreen} from "../../players/MoviePlayer";
 import {YouTubePlayerScreen} from "../../players/YouTubePlayer";
 import {NativeStreamScreen} from "../../players/LivePlayer";
