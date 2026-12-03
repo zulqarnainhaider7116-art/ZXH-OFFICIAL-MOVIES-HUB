@@ -11,7 +11,6 @@ function PermissionsScreen({navigation}:any){
  const android=Platform.OS==="android";
  const permissionList=[
   {key:"notifications",label:"Notifications",detail:"Download progress, completion and important app alerts.",permission:"android.permission.POST_NOTIFICATIONS",min:33},
-  {key:"images",label:"Photos & images",detail:"Access images only when you choose to use a media feature.",permission:"android.permission.READ_MEDIA_IMAGES",legacy:"android.permission.READ_EXTERNAL_STORAGE",min:33},
   {key:"videos",label:"Video library",detail:"Access shared videos when you choose a media-library feature.",permission:"android.permission.READ_MEDIA_VIDEO",legacy:"android.permission.READ_EXTERNAL_STORAGE",min:33},
   {key:"audio",label:"Audio library",detail:"Access shared audio files when you choose an audio feature.",permission:"android.permission.READ_MEDIA_AUDIO",legacy:"android.permission.READ_EXTERNAL_STORAGE",min:33},
   {key:"storage",label:"Files & storage access",detail:"Verify Android's system file picker so you can select files without unsafe unrestricted storage access.",permission:""}
@@ -24,7 +23,7 @@ function PermissionsScreen({navigation}:any){
    if(item.key==="notifications"&&Number(Platform.Version)<33){next[item.key]=true;continue;}
    const version=Number(Platform.Version);
    try{
-    if(version>=34&&(item.key==="images"||item.key==="videos")){
+    if(version>=34&&item.key==="videos"){
      const [full,selected]=await Promise.all([PermissionsAndroid.check(item.permission as any),PermissionsAndroid.check("android.permission.READ_MEDIA_VISUAL_USER_SELECTED" as any)]);
      next[item.key]=full||selected;
     }else{
