@@ -6,7 +6,9 @@ import {createNativeStackNavigator} from "@react-navigation/native-stack";
 import {C} from "../../shared/theme/colors";
 import {Tabs} from "./TabNavigator";
 import {DetailsScreen} from "../../features/collection/screens/CollectionScreen";
-import {PlayerScreen,ShortTVPlayerScreen,YouTubePlayerScreen,NativeStreamScreen} from "../../players/MoviePlayer";
+import {PlayerScreen,ShortTVPlayerScreen} from "../../players/MoviePlayer";
+import {YouTubePlayerScreen} from "../../players/YouTubePlayer";
+import {NativeStreamScreen} from "../../players/LivePlayer";
 const Stack=createNativeStackNavigator();
 const navigationRef=createNavigationContainerRef();
 function Root(){
