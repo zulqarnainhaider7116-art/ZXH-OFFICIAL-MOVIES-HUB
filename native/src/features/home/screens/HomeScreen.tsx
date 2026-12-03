@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from "react";
-import NativeRanking from "./components/NativeRanking";
+import NativeRanking from "../components/NativeRanking";
 import {Alert,Dimensions,FlatList,Image,Pressable,RefreshControl,ScrollView,StyleSheet,Text,View} from "react-native";
 
 type Item={id:number;media_type?:"movie"|"tv"|"person";title?:string;name?:string;poster_path?:string|null;backdrop_path?:string|null;overview?:string;vote_average?:number;release_date?:string;first_air_date?:string;genre_ids?:number[];[key:string]:any};
