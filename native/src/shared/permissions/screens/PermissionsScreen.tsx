@@ -2,6 +2,7 @@ import React,{useEffect,useState} from "react";
 import {Alert,Linking,PermissionsAndroid,Platform,Pressable,ScrollView,Text,View} from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import * as MediaLibrary from "expo-media-library/legacy";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import {C} from "../../theme/colors";
 import {styles} from "../../theme/styles";
 import {Header,Screen} from "../../components/Primitives";
