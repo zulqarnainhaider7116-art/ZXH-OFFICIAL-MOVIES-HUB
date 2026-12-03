@@ -25,6 +25,10 @@
         "WAKE_LOCK",
         "READ_MEDIA_VISUAL_USER_SELECTED",
         "READ_EXTERNAL_STORAGE"
+      ],
+      "blockedPermissions": [
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
       ]
     },
     "plugins": [
@@ -39,7 +43,15 @@
       ],
       "expo-video",
       "@kesha-antonov/react-native-background-downloader",
-      "expo-media-library",
+      [
+        "expo-media-library",
+        {
+          "granularPermissions": [
+            "video",
+            "audio"
+          ]
+        }
+      ],
       "expo-screen-orientation"
     ],
     "extra": {
