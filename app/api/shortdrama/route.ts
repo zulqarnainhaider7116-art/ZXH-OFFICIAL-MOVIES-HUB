@@ -64,6 +64,7 @@ export async function GET(request: NextRequest) {
   } else if (op === "category") {
     const category = numberParam(params.get("category"), 1, 1, 100000);
     path = "/category/" + category;
+    upstream.set("page", String(page));
     upstream.set("pageSize", String(pageSize));
   } else if (op === "categories") {
     // APIShort documents category/{id}, but does not expose a category-index endpoint for ShortMax.
@@ -73,6 +74,7 @@ export async function GET(request: NextRequest) {
     if (keyword.length < 2) return json(400, { success: false, error: "Search requires at least two characters." });
     path = "/search";
     upstream.set("q", keyword);
+    upstream.set("page", String(page));
   } else if (op === "detail" || op === "episodes" || op === "play") {
     const id = (params.get("id") || "").trim();
     if (!/^[A-Za-z0-9_-]{1,100}$/.test(id)) return json(400, { success: false, error: "A valid ShortMax drama ID is required." });
