@@ -19,14 +19,11 @@ function Root(){
    const alreadyAsked=await AsyncStorage.getItem(key);
    if(!alreadyAsked&&Platform.OS==="android"){
     const version=Number(Platform.Version);
-    const requested:string[]=[];
-    if(version>=33)requested.push("android.permission.POST_NOTIFICATIONS");
-    if(version>=34)requested.push("android.permission.READ_MEDIA_IMAGES","android.permission.READ_MEDIA_VIDEO","android.permission.READ_MEDIA_AUDIO","android.permission.READ_MEDIA_VISUAL_USER_SELECTED");
-    else if(version>=33)requested.push("android.permission.READ_MEDIA_IMAGES","android.permission.READ_MEDIA_VIDEO","android.permission.READ_MEDIA_AUDIO");
-    else requested.push("android.permission.READ_EXTERNAL_STORAGE");
-    const missing:string[]=[];
-    for(const permission of requested){try{if(!(await PermissionsAndroid.check(permission as any)))missing.push(permission);}catch{missing.push(permission);}}
-    if(missing.length)await PermissionsAndroid.requestMultiple(missing as any);
+    if(version>=33){
+     const permission="android.permission.POST_NOTIFICATIONS";
+     const granted=await PermissionsAndroid.check(permission as any);
+     if(!granted)await PermissionsAndroid.request(permission as any,{title:"XURVYNA notifications",message:"Allow download progress and completion alerts. Media-library access will only be requested when you open that feature.",buttonPositive:"Allow",buttonNegative:"Not now"});
+    }
     await AsyncStorage.setItem(key,"true");
    }else if(!alreadyAsked)await AsyncStorage.setItem(key,"true");
   }catch(e){try{await AsyncStorage.setItem("xurvyna-first-launch-permissions-v1","true");}catch{}}
