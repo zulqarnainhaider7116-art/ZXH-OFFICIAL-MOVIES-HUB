@@ -3,9 +3,9 @@ import {Alert,Linking,PermissionsAndroid,Platform,Pressable,ScrollView,Text,View
 import * as DocumentPicker from "expo-document-picker";
 import * as MediaLibrary from "expo-media-library/legacy";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {C} from "../theme/colors";
-import {styles} from "../theme/styles";
-import {Header,Screen} from "../components/Primitives";
+import {C} from "../../theme/colors";
+import {styles} from "../../theme/styles";
+import {Header,Screen} from "../../components/Primitives";
 function PermissionsScreen({navigation}:any){
  const [status,setStatus]=useState<Record<string,boolean>>({});
  const [busy,setBusy]=useState("");
