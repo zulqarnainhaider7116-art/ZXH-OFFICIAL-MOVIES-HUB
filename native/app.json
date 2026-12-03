@@ -3,7 +3,7 @@
     "name": "XURVYNA",
     "slug": "xurvyna",
     "version": "1.0.5",
-    "orientation": "portrait",
+    "orientation": "default",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#05040a",
     "icon": "./assets/icon.png",
