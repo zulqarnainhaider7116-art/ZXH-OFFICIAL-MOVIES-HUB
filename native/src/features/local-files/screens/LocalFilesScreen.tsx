@@ -1,4 +1,3 @@
-import React from "react";
 import {Pressable,Text,View} from "react-native";
 import {styles} from "../../../shared/theme/styles";
 type Props={files:any[];mediaPermission:boolean;onRefresh:()=>void;onOpen:(uri:string,title:string)=>void};
