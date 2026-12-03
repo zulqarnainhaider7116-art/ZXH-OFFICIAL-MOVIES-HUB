@@ -1,10 +1,9 @@
-import React,{useEffect,useState} from "react";
+import {useEffect,useState} from "react";
 import {ActivityIndicator,Image,Modal,Platform,Pressable,ScrollView,StatusBar,Text,View} from "react-native";
 import {VideoView,useVideoPlayer} from "expo-video";
 import {C} from "../../shared/theme/colors";
 function ShortDramaNativePlayer({entry,onClose,onNext,onEpisodes,onSelectEpisode}:any){
  const [muted,setMuted]=useState(true);
-
  const player=useVideoPlayer(entry?.url||"", (p:any)=>{p.muted=true;p.play();});
  useEffect(()=>{player.muted=muted;},[muted,player]);
  useEffect(()=>{const sub=player.addListener("playToEnd",()=>onNext?.());return()=>sub.remove();},[player,onNext]);
@@ -51,6 +50,4 @@ function ShortDramaNativePlayer({entry,onClose,onNext,onEpisodes,onSelectEpisode
   </View>
  </Modal>;
 }
-
-
 export {ShortDramaNativePlayer};
