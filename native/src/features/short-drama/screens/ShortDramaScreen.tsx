@@ -6,7 +6,7 @@ import {C} from "../../../shared/theme/colors";
 import {styles} from "../../../shared/theme/styles";
 import {Busy,Header,PosterCard,Screen} from "../../../shared/components/Primitives";
 import {API,api,poster,titleOf,typeOf} from "../../../services/api/apiClient";
-import {shortDramaArray,sdFirst,shortDramaItem,shortDramaEpisodeUrl,shortDramaEpisodeNumber} from "../utils/normalizers";
+import {shortDramaArray,sdFirst,shortDramaItem,shortDramaEpisodeUrl,shortDramaEpisodeNumber} from "../../../services/api/shortDrama";
 function ShortDramaNativePlayer({entry,onClose,onNext,onEpisodes,onSelectEpisode}:any){
  const [muted,setMuted]=useState(true);
 
