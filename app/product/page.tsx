@@ -21,8 +21,8 @@ export default function ProductPage() {
     <main className="xp-page">
       <nav className="xp-nav">
         <a className="xp-brand" href="/"><span className="xp-mark">X</span><span>XURVYNA <small>BY ZXH OFFICIAL</small></span></a>
-        <div className="xp-nav-links"><a href="#features">Features</a><a href="#delivery">Handover</a><a href="#licence">Licence</a></div>
-        <a className="xp-nav-cta" href="https://zxh-official-movies-hub.vercel.app/" target="_blank" rel="noreferrer">Live demo ↗</a>
+        <div className="xp-nav-links"><a href="#features">Features</a><a href="#pricing">Packages</a><a href="#delivery">Handover</a><a href="#licence">Licence</a></div>
+        <a className="xp-nav-cta" href="https://t.me/zxh_official786" target="_blank" rel="noreferrer">Contact seller ↗</a>
       </nav>
 
       <section className="xp-hero">
@@ -53,9 +53,19 @@ export default function ProductPage() {
 
       <section className="xp-licence" id="licence"><span className="xp-eyebrow">COMMERCIAL MODEL</span><h2>One codebase.<br/><em>Multiple licences.</em></h2><div className="xp-licence-grid"><article><span>LICENCE TYPE</span><strong>Non-exclusive</strong><p>ZXH OFFICIAL retains ownership of the underlying software and may license it to multiple buyers.</p></article><article><span>AFTER-SALE</span><strong>One-time handover</strong><p>No ongoing maintenance, hosting, provider management or updates are included unless separately agreed.</p></article><article><span>BUYER CONTROL</span><strong>Bring your own stack</strong><p>Buyers configure their own hosting, API keys, content permissions and third-party provider accounts.</p></article></div></section>
 
+      <section className="xp-pricing" id="pricing">
+        <div className="xp-pricing-heading"><div><span className="xp-eyebrow">INDICATIVE LICENCE PACKAGES</span><h2>Choose your<br/><em>software handover.</em></h2></div><p>Suggested launch pricing in USD. Final price, scope and delivery date are confirmed in a written order before payment.</p></div>
+        <div className="xp-pricing-grid">
+          <article className="xp-price-card"><span className="xp-price-label">STARTER</span><strong className="xp-price">$199</strong><small>Web source licence</small><ul><li>Next.js web source code</li><li>Movies and series catalogue modules</li><li>TMDB proxy setup guide</li><li>Environment and deployment checklist</li><li>One-time source handover</li></ul><a href="https://t.me/zxh_official786" target="_blank" rel="noreferrer">Discuss Starter ↗</a></article>
+          <article className="xp-price-card xp-price-featured"><span className="xp-price-label">MOST COMPLETE</span><strong className="xp-price">$399</strong><small>Web + Android source licence</small><ul><li>Everything in Starter</li><li>Separate React Native Android source</li><li>Standalone APK build workflow</li><li>Live TV and Short Drama integration code</li><li>Download and permissions documentation</li></ul><a href="https://t.me/zxh_official786" target="_blank" rel="noreferrer">Discuss Professional ↗</a></article>
+          <article className="xp-price-card"><span className="xp-price-label">PREMIUM</span><strong className="xp-price">$699</strong><small>Complete source + guided handover</small><ul><li>Everything in Professional</li><li>Full provider and API documentation</li><li>Release acceptance checklist</li><li>One scheduled setup walkthrough</li><li>Buyer deployment handover checklist</li></ul><a href="https://t.me/zxh_official786" target="_blank" rel="noreferrer">Discuss Premium ↗</a></article>
+        </div>
+        <p className="xp-pricing-note">All packages are non-exclusive software licences. ZXH OFFICIAL retains ownership. Hosting, API plans, content rights and third-party provider accounts are buyer responsibilities. No ongoing support or business-performance guarantee is included.</p>
+      </section>
+
       <section className="xp-boundaries"><span className="xp-eyebrow">TRANSPARENT PRODUCT SCOPE</span><h2>Software is included.<br/><em>Business guarantees are not.</em></h2><div className="xp-boundary-grid"><p>No guaranteed revenue, users, subscribers or commercial performance.</p><p>No guarantee of third-party streaming uptime, source availability or successful downloads.</p><p>Buyers are responsible for content rights, API subscriptions, hosting and compliance with provider terms.</p><p>Only features that pass the release acceptance checklist should be represented as verified.</p><p>Branding and white-label changes are source-level customizations; a no-code CMS/admin dashboard is not included unless separately built and agreed.</p></div></section>
 
-      <footer className="xp-footer"><div className="xp-brand"><span className="xp-mark">X</span><span>XURVYNA <small>ZXH OFFICIAL</small></span></div><p>Created by <strong>ZULQARNAIN X HAIDER</strong><br/>Premium white-label OTT software.</p><a href="/">Open XURVYNA application ↗</a></footer>
+      <footer className="xp-footer"><div className="xp-brand"><span className="xp-mark">X</span><span>XURVYNA <small>ZXH OFFICIAL</small></span></div><p>Created by <strong>ZULQARNAIN X HAIDER</strong><br/>Premium white-label OTT software.</p><a href="https://zxh-official-movies-hub.vercel.app/" target="_blank" rel="noreferrer">Open live application ↗</a></footer>
     </main>
   );
 }
