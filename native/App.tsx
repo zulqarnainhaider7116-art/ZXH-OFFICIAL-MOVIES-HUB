@@ -13,8 +13,8 @@ import * as ScreenOrientation from "expo-screen-orientation";
 import * as FileSystem from "expo-file-system/legacy";
 import {VideoView,useVideoPlayer} from "expo-video";
 import {StatusBar as ExpoStatusBar} from "expo-status-bar";
-import {initializeDownloads,subscribeDownloads,readDownloads,pauseDownload,resumeDownload,cancelDownload,retryDownload,removeDownload,listSavedDownloads,enqueueAuthorizedDownloads,XurvynaDownload} from "./downloads";
-import {discoverDownloadSources,chooseVerifiedDownloadSource} from "./downloadSources";
+import {initializeDownloads,subscribeDownloads,readDownloads,pauseDownload,resumeDownload,cancelDownload,retryDownload,removeDownload,listSavedDownloads,enqueueAuthorizedDownloads,XurvynaDownload} from "./src/features/downloads/services/downloadManager";
+import {discoverDownloadSources,chooseVerifiedDownloadSource} from "./src/features/downloads/utils/downloadSources";
 
 const API=(process.env.EXPO_PUBLIC_API_BASE_URL||"https://zxh-official-movies-hub.vercel.app").replace(/\/+$/, "");
 const IMG="https://image.tmdb.org/t/p";
