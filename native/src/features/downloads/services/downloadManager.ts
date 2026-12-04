@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as FileSystem from "expo-file-system/legacy";
+import * as MediaLibrary from "expo-media-library/legacy";
 import {
   createDownloadTask,
   getExistingDownloadTasks,
@@ -97,10 +98,24 @@ const bindTask = (task: any, item: XurvynaDownload) => {
     lastProgress.set(item.id, { bytes: bytesDownloaded, at: now });
     void patch(item.id, { status: "downloading", bytesDownloaded, bytesTotal, speed });
   });
-  task.done(({ location, bytesDownloaded, bytesTotal }: any) => {
+  task.done(async ({ location, bytesDownloaded, bytesTotal }: any) => {
     tasks.delete(item.id);
     lastProgress.delete(item.id);
-    void patch(item.id, { status: "completed", localUri: location, bytesDownloaded, bytesTotal, speed: 0 });
+    let savedUri = location;
+    try {
+      let permission = await MediaLibrary.getPermissionsAsync(false, ["video", "audio"] as any);
+      if (!permission.granted) permission = await MediaLibrary.requestPermissionsAsync(false, ["video", "audio"] as any);
+      if (permission.granted) {
+        const asset = await MediaLibrary.createAssetAsync(location);
+        savedUri = asset.uri || location;
+        try {
+          const album = await MediaLibrary.getAlbumAsync("XURVYNA");
+          if (album) await MediaLibrary.addAssetsToAlbumAsync([asset], album, false);
+          else await MediaLibrary.createAlbumAsync("XURVYNA", asset, false);
+        } catch {}
+      }
+    } catch {}
+    await patch(item.id, { status: "completed", localUri: savedUri, bytesDownloaded, bytesTotal, speed: 0 });
   });
   task.error(({ error }: any) => {
     tasks.delete(item.id);
