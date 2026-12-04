@@ -11,7 +11,6 @@ import {ShortDramaNativePlayer} from "../../../players/ShortDramaPlayer";
 import {readStoredJSON,writeStoredJSON,STORAGE_KEYS} from "../../../shared/storage/appStorage";
 import {enqueueAuthorizedDownloads,initializeDownloads} from "../../downloads/services/downloadManager";
 
-const KEYWORD_FALLBACK=["CEO","Sweet Love","Hidden Identity","Weak to Strong","Revenge","Strong Woman","Cute Babies","Abusive Love","Love After Marriage","Werewolf&Vampire"];
 function ShortDramaScreen({navigation}:any){
  const {width:WIDTH}=useWindowDimensions();
  const [items,setItems]=useState<any[]>([]),[featured,setFeatured]=useState<any[]>([]),[shelves,setShelves]=useState<any[]>([]),[categories,setCategories]=useState<any[]>([]);
