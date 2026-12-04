@@ -150,11 +150,11 @@ export const initializeDownloads = async () => {
   return [...itemsCache];
 };
 export const enqueueAuthorizedDownloads = async (entries: XurvynaDownload[]) => {
+  const accepted = entries.filter((entry) => /^https:\/\//i.test(entry.url) && !itemsCache.some((x) => x.url === entry.url && x.status !== "failed" && x.status !== "cancelled"));
+  if (!accepted.length) throw new Error("No new direct download links are available.");
   let mediaPermission = await MediaLibrary.getPermissionsAsync(false, ["video", "audio"] as any);
   if (!mediaPermission.granted) mediaPermission = await MediaLibrary.requestPermissionsAsync(false, ["video", "audio"] as any);
   if (!mediaPermission.granted) throw new Error("Allow media access so completed downloads can be saved to your phone in the XURVYNA album.");
-  const accepted = entries.filter((entry) => /^https:\/\//i.test(entry.url) && !itemsCache.some((x) => x.url === entry.url && x.status !== "failed" && x.status !== "cancelled"));
-  if (!accepted.length) throw new Error("No new direct download links are available.");
   const activeCount = itemsCache.filter((x) => x.status === "queued" || x.status === "downloading").length;
   if (accepted.length > 3 || activeCount + accepted.length > 3) throw new Error("XURVYNA supports up to 3 active downloads at a time. Wait for a slot to become free.");
   for (const entry of accepted) {
