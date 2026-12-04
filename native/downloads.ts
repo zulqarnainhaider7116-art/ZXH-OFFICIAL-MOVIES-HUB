@@ -35,7 +35,10 @@ let initialized = false;
 let itemsCache: XurvynaDownload[] = [];
 let lastProgress = new Map<string, {bytes:number;at:number}>();
 
-setConfig({
+let downloaderConfigured = false;
+const configureDownloader = () => {
+  if (downloaderConfigured) return;
+  setConfig({
   maxParallelDownloads: 3,
   progressInterval: 500,
   progressMinBytes: 0,
@@ -56,6 +59,8 @@ setConfig({
     },
   },
 });
+  downloaderConfigured = true;
+};
 
 const emit = () => listeners.forEach((listener) => listener([...itemsCache]));
 const persist = async () => {
@@ -109,6 +114,7 @@ const bindTask = (task: any, item: XurvynaDownload) => {
   });
 };
 export const initializeDownloads = async () => {
+  configureDownloader();
   if (initialized) return readDownloads();
   initialized = true;
   await readDownloads();
@@ -135,6 +141,7 @@ export const initializeDownloads = async () => {
   return [...itemsCache];
 };
 export const enqueueAuthorizedDownloads = async (entries: XurvynaDownload[]) => {
+  configureDownloader();
   const accepted = entries.filter((entry) => /^https:\/\//i.test(entry.url) && !itemsCache.some((x) => x.url === entry.url && x.status !== "failed" && x.status !== "cancelled"));
   if (!accepted.length) throw new Error("No new direct download links are available.");
   const activeCount = itemsCache.filter((x) => x.status === "queued" || x.status === "downloading").length;
