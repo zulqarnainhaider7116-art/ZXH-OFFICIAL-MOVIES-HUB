@@ -20,12 +20,12 @@ const unwrap = (value: any, depth = 0): any[] => {
   return [];
 };
 const episodeNumber = (item: any, index: number) =>
-  Number(item?.episode ?? item?.ep ?? item?.episodeNo ?? item?.episode_no ?? item?.episode_order ?? item?.order ?? item?.number ?? index + 1) || index + 1;
+  Number(item?.episode ?? item?.ep ?? item?.episodeNo ?? item?.episode_no ?? item?.episode_order ?? item?.episodeOrder ?? item?.order ?? item?.number ?? item?.index ?? index + 1) || index + 1;
 const directUrl = (value: any, depth = 0): string => {
   if (depth > 6 || !value) return "";
   if (typeof value === "string") return /^https?:\/\//i.test(value) ? value : "";
   if (typeof value !== "object") return "";
-  for (const key of ["url", "playUrl", "play_url", "videoUrl", "video_url", "video", "m3u8", "streamUrl", "stream_url", "src", "playableUrl"]) {
+  for (const key of ["url", "playUrl", "play_url", "videoUrl", "video_url", "video", "m3u8", "streamUrl", "stream_url", "play_url_hls", "playbackUrl", "playback_url", "fileUrl", "file_url", "src_url", "src", "playableUrl"]) {
     const candidate = value[key];
     if (typeof candidate === "string" && /^https?:\/\//i.test(candidate)) return candidate;
   }
