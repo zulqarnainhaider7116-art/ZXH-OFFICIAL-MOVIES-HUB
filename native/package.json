@@ -28,7 +28,8 @@
     "@kesha-antonov/react-native-background-downloader": "^5.0.0",
     "expo-splash-screen": "~58.0.15",
     "expo-media-library": "*",
-    "expo-screen-orientation": "*"
+    "expo-screen-orientation": "*",
+    "expo-video-thumbnails": "~10.0.7"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
