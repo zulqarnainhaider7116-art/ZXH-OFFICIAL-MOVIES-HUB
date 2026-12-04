@@ -25,7 +25,7 @@ export async function fetchShortDramaLanding(){
 }
 export async function fetchShortDramaCollection({mode,query="",lang="en",category="all",page=1}:any){
  let payload:any;
- if(String(query).trim())payload=await requestShortDrama({op:"search",q:String(query).trim(),lang,page,pageSize:60});
+ if(String(query).trim())payload=await requestShortDrama({op:"search",q:String(query).trim(),lang,page,pageSize:50});
  else if(category!=="all")payload=await requestShortDrama({op:"category",category,lang,page,pageSize:60});
  else payload=await requestShortDrama({op:mode,lang,page,pageSize:60});
  return normalizeShortDramaList(payload);
