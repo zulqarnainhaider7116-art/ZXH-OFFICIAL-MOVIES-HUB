@@ -1,5 +1,5 @@
 import {useEffect,useState} from "react";
-import {Alert,Dimensions,FlatList,Image,Modal,Pressable,ScrollView,Share,StyleSheet,Text,TextInput,View} from "react-native";
+import {Alert,useWindowDimensions,FlatList,Image,Modal,Pressable,ScrollView,Share,StyleSheet,Text,TextInput,View} from "react-native";
 import {C} from "../../../shared/theme/colors";
 import {styles} from "../../../shared/theme/styles";
 import {Busy,Screen} from "../../../shared/components/Primitives";
@@ -12,8 +12,8 @@ import {readStoredJSON,writeStoredJSON,STORAGE_KEYS} from "../../../shared/stora
 import {enqueueAuthorizedDownloads,initializeDownloads} from "../../downloads/services/downloadManager";
 
 const KEYWORD_FALLBACK=["CEO","Sweet Love","Hidden Identity","Weak to Strong","Revenge","Strong Woman","Cute Babies","Abusive Love","Love After Marriage","Werewolf&Vampire"];
-const WIDTH=Dimensions.get("window").width;
 function ShortDramaScreen({navigation}:any){
+ const {width:WIDTH}=useWindowDimensions();
  const [items,setItems]=useState<any[]>([]),[featured,setFeatured]=useState<any[]>([]),[shelves,setShelves]=useState<any[]>([]),[categories,setCategories]=useState<any[]>([]);
  const [mode,setMode]=useState("hot"),[locale,setLocale]=useState("en"),[search,setSearch]=useState("");
  const [loading,setLoading]=useState(true),[error,setError]=useState(""),[view,setView]=useState("home"),[page,setPage]=useState(1),[moreBusy,setMoreBusy]=useState(false),[hasMore,setHasMore]=useState(true);
@@ -39,12 +39,6 @@ function ShortDramaScreen({navigation}:any){
  const searchSubmit=()=>{setView("collection");setMode("popular");setKeyword("all");loadCollection("popular",search,locale,"all");};
  return <Screen style={{paddingTop:0}}>
   {view==="home"?<>
-   <View style={{paddingTop:7,paddingHorizontal:13,flexDirection:"row",alignItems:"center",gap:9}}>
-    <View style={{width:29,height:29,borderRadius:8,backgroundColor:"#173b4a",alignItems:"center",justifyContent:"center"}}><Text style={{color:"#22d5bc",fontSize:20,fontWeight:"900"}}>▶</Text></View>
-    <View style={{height:37,flex:1,borderRadius:7,backgroundColor:"#454958",flexDirection:"row",alignItems:"center",paddingHorizontal:10,gap:7}}><Text style={{color:"#d5d8df",fontSize:16}}>⌕</Text><TextInput value={search} onChangeText={setSearch} onSubmitEditing={searchSubmit} placeholder="Love in Disguise [Hi..." placeholderTextColor="#c1c4cd" style={{flex:1,color:"#fff",fontSize:12,padding:0}}/><Pressable onPress={searchSubmit}><Text style={{color:"#18d78c",fontSize:12,fontWeight:"900"}}>Search</Text></Pressable></View>
-    <Pressable onPress={()=>navigation.navigate("Me")} style={{width:31,alignItems:"center"}}><Text style={{fontSize:22,color:"#f2d15a"}}>♛</Text></Pressable>
-   </View>
-   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{paddingHorizontal:13,gap:20,paddingTop:11,paddingBottom:10}}><Text style={{color:C.muted,fontSize:12}}>Anime</Text><Text style={{color:C.muted,fontSize:12}}>Midnight ◉</Text><Text style={{color:"#fff",fontSize:13,fontWeight:"900"}}>ShortTV</Text><Text style={{color:C.muted,fontSize:12}}>Kids</Text><Text style={{color:C.muted,fontSize:12}}>Education</Text></ScrollView>
    <ScrollView showsVerticalScrollIndicator={false}>
     {loading&&!featured.length?<Busy/>:error&&!featured.length?<View style={{padding:20,alignItems:"center"}}><Text style={styles.error}>{error}</Text><Pressable onPress={loadLanding} style={{marginTop:12,padding:11,backgroundColor:C.panel,borderRadius:8}}><Text style={{color:C.teal,fontWeight:"900"}}>RETRY</Text></Pressable></View>:<>
      <FlatList horizontal data={featured.slice(0,8)} keyExtractor={(x:any)=>String(x.id)} showsHorizontalScrollIndicator={false} snapToInterval={heroWidth+heroGap} decelerationRate="fast" contentContainerStyle={{paddingHorizontal:heroPad,gap:heroGap,paddingVertical:8}} getItemLayout={(_:any,index:number)=>({length:heroWidth+heroGap,offset:(heroWidth+heroGap)*index,index})} renderItem={({item,index}:any)=><Pressable onPress={()=>openDrama(item)} style={{width:heroWidth,height:308,borderRadius:10,overflow:"hidden",backgroundColor:C.panel}}><Image source={item.poster?{uri:item.poster}:undefined} style={StyleSheet.absoluteFill as any} resizeMode="cover"/><View style={{position:"absolute",left:0,right:0,bottom:0,height:92,backgroundColor:"rgba(0,0,0,.48)"}}/><Text numberOfLines={2} style={{position:"absolute",left:12,right:12,bottom:39,color:"#fff",fontSize:13,fontWeight:"900"}}>{item.title}</Text><View style={{position:"absolute",right:11,bottom:10,width:34,height:34,borderRadius:18,backgroundColor:"#08d987",alignItems:"center",justifyContent:"center"}}><Text style={{color:"#fff",fontSize:17}}>▶</Text></View></Pressable>}/>
