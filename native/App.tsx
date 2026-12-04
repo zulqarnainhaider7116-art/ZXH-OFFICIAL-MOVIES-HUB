@@ -67,28 +67,7 @@ function Tabs(){const insets=useSafeAreaInsets();return <Tab.Navigator id="ZXHBo
 const navigationRef=createNavigationContainerRef();
 function Root(){
 
- const [firstLaunchReady,setFirstLaunchReady]=useState(false);
- useEffect(()=>{let active=true;(async()=>{
-  try{
-   const key="xurvyna-first-launch-permissions-v1";
-   const alreadyAsked=await AsyncStorage.getItem(key);
-   if(!alreadyAsked&&Platform.OS==="android"){
-    const version=Number(Platform.Version);
-    const requested:string[]=[];
-    if(version>=33)requested.push("android.permission.POST_NOTIFICATIONS");
-    if(version>=34)requested.push("android.permission.READ_MEDIA_IMAGES","android.permission.READ_MEDIA_VIDEO","android.permission.READ_MEDIA_AUDIO","android.permission.READ_MEDIA_VISUAL_USER_SELECTED");
-    else if(version>=33)requested.push("android.permission.READ_MEDIA_IMAGES","android.permission.READ_MEDIA_VIDEO","android.permission.READ_MEDIA_AUDIO");
-    else requested.push("android.permission.READ_EXTERNAL_STORAGE");
-    const missing:string[]=[];
-    for(const permission of requested){try{if(!(await PermissionsAndroid.check(permission as any)))missing.push(permission);}catch{missing.push(permission);}}
-    if(missing.length)await PermissionsAndroid.requestMultiple(missing as any);
-    await AsyncStorage.setItem(key,"true");
-   }else if(!alreadyAsked)await AsyncStorage.setItem(key,"true");
-  }catch(e){try{await AsyncStorage.setItem("xurvyna-first-launch-permissions-v1","true");}catch{}}
-  finally{if(active)setFirstLaunchReady(true);}
- })();return()=>{active=false};},[]);
  useEffect(()=>{const sub=BackHandler.addEventListener("hardwareBackPress",()=>{if(navigationRef.canGoBack())return false;Alert.alert("Close ZXH OFFICIAL?","Do you want to exit the app?",[{text:"Cancel",style:"cancel"},{text:"Close",style:"destructive",onPress:()=>BackHandler.exitApp()}]);return true;});return()=>sub.remove();},[]);
- if(!firstLaunchReady)return <View style={{flex:1,backgroundColor:"#05040a",alignItems:"center",justifyContent:"center"}}><ActivityIndicator size="large" color="#d52bff"/><Text style={{color:"#eadcf3",fontSize:12,fontWeight:"800",marginTop:14}}>PREPARING XURVYNA…</Text></View>;
  return <NavigationContainer ref={navigationRef}><Stack.Navigator id="ZXHRootStack" screenOptions={{headerShown:false,contentStyle:{backgroundColor:C.bg},animation:"slide_from_right"}}><Stack.Screen name="Tabs" component={Tabs}/><Stack.Screen name="Details">{props=><DetailsScreen {...props} API={API} api={api} AsyncStorage={AsyncStorage} discoverDownloadSources={discoverDownloadSources} chooseVerifiedDownloadSource={chooseVerifiedDownloadSource} ensureDownloadNotificationPermission={ensureDownloadNotificationPermission} enqueueAuthorizedDownloads={enqueueAuthorizedDownloads} Alert={Alert} Share={Share} styles={styles} Screen={Screen} Busy={Busy} Shelf={Shelf} titleOf={titleOf} typeOf={typeOf} poster={poster}/>}</Stack.Screen><Stack.Screen name="Player">{props=><PlayerScreen {...props} API={API} C={C} api={api} discoverDownloadSources={discoverDownloadSources} chooseVerifiedDownloadSource={chooseVerifiedDownloadSource} ensureDownloadNotificationPermission={ensureDownloadNotificationPermission} enqueueAuthorizedDownloads={enqueueAuthorizedDownloads} Alert={Alert} styles={styles} Screen={Screen} Header={Header} titleOf={titleOf} typeOf={typeOf} poster={poster} servers={servers}/>}</Stack.Screen><Stack.Screen name="ShortTVPlayer">{props=><PlayerScreen {...props} API={API} C={C} api={api} discoverDownloadSources={discoverDownloadSources} chooseVerifiedDownloadSource={chooseVerifiedDownloadSource} ensureDownloadNotificationPermission={ensureDownloadNotificationPermission} enqueueAuthorizedDownloads={enqueueAuthorizedDownloads} Alert={Alert} styles={styles} Screen={Screen} Header={Header} titleOf={titleOf} typeOf={typeOf} poster={poster} servers={servers}/>}</Stack.Screen><Stack.Screen name="YouTubePlayer">{props=><YouTubePlayerScreen {...props} Screen={Screen} Header={Header} styles={styles}/>}</Stack.Screen><Stack.Screen name="NativeStream">{props=><NativeStreamScreen {...props} Screen={Screen} Header={Header}/>}</Stack.Screen></Stack.Navigator></NavigationContainer>}
 export default function App(){return <SafeAreaProvider><ExpoStatusBar style="light"/><StatusBar barStyle="light-content"/><Root/></SafeAreaProvider>}
 const styles=StyleSheet.create({
