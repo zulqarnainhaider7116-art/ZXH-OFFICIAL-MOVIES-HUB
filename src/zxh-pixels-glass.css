@@ -683,3 +683,29 @@ input,select,textarea){
 @media(min-width:761px){
   .app .content{padding-inline:clamp(26px,4.5vw,76px)!important}
 }
+
+
+/* FIX: one static Pixels background only — remove duplicate page/hero layers. */
+html,body{background:#000!important;background-image:none!important}
+.app,.app[data-theme="dark"],.app[data-theme="light"],
+.app main,.app .content,.app .home-content,.app .page-content{
+  background:transparent!important;background-image:none!important;
+}
+.app>.pixels-webgl-background{
+  position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+  z-index:0!important;display:block!important;opacity:1!important;visibility:visible!important;
+  pointer-events:none!important;
+}
+.app>.pixels-background-overlay{
+  position:fixed!important;inset:0!important;z-index:0!important;
+  background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  pointer-events:none!important;
+}
+/* Remove any second artwork/background image behind the single WebGL canvas. */
+.app .hero,.app .hero::before,.app .hero::after,.app .hero-shade,
+.app .hero-backdrop,.app .hero-background,.app .page-background,
+.app .search-background,.app .player-background,.app .live-background,
+.app .downloads-background{
+  background-image:none!important;
+}
+.app .hero{background:transparent!important}
