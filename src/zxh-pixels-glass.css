@@ -753,3 +753,126 @@ html,body{background:#000!important;background-image:none!important}
   .app :is(.ranking-card,.movie-card) img{transition:none!important}
   .app *{scroll-behavior:auto!important}
 }
+
+
+/* ===== ZXH PURE GLASS UI — static canvas-free edition ===== */
+:root{
+  color-scheme:dark;
+  --zxh-glass:rgba(255,255,255,.075);
+  --zxh-glass-strong:rgba(255,255,255,.115);
+  --zxh-glass-line:rgba(255,255,255,.16);
+  --zxh-glass-shadow:0 12px 38px rgba(0,0,0,.22);
+  --zxh-glass-blur:14px;
+}
+html,body,#root{min-height:100%;background:#081019!important}
+body{
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(54,112,142,.16),transparent 42%),
+    radial-gradient(ellipse at 88% 28%,rgba(80,92,151,.12),transparent 38%),
+    linear-gradient(160deg,#081019 0%,#0b111c 52%,#080d15 100%)!important;
+  background-attachment:fixed!important;
+}
+.app,.app[data-theme="dark"],.app[data-theme="light"]{
+  min-height:100vh!important;
+  background:transparent!important;
+  background-image:none!important;
+  color:#f4f7fb!important;
+}
+.app .ambient,.app .grain,.pixels-webgl-background,.pixels-background-overlay{display:none!important}
+.app .content,.app .home-content,.app main{background:transparent!important}
+.app .header.glass,.app .mobile-menu.glass,.app .search-screen-topbar,
+.app .searchbox,.app .search-screen-input,.app .glass-btn,
+.app .ranking-tabs,.app .search-filter-bar,.app .search-genre-bar,
+.app .search-sort-bar,.app .search-category-tabs,.app .search-chips button,
+.app .country-picker,.app .toast,.app .install-card,
+.app .details-modal,.app .detail-panel,.app .popup-content,
+.app .search-collection-result,.app .player-topbar,
+.app .player-info-panel,.app .player-data-block,
+.app .player-stream,.app .player-download-list a,
+.app .live-card,.app .live-player-modal{
+  background:var(--zxh-glass)!important;
+  border:1px solid var(--zxh-glass-line)!important;
+  -webkit-backdrop-filter:blur(var(--zxh-glass-blur)) saturate(145%)!important;
+  backdrop-filter:blur(var(--zxh-glass-blur)) saturate(145%)!important;
+  box-shadow:var(--zxh-glass-shadow)!important;
+}
+.app .header.glass{
+  background:rgba(10,18,29,.58)!important;
+  border-color:rgba(255,255,255,.13)!important;
+}
+.app .mobile-menu.glass{background:rgba(12,20,31,.86)!important}
+.app .searchbox,.app .search-screen-input{
+  border-radius:999px!important;
+  background:rgba(255,255,255,.07)!important;
+}
+.app button{ -webkit-tap-highlight-color:transparent }
+.app button:focus-visible,.app input:focus-visible,.app select:focus-visible{
+  outline:2px solid rgba(143,207,255,.8)!important;
+  outline-offset:3px!important;
+}
+.app .primary-btn{
+  border:1px solid rgba(255,255,255,.34)!important;
+  background:rgba(255,255,255,.92)!important;
+  color:#0a1420!important;
+  box-shadow:0 8px 26px rgba(0,0,0,.2)!important;
+}
+.app .glass-btn,.app .ranking-tabs button,.app .search-category-tabs button,
+.app .search-filter-bar button,.app .search-genre-bar button,
+.app .search-sort-bar button,.app .search-chips button{
+  border-radius:999px!important;
+  background:rgba(255,255,255,.075)!important;
+  border:1px solid rgba(255,255,255,.15)!important;
+}
+.app .glass-btn:active,.app button:active{transform:scale(.985)}
+.app .ranking-tabs button.active,.app .search-category-tabs button.active,
+.app .search-filter-bar button.active,.app .search-genre-bar button.active,
+.app .search-sort-bar button.active{
+  background:rgba(255,255,255,.2)!important;
+  border-color:rgba(255,255,255,.36)!important;
+  color:#fff!important;
+}
+.app .ranking-module,.app .row-section,.app .home-ranking-collection,
+.app .ranking-list,.app .row-head,.app .ranking-head{
+  background:transparent!important;
+  border-color:rgba(255,255,255,.09)!important;
+  box-shadow:none!important;
+}
+.app .ranking-card,.app .movie-card,.app .search-query-collection-card{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.app .ranking-poster,.app .poster,.app .search-collection-result-poster{
+  border:1px solid rgba(255,255,255,.16)!important;
+  border-radius:13px!important;
+  overflow:hidden!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.28)!important;
+}
+.app .hero{background-color:#07101a!important}
+.app .hero-shade{
+  background:linear-gradient(0deg,rgba(5,10,17,.9) 0%,rgba(5,10,17,.25) 48%,rgba(5,10,17,.08) 100%)!important;
+}
+.app .hero-content{ text-shadow:0 2px 18px rgba(0,0,0,.45) }
+.app .hero-poster img{border:1px solid rgba(255,255,255,.2);border-radius:14px}
+.app :is(.modal-backdrop,.details-backdrop,.player-backdrop){
+  background:rgba(3,8,14,.62)!important;
+  -webkit-backdrop-filter:blur(10px)!important;
+  backdrop-filter:blur(10px)!important;
+}
+@media(max-width:760px){
+  :root{--zxh-glass-blur:9px}
+  body{background-attachment:scroll!important}
+  .app .header.glass,.app .mobile-menu.glass,.app .searchbox,
+  .app .glass-btn,.app .ranking-tabs,.app .search-filter-bar,
+  .app .search-genre-bar,.app .search-sort-bar,.app .search-category-tabs,
+  .app .search-chips button,.app .toast,.app .install-card,
+  .app .details-modal,.app .detail-panel,.app .popup-content,
+  .app .search-collection-result,.app .player-topbar,
+  .app .player-info-panel,.app .player-data-block,
+  .app .player-stream,.app .live-card,.app .live-player-modal{
+    -webkit-backdrop-filter:blur(9px) saturate(135%)!important;
+    backdrop-filter:blur(9px) saturate(135%)!important;
+    box-shadow:0 5px 18px rgba(0,0,0,.18)!important;
+  }
+  .app .ranking-poster,.app .poster{border-radius:10px!important}
+}
