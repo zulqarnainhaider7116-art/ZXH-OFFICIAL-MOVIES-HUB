@@ -1066,11 +1066,20 @@ function YouTubeAutoPlayer({entry}){
 }
 
 function TrailerAutoPlayer({videoId,title,onClose}){
- const hostRef=useRef(null),playerRef=useRef(null);
- useEffect(()=>{let cancelled=false;const mount=()=>{if(cancelled||!hostRef.current||!window.YT?.Player)return;playerRef.current=new window.YT.Player(hostRef.current,{videoId,playerVars:{autoplay:1,rel:0,playsinline:1,modestbranding:1},events:{onStateChange:event=>{if(event.data===window.YT.PlayerState.ENDED)onClose();},onError:()=>onClose()}});};
- if(window.YT?.Player)mount();else{if(!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')){const script=document.createElement("script");script.src="https://www.youtube.com/iframe_api";document.head.appendChild(script);}const previous=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{if(typeof previous==="function")previous();mount();};}
- return()=>{cancelled=true;if(playerRef.current){try{playerRef.current.destroy()}catch{}playerRef.current=null;}};},[videoId,onClose]);
- return <div className="zxh-trailer-overlay" role="dialog" aria-modal="true" aria-label={title+" trailer"}><div className="zxh-trailer-box"><button type="button" className="zxh-trailer-close" onClick={onClose}>×</button><div ref={hostRef} className="zxh-trailer-host"/></div></div>;
+ return <div className="zxh-trailer-overlay" role="dialog" aria-modal="true" aria-label={title+" trailer"}>
+   <div className="zxh-trailer-box">
+     <button type="button" className="zxh-trailer-close" onClick={onClose} aria-label="Close trailer">×</button>
+     <div className="zxh-trailer-host">
+       <iframe
+         src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&controls=1&rel=0&playsinline=1&modestbranding=1`}
+         title={title+" trailer"}
+         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+         referrerPolicy="strict-origin-when-cross-origin"
+         allowFullScreen
+       />
+     </div>
+   </div>
+ </div>;
 }
 
 function PlayerScreen({entry,onBack,openDetails}){
