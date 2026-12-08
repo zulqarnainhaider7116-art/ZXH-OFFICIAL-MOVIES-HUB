@@ -1033,3 +1033,59 @@ body{
   .app .header .searchbox{border-radius:999px!important}
   .app .header .searchbox button{padding:0!important}
 }
+
+/* FINAL DESKTOP NAV OVERRIDE — clean text navigation, never boxed buttons. */
+@media (min-width:761px){
+  .app .header .header-main > .brand,
+  .app .header .header-main > .theme-toggle,
+  .app .header .desktop-nav > button,
+  .app .header .category-nav > button,
+  .app .header .searchbox > button{
+    -webkit-appearance:none!important;appearance:none!important;
+    border:0!important;border-radius:0!important;
+    background:transparent!important;background-image:none!important;
+    box-shadow:none!important;outline-offset:5px!important;
+    min-height:0!important;min-width:0!important;
+  }
+  .app .header .header-main > .brand{
+    padding:4px 0!important;display:inline-flex!important;align-items:center!important;
+    gap:10px!important;color:#fff!important;font-size:17px!important;
+    font-weight:750!important;white-space:nowrap!important;
+  }
+  .app .header .desktop-nav > button{
+    padding:10px 0!important;margin:0!important;color:rgba(239,245,255,.72)!important;
+    font-size:13px!important;font-weight:600!important;letter-spacing:.01em!important;
+    line-height:1.2!important;white-space:nowrap!important;
+  }
+  .app .header .category-nav > button{
+    padding:8px 0!important;margin:0!important;color:rgba(225,235,247,.62)!important;
+    font-size:11px!important;font-weight:550!important;line-height:1.2!important;
+    white-space:nowrap!important;
+  }
+  .app .header .desktop-nav > button:hover,
+  .app .header .desktop-nav > button.active,
+  .app .header .category-nav > button:hover,
+  .app .header .category-nav > button.active{
+    color:#fff!important;background:transparent!important;
+    border:0!important;box-shadow:none!important;
+  }
+  .app .header .desktop-nav > button::before,
+  .app .header .category-nav > button::before{display:none!important;content:none!important}
+  .app .header .header-main > .theme-toggle{
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    width:34px!important;height:34px!important;padding:0!important;
+    color:rgba(239,245,255,.78)!important;
+  }
+  .app .header .searchbox{
+    min-height:40px!important;height:40px!important;
+    border:1px solid rgba(255,255,255,.13)!important;
+    border-radius:12px!important;background:rgba(255,255,255,.055)!important;
+    box-shadow:none!important;
+  }
+  .app .header .searchbox > button{
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    width:28px!important;height:28px!important;padding:0!important;color:inherit!important;
+  }
+  .app .header .menu-btn,.app .header .mobile-menu,.app .header .menu-scrim{display:none!important}
+  .app .header button:focus-visible{outline:2px solid rgba(210,232,255,.8)!important;outline-offset:4px!important}
+}
