@@ -205,3 +205,204 @@ body{background:#000!important}
   .app>.pixels-webgl-background{visibility:visible!important}
   .app>.pixels-background-overlay{background:rgba(0,0,0,.10)!important}
 }
+
+
+/* ==========================================================
+   XURVYNA CINEMATIC PURE-GLASS EXPERIENCE
+   Visual-only layer. Preserve routes, data, APIs and playback.
+   ========================================================== */
+:root{
+  --bg:transparent!important;
+  --panel:rgba(255,255,255,.105)!important;
+  --panel2:rgba(255,255,255,.14)!important;
+  --line:rgba(255,255,255,.25)!important;
+  --text:#fff!important;
+  --muted:rgba(255,255,255,.76)!important;
+  --soft:rgba(255,255,255,.9)!important;
+  --accent:#39d8ef!important;
+  --zxh-blue:#6aa8ff!important;
+}
+html,body{background:#000!important;color:#fff!important}
+.app,.app[data-theme="dark"],.app[data-theme="light"]{
+  background:transparent!important;
+  color:#fff!important;
+  isolation:isolate!important;
+}
+.app>.pixels-webgl-background{z-index:0!important;opacity:1!important;visibility:visible!important}
+.app>.pixels-background-overlay{z-index:0!important;background:rgba(0,0,0,.08)!important;backdrop-filter:blur(12px)!important}
+.app>:not(.pixels-webgl-background):not(.pixels-background-overlay):not(.ambient):not(.grain){
+  position:relative;z-index:1;
+}
+.app .ambient,.app .grain{display:none!important}
+.app :is(h1,h2,h3,h4,p,span,strong,b,label,small){text-shadow:0 1px 18px rgba(0,0,0,.22)}
+.app :is(.brand,.row-head h2,.page-head h1,.page-title h1,.ranking-head h2,.ranking-title,.card-info strong){color:#fff!important}
+.app :is(.eyebrow,.meta,.card-info span,.page-head p,.page-title p,.ranking-meta){color:rgba(255,255,255,.82)!important}
+
+/* The cinema hero keeps its real title artwork while allowing Pixels to glow through. */
+.app .hero{
+  background-image:linear-gradient(90deg,rgba(0,0,0,.50) 0%,rgba(0,0,0,.20) 48%,rgba(0,0,0,.04) 100%),var(--hero)!important;
+  background-color:transparent!important;
+  background-size:cover!important;
+  background-position:center 18%!important;
+  min-height:min(850px,94svh)!important;
+  padding-top:170px!important;
+}
+.app .hero-shade{
+  background:linear-gradient(0deg,rgba(0,0,0,.42),transparent 32%,rgba(0,0,0,.12))!important;
+}
+.app .hero:after{background:radial-gradient(ellipse at 72% 42%,transparent 0 25%,rgba(0,0,0,.12) 78%)!important}
+.app .hero-content{max-width:720px!important}
+.app .hero h1{font-size:clamp(52px,8vw,104px)!important;line-height:.94!important;letter-spacing:-.055em!important;text-wrap:balance}
+.app .hero p{color:rgba(255,255,255,.9)!important;font-size:clamp(14px,1.35vw,17px)!important;line-height:1.8!important;max-width:620px}
+.app .hero-poster{width:clamp(190px,22vw,310px)!important;border:1px solid rgba(255,255,255,.34)!important;border-radius:26px!important;box-shadow:0 30px 90px rgba(0,0,0,.34),0 0 45px rgba(76,190,255,.14)!important}
+.app .scroll-cue{color:rgba(255,255,255,.78)!important}
+.app .hero-actions{gap:12px!important}
+.app .primary-btn,.app .glass-btn,.app .ranking-all,.app .search-load-more,.app .sd-load-more{
+  border:1px solid rgba(255,255,255,.38)!important;
+  background:rgba(255,255,255,.16)!important;
+  color:#fff!important;border-radius:999px!important;
+  box-shadow:0 10px 35px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.34)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(155%)!important;
+  backdrop-filter:blur(22px) saturate(155%)!important;
+}
+.app .primary-btn{background:linear-gradient(120deg,rgba(255,255,255,.92),rgba(215,245,255,.72))!important;color:#10202b!important;border-color:rgba(255,255,255,.78)!important;font-weight:850!important}
+.app .primary-btn:hover,.app .glass-btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.25)!important}
+
+/* Navigation and all interactive chrome become floating glass. */
+.app .header{
+  top:14px!important;height:74px!important;width:min(1440px,calc(100% - 34px))!important;
+  border-radius:24px!important;padding:10px 16px!important;
+  background:rgba(255,255,255,.13)!important;
+  border:1px solid rgba(255,255,255,.30)!important;
+  box-shadow:0 16px 55px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.38)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(170%)!important;backdrop-filter:blur(28px) saturate(170%)!important;
+}
+.app .brand-mark{background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(181,229,255,.72))!important;color:#102333!important;box-shadow:inset 0 1px 2px #fff,0 8px 25px rgba(0,0,0,.18)!important}
+.app .desktop-nav button,.app .menu-btn,.app .mobile-menu button,.app .category-nav button{
+  color:rgba(255,255,255,.88)!important;background:transparent!important;border-radius:14px!important
+}
+.app .desktop-nav button:hover,.app .desktop-nav .active,.app .mobile-menu button.active,.app .category-nav button.active{
+  background:rgba(255,255,255,.2)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)!important
+}
+.app .searchbox,.app .search-screen-input,.app .search-screen-input input,.app .searchbox input{
+  background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:16px!important
+}
+.app input::placeholder,.app textarea::placeholder{color:rgba(255,255,255,.58)!important}
+.app .mobile-menu,.app .category-nav{
+  background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.27)!important;
+  box-shadow:0 18px 50px rgba(0,0,0,.16)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(170%)!important;backdrop-filter:blur(28px) saturate(170%)!important;
+}
+
+/* Every shelf is an editorial cinema section, not a stack of dark boxes. */
+.app .content{max-width:1480px!important;padding-left:clamp(18px,4vw,64px)!important;padding-right:clamp(18px,4vw,64px)!important}
+.app .home-content{padding-top:30px!important}
+.app .row-section,.app .ranking-module,.app .search-chip-section,.app .page-panel,.app .detail-block,.app .player-data-block{
+  background:rgba(255,255,255,.075)!important;
+  border:1px solid rgba(255,255,255,.19)!important;
+  border-radius:26px!important;
+  padding:clamp(16px,2vw,28px)!important;
+  margin:0 0 30px!important;
+  box-shadow:0 16px 50px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.16)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(145%)!important;backdrop-filter:blur(22px) saturate(145%)!important;
+}
+.app .ranking-head,.app .row-head{margin-bottom:22px!important;align-items:center!important}
+.app .ranking-head h2,.app .row-head h2,.app .page-head h1,.app .page-title h1{font-size:clamp(22px,3vw,32px)!important;letter-spacing:-.04em!important}
+.app .ranking-tabs,.app .search-category-tabs,.app .search-filter-bar,.app .search-sort-bar,.app .search-genre-bar,.app .search-chips,.app .sd-category-chips{
+  display:flex;flex-wrap:wrap;gap:9px!important;
+}
+.app .ranking-tabs button,.app .search-category-tabs button,.app .search-filter-bar button,.app .search-sort-bar button,.app .search-genre-bar button,.app .search-chips button,.app .sd-category-chips button{
+  color:#fff!important;background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.22)!important;
+  border-radius:999px!important;padding:10px 16px!important;
+  -webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important;
+}
+.app .ranking-tabs button.active,.app .search-category-tabs button.active,.app .search-filter-bar button.active,.app .search-sort-bar button.active,.app .search-genre-bar button.active{
+  background:rgba(255,255,255,.34)!important;border-color:rgba(255,255,255,.55)!important;color:#fff!important;
+}
+.app .ranking-list{gap:clamp(12px,1.7vw,24px)!important}
+.app .ranking-card,.app .movie-card,.app .collection-card,.app .search-query-collection-card{
+  background:transparent!important;border:0!important;color:#fff!important;
+}
+.app .ranking-poster,.app .poster,.app .search-query-collection-poster{
+  border:1px solid rgba(255,255,255,.28)!important;border-radius:18px!important;overflow:hidden!important;
+  box-shadow:0 15px 40px rgba(0,0,0,.24),0 0 0 1px rgba(255,255,255,.05)!important;
+}
+.app .ranking-card:hover .ranking-poster,.app .movie-card:hover .poster{
+  box-shadow:0 22px 55px rgba(0,0,0,.3),0 0 0 1px rgba(255,255,255,.42)!important;
+}
+.app .ranking-title,.app .card-info strong{color:#fff!important;font-weight:750!important}
+.app .ranking-media-type,.app .ranking-score,.app .score,.app .quality,.app .ranking-category-tag{
+  background:rgba(255,255,255,.19)!important;color:#fff!important;border:1px solid rgba(255,255,255,.32)!important;
+  -webkit-backdrop-filter:blur(18px)!important;backdrop-filter:blur(18px)!important;border-radius:999px!important;
+}
+.app .card-play{background:rgba(255,255,255,.78)!important;color:#142432!important;border:1px solid #fff!important}
+.app .ranking-number{color:rgba(255,255,255,.88)!important;-webkit-text-stroke:1px rgba(255,255,255,.55)!important}
+
+/* Search, catalog, country, downloads and details are glass-first landing pages. */
+.app .page-head,.app .page-title,.app .search-results-head,.app .category-page-head{
+  padding:125px 0 26px!important;margin-bottom:22px!important;
+}
+.app .search-filter-bar,.app .search-genre-bar,.app .search-sort-bar,.app .search-chip-section,.app .search-category-tabs{
+  background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:22px!important;padding:14px!important;
+  -webkit-backdrop-filter:blur(20px)!important;backdrop-filter:blur(20px)!important;
+}
+.app .all-ranking-grid,.app .search-results-grid,.app .mini-grid{gap:clamp(13px,2vw,24px)!important}
+.app .details-modal,.app .details-body,.app .popup-content,.app .search-collection-hero,.app .search-collection-result,.app .search-collection-results,.app .downloads-screen,.app .download-card,.app .ranking-card{
+  background:rgba(255,255,255,.13)!important;color:#fff!important;border:1px solid rgba(255,255,255,.25)!important;
+  box-shadow:0 20px 60px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.2)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(160%)!important;backdrop-filter:blur(26px) saturate(160%)!important;
+}
+.app .modal-backdrop{background:rgba(0,0,0,.22)!important;-webkit-backdrop-filter:blur(18px)!important;backdrop-filter:blur(18px)!important}
+.app .details-cover{border-radius:24px 24px 0 0!important}
+.app .cover-shade{background:linear-gradient(90deg,rgba(0,0,0,.34),rgba(0,0,0,.08) 70%,transparent)!important}
+.app .modal-close,.app .search-results-head button,.app .row-controls button,.app .ranking-all{
+  background:rgba(255,255,255,.16)!important;color:#fff!important;border:1px solid rgba(255,255,255,.28)!important;
+}
+.app .title-icon,.app .search-query-collection-card,.app .search-chip-section button{
+  background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.22)!important;color:#fff!important;
+}
+.app .empty,.app .search-status,.app .country-loading,.app .ranking-error{color:rgba(255,255,255,.88)!important}
+.app footer{background:rgba(255,255,255,.08)!important;color:rgba(255,255,255,.82)!important;border-top:1px solid rgba(255,255,255,.2)!important;backdrop-filter:blur(22px)!important}
+
+/* Live TV and secondary routes inherit the same floating glass language. */
+.app :is(.live-tv-shell,.live-tv-header,.live-category,.live-channel-card,.live-player-info,.sd-landing,.sd-shelf,.sd-featured,.sd-collection-bar,.sd-episode-modal,.sd-episode-feature,.sd-category-chips button){
+  background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.22)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(150%)!important;backdrop-filter:blur(24px) saturate(150%)!important;
+}
+.app :is(.sd-category-chips button,.sd-load-more,.sd-featured-next,.sd-player-compact-controls button,.sd-episode-numbers button){
+  background:rgba(255,255,255,.16)!important;color:#fff!important;border:1px solid rgba(255,255,255,.24)!important;border-radius:14px!important;
+}
+.app .sd-player{background:rgba(0,0,0,.18)!important}
+.app .sd-player-stage,.app .sd-player-stage video,.app .player-shell,.app .player-shell iframe,.app .player-shell video,.app .youtube-auto-player{background:#000!important}
+.app .player-topbar,.app .sd-player-top,.app .sd-player-bottom{
+  background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.2)!important;
+  -webkit-backdrop-filter:blur(22px)!important;backdrop-filter:blur(22px)!important;
+}
+.app select,.app input,.app textarea{
+  background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:14px!important;
+}
+.app select option{background:#182b38!important;color:#fff!important}
+.app .toast,.app .loading-screen,.app .country-loading{
+  background:rgba(255,255,255,.14)!important;color:#fff!important;border:1px solid rgba(255,255,255,.25)!important;
+  -webkit-backdrop-filter:blur(26px)!important;backdrop-filter:blur(26px)!important;
+}
+.app .mobile-nav,.app .bottom-nav,.app .mobile-bottom-nav{
+  background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.28)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(170%)!important;backdrop-filter:blur(26px) saturate(170%)!important;
+}
+@media(max-width:760px){
+  .app .hero{min-height:780px!important;padding:145px 22px 110px!important;background-position:center top!important}
+  .app .hero-poster{right:20px!important;bottom:38px!important;width:116px!important;opacity:.92}
+  .app .hero-content{width:100%!important;padding-right:4px}
+  .app .hero h1{font-size:clamp(42px,12vw,66px)!important;max-width:95%!important}
+  .app .hero p{max-width:100%!important;font-size:13px!important}
+  .app .content{padding-left:14px!important;padding-right:14px!important}
+  .app .row-section,.app .ranking-module{padding:14px!important;border-radius:20px!important;margin-bottom:20px!important}
+  .app .header{width:calc(100% - 18px)!important;height:64px!important;top:8px!important;border-radius:19px!important}
+  .app .page-head,.app .page-title,.app .search-results-head,.app .category-page-head{padding-top:95px!important}
+  .app .ranking-list{gap:12px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .app>.pixels-webgl-background{visibility:visible!important}
+  .app *{scroll-behavior:auto!important}
+}
