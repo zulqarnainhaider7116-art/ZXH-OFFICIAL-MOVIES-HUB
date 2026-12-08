@@ -129,3 +129,32 @@ button,input,select,textarea{font-family:'Poppins','Inter',sans-serif}
   .app .player-topbar{background:rgba(0,0,0,.78)!important}
 }
 @media(prefers-reduced-motion:reduce){.app *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+/* ===== EXACT ZXH PIXELS FULL-PAGE BACKGROUND ===== */
+html,body{min-height:100%;background:#000!important}
+body{background:#000!important}
+.app,.app[data-theme="dark"],.app[data-theme="light"]{
+  position:relative!important;
+  isolation:isolate;
+  background:transparent!important;
+}
+.app>.pixels-webgl-background{
+  position:fixed!important;inset:0!important;
+  width:100vw!important;height:100vh!important;
+  display:block!important;max-width:none!important;
+  z-index:-2!important;pointer-events:none!important;
+  background:#000;
+}
+.app>.pixels-background-overlay{
+  position:fixed!important;inset:0!important;
+  z-index:-1!important;pointer-events:none!important;
+  background:rgba(0,0,0,.10)!important;
+  -webkit-backdrop-filter:blur(12px)!important;
+  backdrop-filter:blur(12px)!important;
+}
+.app>.ambient,.app>.grain{display:none!important}
+@media(prefers-reduced-motion:reduce){
+  .app>.pixels-webgl-background{visibility:hidden}
+  .app>.pixels-background-overlay{background:#000!important;backdrop-filter:none!important}
+}
