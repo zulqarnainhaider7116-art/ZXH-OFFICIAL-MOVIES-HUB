@@ -158,3 +158,50 @@ body{background:#000!important}
   .app>.pixels-webgl-background{visibility:hidden}
   .app>.pixels-background-overlay{background:#000!important;backdrop-filter:none!important}
 }
+
+
+/* ===== FIX: keep the animated Pixels canvas visible behind every page ===== */
+.app{
+  position:relative!important;
+  isolation:isolate!important;
+  background:transparent!important;
+}
+.app>.pixels-webgl-background{
+  position:fixed!important;
+  inset:0!important;
+  z-index:0!important;
+  width:100vw!important;
+  height:100vh!important;
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:none!important;
+}
+.app>.pixels-background-overlay{
+  position:fixed!important;
+  inset:0!important;
+  z-index:0!important;
+  pointer-events:none!important;
+  background:rgba(0,0,0,.10)!important;
+  -webkit-backdrop-filter:blur(12px)!important;
+  backdrop-filter:blur(12px)!important;
+}
+.app>:not(.pixels-webgl-background):not(.pixels-background-overlay):not(.ambient):not(.grain){
+  position:relative;
+  z-index:1;
+}
+/* The hero's old opaque poster backdrop and black gradients were hiding Pixels. */
+.app .hero{
+  background-image:none!important;
+  background-color:transparent!important;
+}
+.app .hero-shade,.app .hero:after{
+  background:transparent!important;
+}
+.app .hero-loading{
+  background:transparent!important;
+}
+/* Reduced-motion devices still get the static WebGL frame instead of a hidden canvas. */
+@media(prefers-reduced-motion:reduce){
+  .app>.pixels-webgl-background{visibility:visible!important}
+  .app>.pixels-background-overlay{background:rgba(0,0,0,.10)!important}
+}
