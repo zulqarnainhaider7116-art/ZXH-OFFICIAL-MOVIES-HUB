@@ -92,7 +92,6 @@ export default function PixelsBackground() {
 
     const resolutionLocation = gl.getUniformLocation(program, "iResolution");
     const timeLocation = gl.getUniformLocation(program, "iTime");
-    const startTime = performance.now();
     let frame = 0;
 
     const resize = () => {
@@ -104,17 +103,14 @@ export default function PixelsBackground() {
       }
       gl.viewport(0, 0, width, height);
       gl.uniform2f(resolutionLocation, width, height);
-    };
-
-    const render = (now) => {
-      gl.uniform1f(timeLocation, (now - startTime) / 1000);
+      // Draw one fixed frame only; the background stays visible without animation.
+      gl.uniform1f(timeLocation, 0.0);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
-      frame = window.requestAnimationFrame(render);
     };
 
     resize();
+    // No requestAnimationFrame loop: WebGL renders once and remains static.
     window.addEventListener("resize", resize, { passive: true });
-    frame = window.requestAnimationFrame(render);
 
     return () => {
       window.cancelAnimationFrame(frame);
