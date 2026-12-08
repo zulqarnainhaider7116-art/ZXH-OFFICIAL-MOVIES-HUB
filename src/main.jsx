@@ -666,7 +666,7 @@ function App(){
       </>
     }
 
-    {/* Bottom navigation removed; use the header menu for navigation. */}
+    {!selected && page!=="player" && <MobileNav page={page} go={go}/> }
     {heroTrailer&&<TrailerAutoPlayer videoId={heroTrailer.videoId} title={heroTrailer.title} onClose={closeHeroTrailer}/>}
     {!window.__ZXH_NATIVE_APP__ && <div id="installPromptOverlay" className="install-overlay" hidden={!showInstallPrompt} role="dialog" aria-modal="true" aria-labelledby="install-title">
       <div className="install-card">
