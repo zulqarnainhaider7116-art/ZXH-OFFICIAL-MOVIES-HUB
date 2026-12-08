@@ -999,3 +999,37 @@ body{
   .app .zxh-trailer-box{width:100%!important;border-radius:12px!important}
   .app .zxh-trailer-close{top:7px!important;right:7px!important;width:36px!important;height:36px!important}
 }
+
+
+/* Desktop navbar: zero button chrome — navigation reads as editorial text links. */
+@media(min-width:761px){
+  .app .header button,
+  .app .header button:hover,
+  .app .header button:focus-visible,
+  .app .header button:active{
+    border:0!important;border-radius:0!important;background:transparent!important;
+    box-shadow:none!important;outline-offset:4px!important;
+  }
+  .app .header .brand,
+  .app .header .desktop-nav button,
+  .app .header .category-nav button,
+  .app .header .theme-toggle{
+    padding:8px 0!important;color:rgba(242,247,255,.76)!important;
+  }
+  .app .header .brand{display:flex!important;gap:10px!important;color:#fff!important}
+  .app .header .brand-mark{border-radius:10px!important}
+  .app .header .desktop-nav button:hover,
+  .app .header .desktop-nav button.active,
+  .app .header .category-nav button:hover,
+  .app .header .category-nav button.active,
+  .app .header .theme-toggle:hover{color:#fff!important}
+  .app .header .theme-toggle{
+    width:34px!important;height:38px!important;min-width:0!important;
+    display:grid!important;place-items:center!important;
+  }
+  .app .header .menu-btn,
+  .app .header .mobile-menu,
+  .app .header .menu-scrim{display:none!important}
+  .app .header .searchbox{border-radius:999px!important}
+  .app .header .searchbox button{padding:0!important}
+}
