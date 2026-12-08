@@ -423,3 +423,263 @@ html,body{background:#000!important;color:#fff!important}
   border:1px solid rgba(255,255,255,.2)!important;
   box-shadow:0 18px 55px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.18)!important;
 }
+
+
+/* ==========================================================
+   ZXH XURVYNA — FULL CINEMATIC RESPONSIVE REBUILD
+   Open editorial layout, no boxed navigation/collections.
+   Shared Pixels canvas remains visible on every route.
+   ========================================================== */
+html,body,.app,.app[data-theme="dark"],.app[data-theme="light"]{
+  min-height:100%!important;background:#000!important;color:#fff!important;
+}
+.app{isolation:isolate!important;overflow:clip!important}
+.app>.pixels-webgl-background{
+  position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+  z-index:0!important;opacity:1!important;visibility:visible!important;pointer-events:none!important;
+}
+.app>.pixels-background-overlay{
+  position:fixed!important;inset:0!important;z-index:0!important;pointer-events:none!important;
+  background:rgba(0,0,0,.035)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+.app>:not(.pixels-webgl-background):not(.pixels-background-overlay):not(.ambient):not(.grain){
+  position:relative;z-index:1;
+}
+.app :is(.ambient,.grain){display:none!important}
+
+/* A floating, unboxed navigation system — no giant navbar capsule. */
+.app .header{
+  position:relative!important;inset:auto!important;transform:none!important;
+  width:min(1540px,calc(100% - 64px))!important;height:auto!important;min-height:76px!important;
+  margin:0 auto!important;padding:18px 0 12px!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.app .header-main{
+  display:flex!important;align-items:center!important;gap:clamp(12px,2vw,28px)!important;
+  min-height:54px!important;
+}
+.app .brand{flex:0 0 auto!important;background:transparent!important;border:0!important;padding:0!important}
+.app .brand-mark{
+  width:42px!important;height:42px!important;border-radius:14px!important;
+  background:linear-gradient(145deg,#fff,rgba(180,230,255,.72))!important;color:#102333!important;
+}
+.app .desktop-nav{display:flex!important;align-items:center!important;gap:5px!important;flex:1 1 auto!important}
+.app .desktop-nav button{
+  padding:11px 13px!important;border:0!important;border-radius:999px!important;
+  background:transparent!important;color:rgba(255,255,255,.78)!important;font-weight:650!important;
+}
+.app .desktop-nav button.active,.app .desktop-nav button:hover{
+  background:rgba(255,255,255,.14)!important;color:#fff!important;
+}
+.app .category-nav{display:none!important}
+.app .theme-toggle{display:none!important}
+.app .menu-btn{
+  display:none!important;background:transparent!important;border:0!important;box-shadow:none!important;
+}
+.app .searchbox{
+  flex:0 1 270px!important;min-width:170px!important;height:46px!important;
+  border-radius:999px!important;padding:0 16px!important;
+  background:rgba(255,255,255,.11)!important;border:1px solid rgba(255,255,255,.25)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(160%)!important;backdrop-filter:blur(24px) saturate(160%)!important;
+}
+.app .searchbox input{background:transparent!important;color:#fff!important;min-width:0!important}
+.app .mobile-menu{
+  background:rgba(12,25,38,.78)!important;border:1px solid rgba(255,255,255,.22)!important;
+  border-radius:24px!important;box-shadow:0 25px 80px rgba(0,0,0,.32)!important;
+  -webkit-backdrop-filter:blur(32px) saturate(170%)!important;backdrop-filter:blur(32px) saturate(170%)!important;
+}
+
+/* Let every content section breathe: no ranking, collection or shelf containers. */
+.app .content,.app .home-content,.app main,.app .page-content{
+  background:transparent!important;
+}
+.app .content{width:min(1500px,100%)!important;margin-inline:auto!important}
+.app .row-section,.app .home-ranking-collection,.app .ranking-module,
+.app .search-chip-section,.app .page-panel,.app .search-category-tabs,
+.app .search-filter-bar,.app .search-genre-bar,.app .search-sort-bar,
+.app .search-collection-results,.app .downloads-screen,.app .live-toolbar,
+.app .live-channel-section,.app .live-tv-shell,.app .sd-landing,.app .sd-shelf{
+  background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;padding:clamp(18px,2.4vw,34px) 0!important;
+  margin:0 0 clamp(24px,3.5vw,48px)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.app .ranking-head,.app .row-head{
+  display:flex!important;align-items:end!important;justify-content:space-between!important;
+  gap:16px!important;margin:0 0 20px!important;
+}
+.app .ranking-head h2,.app .row-head h2{
+  font-size:clamp(25px,3.2vw,42px)!important;line-height:1.05!important;
+  letter-spacing:-.055em!important;font-weight:850!important;
+}
+.app .eyebrow{letter-spacing:.16em!important;font-size:10px!important;font-weight:800!important}
+
+/* Poster-led horizontal cinema shelves instead of numbered boxed lists. */
+.app .ranking-list{
+  display:flex!important;flex-wrap:nowrap!important;gap:clamp(12px,1.6vw,24px)!important;
+  overflow-x:auto!important;overflow-y:hidden!important;padding:4px 2px 18px!important;
+  scroll-snap-type:x mandatory!important;scrollbar-width:none!important;
+}
+.app .ranking-list::-webkit-scrollbar{display:none!important}
+.app .ranking-card{
+  display:flex!important;flex:0 0 clamp(138px,15vw,205px)!important;min-width:0!important;
+  flex-direction:column!important;gap:10px!important;padding:0!important;margin:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;text-align:left!important;scroll-snap-align:start!important;
+}
+.app .ranking-poster,.app .movie-card .poster,.app .poster,.app .ranking-card .ranking-poster{
+  position:relative!important;aspect-ratio:2/3!important;width:100%!important;height:auto!important;
+  overflow:hidden!important;border-radius:17px!important;border:1px solid rgba(255,255,255,.24)!important;
+  background:rgba(255,255,255,.08)!important;box-shadow:0 16px 42px rgba(0,0,0,.24)!important;
+}
+.app .ranking-poster img,.app .poster img{
+  width:100%!important;height:100%!important;object-fit:cover!important;transition:transform .55s cubic-bezier(.2,.7,.2,1)!important;
+}
+.app .ranking-card:hover .ranking-poster img,.app .movie-card:hover .poster img{transform:scale(1.055)!important}
+.app .ranking-title,.app .card-info strong{
+  display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;
+  overflow:hidden!important;font-size:13px!important;line-height:1.45!important;font-weight:750!important;
+}
+.app .ranking-number{font-size:clamp(34px,4vw,62px)!important;line-height:1!important}
+.app .ranking-media-type,.app .ranking-score,.app .ranking-category-tag,.app .score,.app .quality{
+  background:rgba(8,24,36,.48)!important;border:1px solid rgba(255,255,255,.28)!important;
+  -webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important;
+}
+.app .ranking-tabs{display:flex!important;gap:8px!important;margin:0 0 18px!important}
+.app .ranking-tabs button,.app .search-category-tabs button,.app .search-chips button,
+.app .search-filter-bar button,.app .search-sort-bar button,.app .search-genre-bar button{
+  border-radius:999px!important;padding:9px 15px!important;
+  background:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.2)!important;
+  color:#fff!important;-webkit-backdrop-filter:blur(18px)!important;backdrop-filter:blur(18px)!important;
+}
+.app .ranking-tabs button.active,.app .search-category-tabs button.active{
+  background:rgba(255,255,255,.28)!important;border-color:rgba(255,255,255,.5)!important;
+}
+
+/* Cinematic hero: same Pixels backdrop, artwork remains in the poster element. */
+.app .hero{
+  min-height:min(820px,88svh)!important;height:auto!important;
+  width:100%!important;max-width:none!important;margin:0!important;
+  padding:clamp(100px,13vh,170px) max(5vw,24px) 100px!important;
+  background:transparent!important;background-image:none!important;
+}
+.app .hero-shade,.app .hero:after{
+  background:linear-gradient(90deg,rgba(0,0,0,.22),transparent 72%)!important;
+}
+.app .hero-content{max-width:760px!important}
+.app .hero h1{
+  font-size:clamp(48px,8.3vw,112px)!important;line-height:.94!important;
+  letter-spacing:-.065em!important;max-width:900px!important;
+}
+.app .hero p{max-width:650px!important;font-size:clamp(14px,1.3vw,17px)!important;line-height:1.8!important}
+.app .hero-poster{
+  width:clamp(150px,18vw,250px)!important;border-radius:22px!important;
+  border:1px solid rgba(255,255,255,.34)!important;
+  box-shadow:0 28px 80px rgba(0,0,0,.38)!important;
+}
+
+/* Glass is used for controls and overlays only — not as a wrapper around every section. */
+.app :is(.primary-btn,.glass-btn,.ranking-all,.search-load-more,.sd-load-more,
+.modal-close,.title-icon,.row-controls button,.player-topbar,.player-playback-selectors,
+.player-info-row>div,.player-data-block,.server7-source-panel,.server7-download-panel,
+.player-stream,.player-download-list a,.zxh-player-info-panel,.download-card,
+.live-card,.live-player-modal,.live-alert,.popup-content,.toast,.loading-screen){
+  background:rgba(255,255,255,.13)!important;color:#fff!important;
+  border:1px solid rgba(255,255,255,.26)!important;
+  box-shadow:0 12px 36px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.24)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(155%)!important;
+  backdrop-filter:blur(24px) saturate(155%)!important;
+}
+.app :is(.searchbox,.search-screen-input,.live-search,.live-country,.country-picker,
+.player-playback-selectors select,.player-playback-selectors input,.detail-block select,
+input,select,textarea){
+  background:rgba(255,255,255,.11)!important;color:#fff!important;
+  border:1px solid rgba(255,255,255,.24)!important;
+  -webkit-backdrop-filter:blur(20px)!important;backdrop-filter:blur(20px)!important;
+}
+.app select option{background:#132737!important;color:#fff!important}
+.app .primary-btn{
+  color:#102432!important;background:linear-gradient(135deg,rgba(255,255,255,.96),rgba(196,235,255,.78))!important;
+  border-color:rgba(255,255,255,.72)!important;
+}
+.app .details-modal,.app .details-body,.app .modal-backdrop,.app .cover-shade{
+  background:rgba(8,18,28,.58)!important;border:1px solid rgba(255,255,255,.22)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(150%)!important;backdrop-filter:blur(28px) saturate(150%)!important;
+}
+.app .modal-backdrop{background:rgba(0,0,0,.18)!important}
+.app .player-shell,.app .player-shell iframe,.app .player-shell video,
+.app .youtube-auto-player,.app .sd-player-stage,.app .sd-player-stage video,
+.app .live-video-wrap,.app .live-video-wrap video{background:#000!important}
+
+/* Search, downloads, Live TV, details and player pages use the exact same background. */
+.app .search-screen-topbar,.app .search-results-head,.app .page-head,.app .page-title,
+.app .category-page-head,.app .live-hero,.app .live-heading,.app .player-heading{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+.app .search-screen-topbar{
+  width:min(1450px,calc(100% - 40px))!important;margin:0 auto!important;padding:24px 0!important;
+}
+.app .search-screen-input{
+  border-radius:999px!important;background:rgba(255,255,255,.13)!important;
+}
+.app .search-results-grid,.app .all-ranking-grid,.app .mini-grid{
+  gap:clamp(12px,1.8vw,25px)!important;
+}
+.app .search-collection-hero,.app .search-collection-result,.app .search-query-collection-card{
+  background:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.22)!important;
+  border-radius:22px!important;box-shadow:0 16px 45px rgba(0,0,0,.18)!important;
+  -webkit-backdrop-filter:blur(24px)!important;backdrop-filter:blur(24px)!important;
+}
+.app .live-grid{gap:12px!important}
+.app .live-card{
+  border-radius:18px!important;text-align:left!important;min-height:76px!important;
+}
+.app .live-player-backdrop{background:rgba(0,0,0,.2)!important;backdrop-filter:blur(22px)!important}
+.app .live-player-modal{background:rgba(10,25,38,.78)!important;border-radius:24px!important;overflow:hidden!important}
+.app footer{background:transparent!important;border-top:1px solid rgba(255,255,255,.16)!important}
+
+/* Remove the bottom boxed navigation; the mobile menu remains the navigation entry. */
+.app :is(.mobile-nav,.bottom-nav,.mobile-bottom-nav){display:none!important}
+.app .menu-btn{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:44px!important;height:44px!important;color:#fff!important;border-radius:50%!important;
+}
+.app .menu-scrim{background:rgba(0,0,0,.22)!important;backdrop-filter:blur(12px)!important}
+
+@media(max-width:1050px){
+  .app .header{width:calc(100% - 36px)!important;padding:12px 0!important}
+  .app .desktop-nav{gap:0!important}
+  .app .desktop-nav button{padding:10px 9px!important;font-size:12px!important}
+  .app .searchbox{flex-basis:220px!important}
+}
+@media(max-width:760px){
+  .app .header{width:calc(100% - 28px)!important;padding:10px 0!important;min-height:62px!important}
+  .app .header-main{gap:10px!important;min-height:48px!important}
+  .app .desktop-nav{display:none!important}
+  .app .menu-btn{display:inline-flex!important;order:3!important}
+  .app .searchbox{margin-left:auto!important;flex:0 1 46px!important;min-width:46px!important;width:46px!important;padding:0 13px!important;overflow:hidden!important}
+  .app .searchbox:focus-within{flex-basis:min(58vw,260px)!important;width:min(58vw,260px)!important}
+  .app .searchbox input{width:0!important;min-width:0!important;opacity:0!important}
+  .app .searchbox:focus-within input{width:100%!important;opacity:1!important}
+  .app .hero{min-height:740px!important;padding:130px 22px 100px!important}
+  .app .hero h1{font-size:clamp(43px,12vw,68px)!important;max-width:100%!important}
+  .app .hero p{font-size:13px!important;max-width:100%!important}
+  .app .hero-poster{right:20px!important;bottom:32px!important;width:104px!important;opacity:.95}
+  .app .content{padding:0 18px!important}
+  .app .row-section,.app .home-ranking-collection,.app .ranking-module{
+    padding:22px 0!important;margin-bottom:22px!important;
+  }
+  .app .ranking-head h2,.app .row-head h2{font-size:25px!important}
+  .app .ranking-card{flex-basis:clamp(118px,36vw,155px)!important}
+  .app .search-screen-topbar{width:calc(100% - 28px)!important;padding-top:12px!important}
+  .app .page-head,.app .page-title,.app .search-results-head,.app .category-page-head{padding-top:28px!important}
+  .app .live-hero{padding-top:25px!important}
+  .app .live-grid{grid-template-columns:1fr!important}
+  .app .details-modal,.app .live-player-modal{max-width:calc(100vw - 20px)!important}
+  .app .mobile-menu{position:fixed!important;top:10px!important;right:10px!important;bottom:10px!important;width:min(340px,calc(100vw - 20px))!important;overflow-y:auto!important}
+}
+@media(min-width:761px){
+  .app .content{padding-inline:clamp(26px,4.5vw,76px)!important}
+}
