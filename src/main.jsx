@@ -10,6 +10,7 @@ const ShortDrama = React.lazy(() => import("./ShortDrama.jsx"));
 const ShortDramaLanding = React.lazy(() => import("./ShortDrama.jsx").then(module => ({default:module.ShortDramaLanding})));
 const ShortDramaPlayer = React.lazy(() => import("./ShortDrama.jsx").then(module => ({default:module.ShortDramaPlayer})));
 import TmdbUniverse from "./TmdbUniverse.jsx";
+import PixelsBackground from "./PixelsBackground.jsx";
 
 const IMG_BASE = "https://image.tmdb.org/t/p";
 
@@ -627,6 +628,7 @@ function App(){
   const matchedCollectionItems=matchedCollectionTitle==="Short TV"?visibleSearchResults.map(item=>({...item,shortTv:true})):visibleSearchResults;
 
   return <div className="app" data-theme={theme} data-page={page}>
+    <PixelsBackground />
     <div className="ambient a1"/><div className="ambient a2"/><div className="grain"/>
     {!selected && page!=="player" && page!=="search" && page!=="downloads" && page!=="shortdrama-collection" && <Header search={search} setSearch={setSearch} submit={doSearch} openSearch={()=>go("search")} open={mobileOpen} setOpen={setMobileOpen} go={go} page={page} activeCategory={activeCategory} chooseCategory={chooseCategory} theme={theme} toggleTheme={toggleTheme} countryCode={countryCode} countryOptions={countryOptions} loadCountry={loadCountry}/>}
     {!selected && page==="search" && <SearchTopBar search={search} setSearch={setSearch} submit={doSearch} clearSearch={()=>{setSearch("");setQuery("");setBrowseFocus("");}} onBack={()=>{if(window.history.length>1)window.history.back();else go("home");}}/>}
