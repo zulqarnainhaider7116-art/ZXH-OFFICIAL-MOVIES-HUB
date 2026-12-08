@@ -1,0 +1,131 @@
+/* ZXH OFFICIAL — Pixels-inspired pure glass UI skin.
+   Presentation layer only: preserves existing React components, routes, APIs and playback. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap');
+
+:root,
+:root[data-theme="dark"],
+:root[data-theme="light"]{
+  color-scheme:dark;
+  --bg:#000;
+  --panel:rgba(255,255,255,.05);
+  --panel2:rgba(255,255,255,.08);
+  --line:rgba(255,255,255,.15);
+  --text:#fff;
+  --muted:rgba(255,255,255,.62);
+  --soft:rgba(255,255,255,.82);
+  --accent:#06b6d4;
+  --zxh-blue:#3b82f6;
+  font-family:'Poppins','Inter',sans-serif;
+  color:#fff;
+  background:#000;
+}
+html,body{background:#000!important;color:#fff!important;font-family:'Poppins','Inter',sans-serif!important}
+body{overflow-x:hidden;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:'Poppins','Inter',sans-serif}
+::selection{background:rgba(6,182,212,.35);color:#fff}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:10px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.4)}
+
+.app,.app[data-theme="dark"],.app[data-theme="light"]{
+  min-height:100vh!important;
+  color:#fff!important;
+  background:#000!important;
+  font-family:'Poppins','Inter',sans-serif!important;
+}
+.app :is(h1,h2,h3,h4,strong,b,.brand,.card-info strong,.ranking-title){font-family:'Poppins',sans-serif}
+.app :is(p,span,small,label,input,button,select,textarea){font-family:'Poppins','Inter',sans-serif}
+.app :is(.content,.home-content,.category-page,.search-landing,.search-results,.page-content){color:#fff}
+.app :is(.brand,.row-head h2,.page-head h1,.page-title h1,.category-page-head h1,.card-info strong,.details-copy h1,.detail-block h3,.player-heading h1,.ranking-head h2){color:#fff!important}
+.app :is(.brand b,.card-info span,.page-head p,.page-title p,.details-copy p,.detail-block>p,.player-heading p,.player-info-row span,.player-credit,.search-landing-head p,.ranking-meta){color:rgba(255,255,255,.62)!important}
+
+/* The reference's exact frosted-glass recipe */
+.app :is(.glass,.header,.mobile-menu,.category-nav,.searchbox,.search-screen-input,.search-chip-section,.search-discovery-note,.search-chips button,.search-filter-bar,.search-filter-bar button,.ranking-tabs button,.ranking-card,.collection-card,.page-panel,.detail-block,.player-data-block,.server7-source-panel,.server7-download-panel,.player-playback-selectors,.player-info-row>div,.zxh-source-result,.player-stream,.player-download-list a,.zxh-player-info-panel,.search-collection-result,.search-collection-hero){
+  background:rgba(255,255,255,.05)!important;
+  border:1px solid rgba(255,255,255,.15)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(125%)!important;
+  backdrop-filter:blur(16px) saturate(125%)!important;
+  box-shadow:0 8px 32px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.035)!important;
+  color:#fff!important;
+}
+.app .header{
+  position:relative!important;top:auto!important;left:auto!important;transform:none!important;
+  width:min(1240px,calc(100% - 32px))!important;height:auto!important;min-height:62px;
+  margin:14px auto 0!important;padding:9px 12px 9px 16px!important;border-radius:22px!important;
+  background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.15)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(125%)!important;backdrop-filter:blur(16px) saturate(125%)!important;
+}
+.app .brand-mark{background:linear-gradient(135deg,#06b6d4,#3b82f6)!important;color:#fff!important;box-shadow:0 8px 24px rgba(6,182,212,.2)!important}
+.app .desktop-nav button,.app .category-nav button,.app .mobile-nav button{color:rgba(255,255,255,.68)!important}
+.app :is(.desktop-nav button,.category-nav button,.mobile-nav button):is(:hover,.active){
+  color:#fff!important;background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.2)!important
+}
+.app .searchbox,.app .search-screen-input{background:rgba(0,0,0,.2)!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:15px!important}
+.app :is(.searchbox input,.search-screen-input input,.search-filter-bar input,.search-filter-bar select){background:transparent!important;color:#fff!important}
+.app :is(input,textarea,select){accent-color:#06b6d4}
+.app :is(input,textarea,select)::placeholder{color:rgba(255,255,255,.42)!important;opacity:1}
+.app :is(.searchbox:focus-within,.search-screen-input:focus-within){box-shadow:0 0 0 4px rgba(6,182,212,.3),0 20px 40px -10px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.3)!important}
+.app .theme-toggle,.app .glass-btn,.app .row-controls button,.app .title-icon,.app .modal-close,.app .menu-btn{
+  background:rgba(255,255,255,.08)!important;color:#fff!important;border:1px solid rgba(255,255,255,.15)!important;
+  -webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important;
+}
+.app .primary-btn,.app .search-screen-input .search-submit,.app .search-collection-result-copy>button{
+  background:linear-gradient(135deg,#06b6d4,#3b82f6)!important;color:#fff!important;border:0!important;
+  box-shadow:0 10px 25px rgba(6,182,212,.25)!important;
+}
+.app :is(.primary-btn,.glass-btn,.theme-toggle,.row-controls button,.search-chips button,.ranking-tabs button){transition:transform .25s ease,background .25s ease,border-color .25s ease,box-shadow .25s ease}
+.app :is(.primary-btn,.glass-btn):hover{transform:translateY(-2px)}
+.app .glass-btn:hover{background:rgba(255,255,255,.14)!important}
+
+/* Cinematic black canvas and frosted overlays */
+.app .hero{background-color:#000!important}
+.app .hero-shade{background:linear-gradient(90deg,#000 0%,rgba(0,0,0,.88) 34%,rgba(0,0,0,.28) 72%,#000 100%),linear-gradient(0deg,#000 0%,transparent 38%,rgba(0,0,0,.25) 100%)!important}
+.app .hero:after{background:radial-gradient(circle at 72% 43%,transparent 0 17%,rgba(0,0,0,.42) 47%,#000 85%)!important}
+.app .hero :is(h1,p,.meta,.eyebrow){color:#fff!important}
+.app .hero p{color:rgba(255,255,255,.78)!important}
+.app .hero .eyebrow{color:rgba(255,255,255,.72)!important}
+.app .hero-loading{background:linear-gradient(135deg,#111 0%,#000 72%)!important}
+.app .hero-poster{box-shadow:28px 35px 90px #000b,0 0 0 1px rgba(255,255,255,.15)!important}
+.app .movie-card .poster,.app .ranking-poster{border:1px solid rgba(255,255,255,.15)!important;border-radius:16px!important;box-shadow:0 8px 32px rgba(0,0,0,.3)!important}
+.app .movie-card:hover .poster{box-shadow:0 16px 42px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.2)!important}
+.app .score,.app .quality,.app .ranking-score,.app .card-play{background:rgba(0,0,0,.45)!important;border:1px solid rgba(255,255,255,.16)!important;color:#fff!important;-webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important}
+.app .card-play{background:rgba(255,255,255,.88)!important;color:#000!important}
+.app .ranking-tabs button.active{background:linear-gradient(135deg,#06b6d4,#3b82f6)!important;border-color:transparent!important;color:#fff!important}
+.app .ranking-number.rank-1,.app .ranking-number.rank-2,.app .ranking-number.rank-3{-webkit-text-stroke-color:rgba(255,255,255,.6)!important;color:rgba(255,255,255,.2)!important}
+
+/* Details, catalog panels and player controls: glass only; media viewport stays untouched */
+.app .details-modal,.app .details-body,.app .zxh-player-info-panel{
+  background:rgba(0,0,0,.82)!important;color:#fff!important;border:1px solid rgba(255,255,255,.15)!important;
+  -webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important;
+}
+.app .modal-backdrop{background:rgba(0,0,0,.78)!important;-webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important}
+.app .cover-shade{background:linear-gradient(90deg,#000 0%,rgba(0,0,0,.68) 62%,transparent 100%),linear-gradient(0deg,#000,transparent 62%)!important}
+.app .player-shell,.app .player-shell iframe,.app .player-shell video,.app .youtube-auto-player{background:#000!important}
+.app .player-topbar{background:rgba(0,0,0,.72)!important;-webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important}
+.app .player-playback-selectors select,.app .player-playback-selectors input,.app .detail-block select{
+  background:rgba(0,0,0,.35)!important;color:#fff!important;border:1px solid rgba(255,255,255,.2)!important
+}
+.app select option{background:#111;color:#fff}
+.app footer{background:rgba(255,255,255,.035)!important;color:rgba(255,255,255,.65)!important;border-color:rgba(255,255,255,.12)!important}
+.app .popup-content{background:rgba(255,255,255,.08)!important;color:#fff!important;border:1px solid rgba(255,255,255,.18)!important;-webkit-backdrop-filter:blur(20px)!important;backdrop-filter:blur(20px)!important}
+.app .popup-content p,.app .popup-close-btn,.app .not-now-btn{color:rgba(255,255,255,.68)!important}
+
+/* Keep skeletons and transitions subtle, without changing any app logic */
+.app .shimmer,.app .ranking-skeleton i{background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.13),rgba(255,255,255,.04))!important;background-size:200% 100%!important}
+.app .fade-in{animation:fadeIn .5s ease forwards}
+.app .modal-enter{animation:modalFadeIn .3s cubic-bezier(.16,1,.3,1) forwards}
+.app .modal-leave{animation:modalFadeOut .2s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes modalFadeIn{from{opacity:0;transform:scale(.98) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes modalFadeOut{from{opacity:1;transform:scale(1) translateY(0)}to{opacity:0;transform:scale(.98) translateY(10px)}}
+
+@media(max-width:700px){
+  .app .header{width:calc(100% - 16px)!important;margin:8px auto 0!important;border-radius:16px!important}
+  .app .category-nav{background:rgba(0,0,0,.72)!important;border:1px solid rgba(255,255,255,.14)!important;border-top:0!important;-webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important}
+  .app .hero-shade{background:linear-gradient(0deg,#000 0%,rgba(0,0,0,.82) 38%,rgba(0,0,0,.12) 100%)!important}
+  .app .content{color:#fff!important}
+  .app .details-modal,.app .details-body{background:rgba(0,0,0,.94)!important}
+  .app .player-topbar{background:rgba(0,0,0,.78)!important}
+}
+@media(prefers-reduced-motion:reduce){.app *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
