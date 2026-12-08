@@ -665,7 +665,15 @@ input,select,textarea){
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)!important;
 }
 .app .mobile-nav button span{font-size:9px!important;white-space:nowrap!important}
-@media(min-width:761px){.app .mobile-nav{display:none!important}}
+/* Desktop/tablet: keep navigation in the header; never show the mobile dock. */
+@media(min-width:600px){
+  .app > .mobile-nav{display:none!important;visibility:hidden!important;pointer-events:none!important}
+  .app .desktop-nav{display:flex!important}
+}
+/* Phones only: floating navigation stays fixed to the viewport bottom. */
+@media(max-width:599px){
+  .app > .mobile-nav{display:flex!important;visibility:visible!important;pointer-events:auto!important}
+}
 @media(max-width:760px){.app{padding-bottom:84px!important}}
 .app .menu-btn{
   display:inline-flex!important;align-items:center!important;justify-content:center!important;
