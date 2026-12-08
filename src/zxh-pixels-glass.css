@@ -709,3 +709,47 @@ html,body{background:#000!important;background-image:none!important}
   background-image:none!important;
 }
 .app .hero{background:transparent!important}
+
+
+/* ===== HOTFIX: restore featured hero artwork + simplify mobile rendering ===== */
+.app .hero{
+  background-color:#05080c!important;
+  background-image:linear-gradient(90deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.36) 52%,rgba(0,0,0,.08) 100%),var(--hero)!important;
+  background-size:cover!important;
+  background-position:center 24%!important;
+}
+.app .hero-shade{
+  background:linear-gradient(0deg,rgba(0,0,0,.72) 0%,transparent 48%,rgba(0,0,0,.08) 100%)!important;
+}
+.app .hero:after{display:none!important}
+@media(max-width:760px){
+  .app .hero{
+    min-height:620px!important;
+    height:auto!important;
+    padding:112px 18px 94px!important;
+    background-position:58% top!important;
+  }
+  .app .hero-content{max-width:100%!important;padding:0!important}
+  .app .hero h1{font-size:clamp(38px,10vw,56px)!important;line-height:1.02!important}
+  .app .hero p{font-size:13px!important;line-height:1.55!important}
+  .app .hero-poster{width:86px!important;right:16px!important;bottom:18px!important;opacity:.9!important}
+  .app .content{padding-left:14px!important;padding-right:14px!important}
+  .app .ranking-card{flex-basis:clamp(108px,32vw,132px)!important}
+  /* Avoid expensive glass blur on low-power phones. */
+  .app :is(.header,.searchbox,.glass-btn,.primary-btn,.ranking-tabs button,
+    .search-category-tabs button,.search-chips button,.search-filter-bar button,
+    .search-sort-bar button,.search-genre-bar button,.mobile-menu,.toast,
+    .loading-screen,.country-loading,.ranking-media-type,.ranking-score,
+    .ranking-category-tag,.score,.quality,.card-play,.search-collection-result,
+    .search-collection-hero,.detail-block,.details-modal,.details-body,
+    .modal-backdrop,.player-topbar,.player-playback-selectors,.player-info-row>div,
+    .player-data-block,.server7-source-panel,.server7-download-panel,
+    .player-stream,.player-download-list a,.zxh-player-info-panel,
+    .live-card,.live-player-modal,.popup-content){
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+    box-shadow:none!important;
+  }
+  .app :is(.ranking-card,.movie-card) img{transition:none!important}
+  .app *{scroll-behavior:auto!important}
+}
