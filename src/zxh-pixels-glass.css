@@ -1906,3 +1906,110 @@ body{overflow-x:hidden!important}
 }
 .app .download-entry:last-child,
 .app .live-channel-card:last-child{border-bottom:0!important}
+
+
+/* ===== FINAL FLAT SCREEN LAYOUT — NO BOX WRAPPERS ===== */
+.app .ranking-module,.app .home-ranking-collection,.app .row-section,
+.app .search-landing,.app .search-chip-section,.app .search-discovery-note,
+.app .search-category-tabs,.app .moviebox-ranking-list,
+.app .page-panel,.app .downloads-screen,.app .downloads-list,
+.app .live-tv-shell,.app .live-category,.app .sd-landing,.app .sd-shelf{
+  display:block!important;width:100%!important;max-width:none!important;
+  margin:0!important;padding:18px 0!important;
+  background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;outline:0!important;
+}
+.app .ranking-module,.app .home-ranking-collection{
+  border-bottom:1px solid rgba(255,255,255,.13)!important;
+}
+.app .ranking-head{display:flex!important;align-items:center!important;justify-content:space-between!important;margin:0 0 16px!important;padding:0!important}
+.app .ranking-list{
+  display:flex!important;flex-direction:row!important;align-items:flex-start!important;
+  gap:15px!important;overflow-x:auto!important;overflow-y:hidden!important;
+  padding:2px 1px 12px!important;margin:0!important;background:transparent!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  scrollbar-width:none!important;scroll-snap-type:x mandatory!important;
+}
+.app .ranking-list::-webkit-scrollbar{display:none!important}
+.app .ranking-card{
+  display:flex!important;flex:0 0 clamp(116px,15vw,160px)!important;
+  flex-direction:column!important;gap:8px!important;min-width:0!important;
+  padding:0!important;margin:0!important;text-align:left!important;
+  background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;scroll-snap-align:start!important;
+}
+.app .ranking-poster{width:100%!important;aspect-ratio:2/3!important;height:auto!important;overflow:hidden!important;border:0!important;border-radius:8px!important;box-shadow:none!important}
+.app .ranking-poster img{width:100%!important;height:100%!important;object-fit:cover!important}
+.app .ranking-title{display:block!important;padding:0 1px!important;font-size:12px!important;line-height:1.4!important;font-weight:650!important}
+.app .ranking-tabs,.app .moviebox-tabs{
+  display:flex!important;flex-wrap:nowrap!important;gap:22px!important;
+  overflow-x:auto!important;padding:10px 0 13px!important;margin:0 0 14px!important;
+  background:transparent!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.13)!important;
+  border-radius:0!important;box-shadow:none!important;scrollbar-width:none!important;
+}
+.app .ranking-tabs::-webkit-scrollbar,.app .moviebox-tabs::-webkit-scrollbar{display:none!important}
+.app .ranking-tabs button,.app .moviebox-tabs button{
+  flex:0 0 auto!important;padding:7px 0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;color:rgba(255,255,255,.63)!important;
+  font-size:12px!important;font-weight:600!important;white-space:nowrap!important;
+}
+.app .ranking-tabs button.active,.app .moviebox-tabs button.active{
+  color:#fff!important;border-bottom:2px solid #fff!important;
+}
+.app .ranking-card .ranking-poster .ranking-number{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+.app .search-chips{display:flex!important;flex-wrap:wrap!important;gap:13px 20px!important}
+.app .search-chips>button{
+  padding:4px 0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+  color:rgba(255,255,255,.78)!important;font-size:12px!important;
+}
+.app .search-chip-heading{margin-bottom:10px!important}
+.app .moviebox-ranking-list{display:flex!important;flex-direction:column!important;gap:0!important}
+.app .moviebox-rank-item{
+  display:flex!important;width:100%!important;min-height:88px!important;
+  align-items:center!important;gap:13px!important;padding:10px 0!important;
+  margin:0!important;background:transparent!important;border:0!important;
+  border-bottom:1px solid rgba(255,255,255,.11)!important;border-radius:0!important;
+  box-shadow:none!important;text-align:left!important;
+}
+.app .moviebox-rank-item:last-child{border-bottom:0!important}
+.app .moviebox-rank-number{flex:0 0 24px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.app .moviebox-rank-poster{flex:0 0 54px!important;width:54px!important;height:72px!important;border:0!important;border-radius:5px!important;box-shadow:none!important}
+.app .moviebox-rank-copy{min-width:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.app .hamyra-header .header-main{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:14px!important}
+.app .hamyra-menu-trigger{
+  position:relative!important;display:flex!important;flex:0 0 42px!important;
+  width:42px!important;height:42px!important;min-width:42px!important;
+  align-items:center!important;justify-content:center!important;
+  padding:0!important;margin:0!important;transform:none!important;
+  line-height:1!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+}
+.app .hamyra-menu-trigger svg{display:block!important;width:23px!important;height:23px!important;margin:0!important;transform:none!important}
+.app .hamyra-brand{display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;gap:0!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.app .hamyra-brand .brand-mark,.app .hamyra-sidebar-brand .brand-mark{display:none!important}
+.app .hamyra-brand .brand-wordmark{display:block!important;font-size:20px!important;line-height:1!important;letter-spacing:2px!important;font-weight:800!important}
+.app .hamyra-sidebar-brand{display:flex!important;align-items:center!important;gap:0!important}
+.app .hamyra-sidebar-brand strong{font-size:18px!important;letter-spacing:2px!important}
+@media(max-width:760px){
+ .app .ranking-module,.app .home-ranking-collection,.app .row-section,
+ .app .search-landing,.app .search-chip-section,.app .search-discovery-note,
+ .app .moviebox-ranking-list,.app .page-panel,.app .downloads-screen,
+ .app .downloads-list,.app .live-tv-shell,.app .sd-landing,.app .sd-shelf{
+   padding:13px 0!important;margin:0!important;border-radius:0!important;
+   background:transparent!important;border:0!important;box-shadow:none!important;
+ }
+ .app .ranking-card{flex-basis:112px!important}
+ .app .ranking-list{gap:12px!important}
+ .app .ranking-title{font-size:11px!important}
+ .app .ranking-head h2{font-size:18px!important}
+ .app .ranking-tabs,.app .moviebox-tabs{gap:19px!important}
+ .app .hamyra-header{padding-left:13px!important;padding-right:13px!important}
+ .app .hamyra-header .header-main{gap:12px!important;height:44px!important}
+ .app .hamyra-menu-trigger{flex-basis:40px!important;width:40px!important;height:40px!important;min-width:40px!important}
+ .app .hamyra-brand .brand-wordmark{font-size:17px!important;letter-spacing:2px!important}
+ .app .search-chips{gap:10px 17px!important}
+ .app .moviebox-rank-item{min-height:78px!important;padding:8px 0!important}
+}
