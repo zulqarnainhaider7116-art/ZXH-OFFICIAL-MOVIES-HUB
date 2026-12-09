@@ -1306,6 +1306,7 @@ function DownloadsScreen({onBrowse,recommendations=[],openDetails}){
 }
 
 function MobileNav({page,go}){
- return <nav className="mobile-nav glass">{navItems.filter(([,Icon,key])=>["home","movie","tv","shortdrama","live","downloads"].includes(key)).map(([label,Icon,key])=><button className={page===key?"active":""} key={key} onClick={()=>go(key)}><Icon size={19}/><span>{label}</span></button>)}</nav>
+ const items=[["Home",Home,"home"],["Movies",Film,"movie"],["Series",Tv,"tv"],["Live TV",Radio,"live"],["Downloads",Download,"downloads"]];
+ return <nav className="mobile-nav" aria-label="Main navigation">{items.map(([label,Icon,key])=><button type="button" className={page===key?"active":""} key={key} onClick={()=>go(key)} aria-current={page===key?"page":undefined}><Icon/><span>{label}</span></button>)}</nav>
 }
 export default App;
