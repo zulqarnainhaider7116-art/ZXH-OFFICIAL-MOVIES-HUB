@@ -2063,3 +2063,27 @@ body{overflow-x:hidden!important}
  .app .sd-trending-poster{width:100%!important;aspect-ratio:2/3!important;height:auto!important}
  .app .sd-trending-poster img{width:100%!important;height:100%!important;object-fit:cover!important}
 }
+
+
+/* ===== ACTIVE TMDB HERO ARTWORK — FULL-WIDTH CINEMATIC BACKDROP ===== */
+.app .hero{
+  position:relative!important;width:100%!important;max-width:none!important;
+  background-image:var(--hero)!important;background-size:cover!important;
+  background-position:center center!important;background-repeat:no-repeat!important;
+  min-height:clamp(560px,78vh,820px)!important;
+  margin-top:0!important;
+}
+.app .hero-poster{z-index:3!important}
+.app .zxh-player-tabs{display:none!important}
+.app .zxh-player-for-you{display:block!important;visibility:visible!important;opacity:1!important}
+.app .zxh-recommend-grid{
+  display:grid!important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;
+  gap:16px!important;overflow:visible!important;
+}
+.app .zxh-recommend-grid .ranking-card{min-width:0!important;width:100%!important}
+.app .zxh-recommend-grid .ranking-poster{width:100%!important;aspect-ratio:2/3!important;height:auto!important}
+@media(max-width:760px){
+ .app .hero{min-height:690px!important;padding-top:125px!important;padding-bottom:78px!important;background-position:center 20%!important}
+ .app .hero-poster{width:clamp(112px,34vw,150px)!important;right:6%!important;bottom:88px!important;border-radius:14px!important;transform:none!important}
+ .app .zxh-recommend-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+}
