@@ -777,18 +777,41 @@ function YouTubeSearchRow({items,loading,error,openPlayer,title="YouTube Search 
 const categoryItems=[["Trending","trending"],["Movies","movies"],["Series","series"],["Short Drama","shortdrama"],["Midnight","midnight"],["Anime","anime"],["Bollywood","bollywood"],["Hollywood","hollywood"],["Pakistani","pakistani"],["Korean","korean"],["Turkish","turkish"],["Action","action"],["Comedy","comedy"],["Horror","horror"],["Live TV","live"]];
 const categoryLabels=Object.fromEntries(categoryItems.map(([label,key])=>[key,label]));
 function Header({search,setSearch,submit,openSearch,open,setOpen,go,page,activeCategory,chooseCategory,theme,toggleTheme,countryCode,countryOptions,loadCountry}){
-  return <header className="header glass">
+  const sidebarLinks=[
+    ["Home",Home,"home"],["Live TV",Radio,"live"],["Sports",Trophy,"live"],
+    ["Movies",Film,"movie"],["Web Series",Tv,"tv"],["Downloads",Download,"downloads"],
+    ["My List",Heart,"list"],["Watch History",Clock3,"history"]
+  ];
+  return <header className="header hamyra-header">
     <div className="header-main">
-      <button className="brand" onClick={()=>go("home")} aria-label="ZXH Official OTT home">
-        <span className="brand-mark">Z</span><span>ZXH <b>OFFICIAL OTT</b></span>
+      <button type="button" className="menu-btn hamyra-menu-trigger" aria-label="Open navigation menu" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<X size={22}/>:<Menu size={22}/>}</button>
+      <button type="button" className="brand hamyra-brand" onClick={()=>go("home")} aria-label="ZXH OFFICIAL XURVYNA home">
+        <span className="brand-mark">Z</span><span className="brand-wordmark">XURVYNA</span>
       </button>
-      <nav className="desktop-nav">{navItems.map(([label,Icon,key])=><button className={page===key?"active":""} key={key} onClick={()=>go(key)}><Icon size={16}/>{label}</button>)}</nav>
-      <form className="searchbox" onSubmit={submit}><Search size={17}/><input value={search} onFocus={()=>{if(page!=="search")openSearch();}} onChange={e=>setSearch(e.target.value)} placeholder="Search movies & series…"/>{search&&<button type="button" onClick={()=>setSearch("")}><X size={14}/></button>}</form>
-      <button type="button" className="theme-toggle" onClick={toggleTheme} aria-label={"Switch to "+(theme==="light"?"dark":"light")+" mode"} title={theme==="light"?"Switch to dark mode":"Switch to light mode"}>{theme==="light"?<Moon size={18}/>:<Sun size={18}/>}</button>
-      <button type="button" className="menu-btn" aria-label="Open navigation menu" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button>
+      <div className="hamyra-header-actions">
+        <button type="button" className="hamyra-icon-btn" onClick={()=>go("history")} aria-label="Watch history"><Bell size={19}/></button>
+        <button type="button" className="hamyra-icon-btn" onClick={openSearch} aria-label="Search movies and series"><Search size={19}/></button>
+      </div>
     </div>
-    <nav className="category-nav" aria-label="Browse categories">{categoryItems.map(([label,key])=><button type="button" key={key} className={activeCategory===key?"active":""} onClick={()=>chooseCategory(key,label)}>{label}</button>)}</nav>
-    {open&&<><button className="menu-scrim" aria-label="Close menu" onClick={()=>setOpen(false)}/><aside className="mobile-menu glass"><div className="menu-profile"><span className="profile-avatar"><UserRound size={24}/></span><div><strong>ZXH Guest</strong><small>Guest profile · Local watchlist</small></div><button type="button" onClick={()=>setOpen(false)} aria-label="Close menu"><X size={18}/></button></div><div className="menu-section-label">NAVIGATION</div>{navItems.filter(([,I,k])=>k!=="live").map(([label,Icon,key])=><button type="button" key={key} onClick={()=>go(key)}><Icon size={18}/>{label}</button>)}<div className="menu-section-label">COUNTRY WISE</div><label className="country-picker"><span>Select country</span><select value={countryCode} onChange={e=>loadCountry(e.target.value)}>{countryOptions.map(([code,name])=><option value={code} key={code}>{name}</option>)}</select></label><button type="button" className="country-open-btn" onClick={()=>loadCountry(countryCode)}><Globe2 size={17}/> Explore {countryOptions.find(x=>x[0]===countryCode)?.[1]||countryCode}</button><div className="menu-section-label">BROWSE CATEGORIES</div>{categoryItems.filter(([,key])=>key!=="live").map(([label,key])=><button type="button" key={key} onClick={()=>chooseCategory(key,label)}><Film size={17}/>{label}</button>)}<div className="menu-section-label">LIVE</div><button type="button" onClick={()=>chooseCategory("live","Live TV")}><Radio size={18}/>Live TV</button><small className="menu-credit">ZXH OFFICIAL · ZULQARNAIN X HAIDER</small></aside></>}
+    {open&&<>
+      <button type="button" className="menu-scrim hamyra-menu-scrim" aria-label="Close navigation menu" onClick={()=>setOpen(false)}/>
+      <aside className="mobile-menu glass hamyra-sidebar" aria-label="Main navigation">
+        <div className="hamyra-sidebar-head">
+          <div className="hamyra-sidebar-brand"><span className="brand-mark">Z</span><strong>XURVYNA</strong></div>
+          <button type="button" className="hamyra-sidebar-close" onClick={()=>setOpen(false)} aria-label="Close menu"><X size={19}/></button>
+        </div>
+        <div className="hamyra-sidebar-scroll">
+          <div className="hamyra-sidebar-label">DISCOVER</div>
+          {sidebarLinks.map(([label,Icon,key])=><button type="button" key={label} className={page===key?"active":""} onClick={()=>{setOpen(false);go(key);}}><span className="hamyra-sidebar-icon"><Icon size={17}/></span><span>{label}</span></button>)}
+          <div className="hamyra-sidebar-label">BROWSE CATEGORIES</div>
+          {categoryItems.filter(([,key])=>key!=="live").map(([label,key])=><button type="button" key={key} className={activeCategory===key?"active":""} onClick={()=>{setOpen(false);chooseCategory(key,label);}}><span className="hamyra-sidebar-icon"><Film size={17}/></span><span>{label}</span></button>)}
+          <div className="hamyra-sidebar-label">REGION</div>
+          <label className="country-picker"><span>Country</span><select value={countryCode} onChange={e=>loadCountry(e.target.value)}>{countryOptions.map(([code,name])=><option value={code} key={code}>{name}</option>)}</select></label>
+          <button type="button" className="country-open-btn" onClick={()=>{setOpen(false);loadCountry(countryCode);}}><Globe2 size={17}/> Explore {countryOptions.find(x=>x[0]===countryCode)?.[1]||countryCode}</button>
+        </div>
+        <div className="hamyra-sidebar-footer"><span>ZXH OFFICIAL</span><small>POWERED BY ZULQARNAIN X HAIDER</small></div>
+      </aside>
+    </>}
   </header>
 }
 
