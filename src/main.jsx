@@ -786,7 +786,7 @@ function Header({search,setSearch,submit,openSearch,open,setOpen,go,page,activeC
     <div className="header-main">
       <button type="button" className="menu-btn hamyra-menu-trigger" aria-label="Open navigation menu" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<X size={22}/>:<Menu size={22}/>}</button>
       <button type="button" className="brand hamyra-brand" onClick={()=>go("home")} aria-label="ZXH OFFICIAL XURVYNA home">
-        <span className="brand-mark">Z</span><span className="brand-wordmark">XURVYNA</span>
+        <span className="brand-wordmark">XURVYNA</span>
       </button>
       <div className="hamyra-header-actions">
         <button type="button" className="hamyra-icon-btn" onClick={()=>go("history")} aria-label="Watch history"><Bell size={19}/></button>
@@ -797,7 +797,7 @@ function Header({search,setSearch,submit,openSearch,open,setOpen,go,page,activeC
       <button type="button" className="menu-scrim hamyra-menu-scrim" aria-label="Close navigation menu" onClick={()=>setOpen(false)}/>
       <aside className="mobile-menu glass hamyra-sidebar" aria-label="Main navigation">
         <div className="hamyra-sidebar-head">
-          <div className="hamyra-sidebar-brand"><span className="brand-mark">Z</span><strong>XURVYNA</strong></div>
+          <div className="hamyra-sidebar-brand"><strong>XURVYNA</strong></div>
           <button type="button" className="hamyra-sidebar-close" onClick={()=>setOpen(false)} aria-label="Close menu"><X size={19}/></button>
         </div>
         <div className="hamyra-sidebar-scroll">
