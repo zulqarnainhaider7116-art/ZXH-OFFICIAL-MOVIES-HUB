@@ -3,7 +3,7 @@ import React, {Suspense, useCallback, useEffect, useMemo, useRef, useState} from
 import {
   Search, Home, Film, Tv, Heart, Clock3, UserRound, Menu, X, Play, Globe2, ChevronDown, Layers,
   Plus, Check, Star, ChevronRight, ChevronLeft, Info, Share2, Download, Maximize2, SlidersHorizontal, Clapperboard,
-  Sparkles, Bookmark, History, ArrowLeft, AlertCircle, Radio, Sun, Moon, FolderOpen
+  Sparkles, Bookmark, History, ArrowLeft, AlertCircle, Radio, Sun, Moon, FolderOpen, Bell, Trophy
 } from "lucide-react";
 const LiveTV = React.lazy(() => import("./LiveTV.jsx"));
 const ShortDrama = React.lazy(() => import("./ShortDrama.jsx"));
