@@ -42,6 +42,19 @@ const navItems = [
   ["Live TV", Radio, "live"], ["Downloads", Download, "downloads"], ["My List", Heart, "list"], ["History", Clock3, "history"]
 ];
 
+const ZXH_WALLPAPERS=["/images/zxh-boys-bg.webp","data:image/webp;base64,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"];
+function AmbientWallpaper(){
+ const [frame,setFrame]=useState({active:0,a:0,b:1});
+ useEffect(()=>{
+  const preload=ZXH_WALLPAPERS.map(src=>{const image=new Image();image.src=src;return image;});
+  const timer=window.setInterval(()=>setFrame(current=>current.active===0?{active:1,a:current.a,b:(current.a+1)%ZXH_WALLPAPERS.length}:{active:0,a:(current.b+1)%ZXH_WALLPAPERS.length,b:current.b}),10000);
+  return()=>window.clearInterval(timer);
+ },[]);
+ return <div className="zxh-wallpaper-rotator" aria-hidden="true">
+  <div className="zxh-wallpaper-image" style={{backgroundImage:`url("${ZXH_WALLPAPERS[frame.a]}")`,opacity:frame.active===0?1:0}}/>
+  <div className="zxh-wallpaper-image" style={{backgroundImage:`url("${ZXH_WALLPAPERS[frame.b]}")`,opacity:frame.active===1?1:0}}/>
+ </div>;
+}
 function App(){
   const [page,setPage] = useState("home");
   const [theme,setTheme]=useState(()=>{const saved=localStorage.getItem("zxh-theme")||"dark";document.documentElement.dataset.theme=saved;return saved;});
@@ -637,7 +650,7 @@ function App(){
   const matchedCollectionTitle=query?searchCollectionTitle(query):"";
   const matchedCollectionItems=matchedCollectionTitle==="Short TV"?visibleSearchResults.map(item=>({...item,shortTv:true})):visibleSearchResults;
 
-  return <div className="app" data-theme={theme} data-page={page}>
+  return <div className="app" data-theme={theme} data-page={page}><AmbientWallpaper/>
     {!selected && page!=="player" && page!=="search" && page!=="downloads" && page!=="shortdrama-collection" && <Header search={search} setSearch={setSearch} submit={doSearch} openSearch={()=>go("search")} open={mobileOpen} setOpen={setMobileOpen} go={go} page={page} activeCategory={activeCategory} chooseCategory={chooseCategory} theme={theme} toggleTheme={toggleTheme} countryCode={countryCode} countryOptions={countryOptions} loadCountry={loadCountry}/>}
     {!selected && page==="search" && <SearchTopBar search={search} setSearch={setSearch} submit={doSearch} clearSearch={()=>{setSearch("");setQuery("");setBrowseFocus("");}} onBack={()=>{if(window.history.length>1)window.history.back();else go("home");}}/>}
     {error && <div className="toast"><AlertCircle size={17}/>{error}<button onClick={()=>setError("")}><X size={15}/></button></div>}
