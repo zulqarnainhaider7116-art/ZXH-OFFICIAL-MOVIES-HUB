@@ -250,6 +250,17 @@ function App(){
     return()=>window.clearInterval(timer);
   },[page,heroItems]);
 
+  // Rotate the cinematic page backdrop through available TMDB artwork every 10 seconds.
+  useEffect(()=>{
+    const images=heroItems.filter(item=>item?.backdrop_path).map(item=>backdrop(item.backdrop_path));
+    if(!images.length)return;
+    let index=0;
+    const apply=()=>document.documentElement.style.setProperty("--zxh-ambient-image",`url("${images[index]}")`);
+    apply();
+    const timer=window.setInterval(()=>{index=(index+1)%images.length;apply();},10000);
+    return()=>window.clearInterval(timer);
+  },[heroItems]);
+
   // Keep the featured Hero stable while scrolling.
   useEffect(()=>{
     if(!selected) return;
