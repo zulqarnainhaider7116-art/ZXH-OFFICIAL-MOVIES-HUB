@@ -1337,3 +1337,71 @@ body::before{
   .app .mobile-nav>button svg{width:19px!important;height:19px!important;flex-basis:19px!important}
   .app .mobile-nav>button span{font-size:8px!important}
 }
+
+
+/* ===== HOTFIX: restore boys artwork behind the entire OTT app + mobile viewport ===== */
+html,body{min-height:100%!important;background:#05080d!important}
+body{
+  position:relative!important;
+  background-color:#05080d!important;
+  background-image:none!important;
+}
+.app,.app[data-theme="dark"],.app[data-theme="light"]{
+  position:relative!important;
+  isolation:isolate!important;
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+}
+/* Keep the image inside the app stacking context so theme styles cannot cover it. */
+.app::before{
+  content:""!important;
+  position:fixed!important;inset:0!important;z-index:-1!important;
+  display:block!important;pointer-events:none!important;
+  background:
+    linear-gradient(180deg,rgba(3,7,14,.48) 0%,rgba(3,7,14,.38) 42%,rgba(3,7,14,.66) 100%),
+    url("/images/zxh-boys-bg.webp") center 20% / cover no-repeat!important;
+  filter:blur(2px) saturate(.82)!important;
+  transform:scale(1.025)!important;
+}
+/* Old body pseudo layers were behind the opaque themed app; disable the duplicate. */
+body::before{display:none!important}
+
+/* The app's legacy overflow:clip was clipping fixed mobile navigation on Android. */
+@media(max-width:760px){
+  .app{overflow:visible!important;clip-path:none!important;padding-bottom:0!important}
+  .app>.mobile-nav{
+    display:grid!important;visibility:visible!important;pointer-events:auto!important;
+    position:fixed!important;z-index:9999!important;
+    left:50%!important;right:auto!important;top:auto!important;
+    bottom:calc(10px + env(safe-area-inset-bottom))!important;
+    transform:translate3d(-50%,0,0)!important;
+    width:min(520px,calc(100vw - 20px))!important;
+    max-width:520px!important;height:70px!important;min-height:70px!important;
+    margin:0!important;box-sizing:border-box!important;
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    align-items:stretch!important;gap:2px!important;padding:6px!important;
+    border:1px solid rgba(255,255,255,.2)!important;border-radius:21px!important;
+    background:rgba(8,14,24,.84)!important;
+    box-shadow:0 14px 38px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.13)!important;
+    -webkit-backdrop-filter:blur(22px) saturate(145%)!important;
+    backdrop-filter:blur(22px) saturate(145%)!important;
+  }
+  .app>.mobile-nav>button{
+    display:flex!important;visibility:visible!important;pointer-events:auto!important;
+    width:100%!important;height:100%!important;min-width:0!important;
+    margin:0!important;padding:6px 1px!important;
+    flex-direction:column!important;align-items:center!important;justify-content:center!important;
+    gap:5px!important;border:0!important;border-radius:14px!important;
+    background:transparent!important;box-shadow:none!important;
+    color:rgba(238,243,250,.68)!important;transform:none!important;
+    font-size:9px!important;line-height:1!important;
+  }
+  .app>.mobile-nav>button svg{width:20px!important;height:20px!important;flex:0 0 20px!important}
+  .app>.mobile-nav>button span{display:block!important;font-size:9px!important;line-height:1!important}
+  .app>.mobile-nav>button.active{
+    color:#fff!important;background:rgba(255,255,255,.09)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;
+  }
+  .app .content{padding-bottom:112px!important}
+}
