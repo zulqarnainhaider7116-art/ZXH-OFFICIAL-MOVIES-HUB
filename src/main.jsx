@@ -263,16 +263,12 @@ function App(){
     return()=>window.clearInterval(timer);
   },[page,heroItems]);
 
-  // Rotate the cinematic page backdrop through available TMDB artwork every 10 seconds.
+  // Keep the full-site background locked to the exact TMDB backdrop of the active hero.
   useEffect(()=>{
-    const images=heroItems.filter(item=>item?.backdrop_path).map(item=>backdrop(item.backdrop_path));
-    if(!images.length)return;
-    let index=0;
-    const apply=()=>document.documentElement.style.setProperty("--zxh-ambient-image",`url("${images[index]}")`);
-    apply();
-    const timer=window.setInterval(()=>{index=(index+1)%images.length;apply();},10000);
-    return()=>window.clearInterval(timer);
-  },[heroItems]);
+    const image=hero?.backdrop_path?backdrop(hero.backdrop_path,"original"):"";
+    if(image)document.documentElement.style.setProperty("--zxh-ambient-image",`url("${image}")`);
+    else document.documentElement.style.removeProperty("--zxh-ambient-image");
+  },[hero]);
 
   // Keep the featured Hero stable while scrolling.
   useEffect(()=>{
@@ -1204,15 +1200,22 @@ function PlayerScreen({entry,onBack,openDetails}){
     return()=>{cancelled=true;};
   },[entry.source,entry.mediaType,entry.tmdbId,selectedSeason]);
   useEffect(()=>{
-    if(entry.source==="youtube"||entry.source==="archive")return;
     let cancelled=false;
     const type=entry.mediaType==="tv"||entry.kind==="episode"?"tv":"movie";
-    const id=entry.tmdbId||detail.id||entry.id;
-    if(!id)return;
+    const id=entry.tmdbId||detail.id||(entry.source!=="youtube"&&entry.source!=="archive"?entry.id:null);
     setRecommendationsLoading(true);setRecommendationsError("");setPlayerRecommendations([]);
-    api(`/${type}/${id}/recommendations`).then(data=>{
+    const request=id&&entry.source!=="youtube"&&entry.source!=="archive"
+      ?api(`/${type}/${id}/recommendations`)
+      :api("/trending/all/week");
+    request.then(data=>{
       if(cancelled)return;
-      setPlayerRecommendations((data.results||[]).filter(item=>item.poster_path).slice(0,20).map(item=>({...item,media_type:type})));
+      const seen=new Set();
+      const results=(data.results||[]).filter(item=>item?.id&&item.poster_path).filter(item=>{
+        const key=`${item.media_type||type}:${item.id}`;
+        if(seen.has(key))return false;seen.add(key);return true;
+      }).slice(0,20).map(item=>({...item,media_type:item.media_type||type}));
+      setPlayerRecommendations(results);
+      if(!results.length)setRecommendationsError("Recommendations are not available right now.");
     }).catch(error=>{if(!cancelled)setRecommendationsError(error.message||"Could not load recommendations.");})
       .finally(()=>{if(!cancelled)setRecommendationsLoading(false);});
     return()=>{cancelled=true;};
@@ -1308,9 +1311,7 @@ function PlayerScreen({entry,onBack,openDetails}){
       
       {downloads.length>0&&<section className="player-data-block zxh-player-downloads" id="zxh-player-downloads"><div className="player-download-list">{downloads.map((d,i)=><a key={d.url||i} href={d.url} download={d.filename||undefined} onClick={()=>queueDownload({url:d.url,filename:d.filename,label:d.label||"Download "+(i+1)})}>{d.label||"Download "+(i+1)} <Download size={16}/></a>)}</div></section>}
       {downloadNotice&&<p id="zxh-player-download-error" className="zxh-player-download-error zxh-download-flash" role="status">{downloadNotice}</p>}
-      <div className="zxh-player-tabs"><button className={playerTab==="for-you"?"active":""} onClick={()=>setPlayerTab("for-you")}>For you</button><button className={playerTab==="comments"?"active":""} onClick={()=>setPlayerTab("comments")}>Comments</button></div>
-      {playerTab==="for-you"&&<section className="zxh-player-for-you">{recommendationsLoading&&<p className="zxh-player-recommend-note">Loading recommendations…</p>}{recommendationsError&&<p className="zxh-player-recommend-note">{recommendationsError}</p>}{playerRecommendations.length>0&&<><div className="zxh-recommend-heading"><span className="eyebrow">ZXH OFFICIAL · FOR YOU</span><h2>Recommended for you</h2></div><div className="zxh-recommend-grid">{playerRecommendations.map((item,index)=><button type="button" className="ranking-card" key={(item.media_type||"movie")+"-"+item.id+"-"+index} onClick={()=>openDetails(item)} aria-label={"Open recommendation "+titleOf(item)}><div className="ranking-poster"><img src={img(item.poster_path,"w500")} alt={titleOf(item)} loading="lazy" decoding="async"/><span className="ranking-media-type">{item.media_type==="tv"||item.first_air_date?"SERIES":"MOVIE"}</span><span className={"ranking-number rank-"+(index+1)}>{index+1}</span><span className="ranking-category-tag">{genreLabelOf(item)}</span><span className="ranking-score"><Star size={10} fill="currentColor"/>{scoreOf(item)}</span></div><span className="ranking-title">{titleOf(item)}</span></button>)}</div></>}{!recommendationsLoading&&!recommendationsError&&!playerRecommendations.length&&<p className="zxh-player-recommend-note">No recommendations available for this title yet.</p>}</section>}
-      {playerTab==="comments"&&<div className="zxh-player-recommend-note">Comments are not available for this title yet.</div>}
+      <section className="zxh-player-for-you">{recommendationsLoading&&<p className="zxh-player-recommend-note">Loading recommendations…</p>}{recommendationsError&&<p className="zxh-player-recommend-note">{recommendationsError}</p>}{playerRecommendations.length>0&&<><div className="zxh-recommend-heading"><span className="eyebrow">ZXH OFFICIAL · FOR YOU</span><h2>Recommended for you</h2></div><div className="zxh-recommend-grid">{playerRecommendations.map((item,index)=><button type="button" className="ranking-card" key={(item.media_type||"movie")+"-"+item.id+"-"+index} onClick={()=>openDetails(item)} aria-label={"Open recommendation "+titleOf(item)}><div className="ranking-poster"><img src={img(item.poster_path,"w500")} alt={titleOf(item)} loading="lazy" decoding="async"/><span className="ranking-media-type">{item.media_type==="tv"||item.first_air_date?"SERIES":"MOVIE"}</span><span className={"ranking-number rank-"+(index+1)}>{index+1}</span><span className="ranking-category-tag">{genreLabelOf(item)}</span><span className="ranking-score"><Star size={10} fill="currentColor"/>{scoreOf(item)}</span></div><span className="ranking-title">{titleOf(item)}</span></button>)}</div></>}{!recommendationsLoading&&!recommendationsError&&!playerRecommendations.length&&<p className="zxh-player-recommend-note">No recommendations available for this title yet.</p>}</section>
     </section>
   </main>
 }
