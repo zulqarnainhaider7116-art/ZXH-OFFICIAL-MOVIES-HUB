@@ -1705,3 +1705,60 @@ body{overflow-x:hidden!important}
  .app .content{padding-bottom:100px!important}
 }
 @media(max-width:370px){.app .header-main{grid-template-columns:auto minmax(0,1fr) 34px!important;gap:6px!important}.app .header-main>.brand b{display:none!important}.app .header .menu-btn{width:34px!important;height:34px!important;min-width:34px!important}.app .search-results-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+
+/* ===== HAMYRA-STYLE XURVYNA APP NAVIGATION ===== */
+.app .hamyra-header{padding:13px clamp(16px,3vw,34px)!important;background:rgba(7,12,18,.62)!important;border-bottom:1px solid rgba(255,255,255,.09)!important}
+.app .hamyra-header .header-main{display:flex!important;align-items:center!important;gap:14px!important;height:46px!important}
+.app .hamyra-menu-trigger{order:0!important;width:40px!important;height:40px!important;min-width:40px!important;display:grid!important;place-items:center!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:#fff!important;box-shadow:none!important}
+.app .hamyra-brand{order:1!important;gap:10px!important;font-size:0!important;text-decoration:none!important}
+.app .hamyra-brand .brand-mark{width:38px!important;height:38px!important;display:grid!important;place-items:center!important;border-radius:50%!important;background:rgba(255,255,255,.075)!important;border:1px solid rgba(255,255,255,.17)!important;color:#fff!important;font-size:17px!important;font-weight:850!important}
+.app .hamyra-brand .brand-wordmark{font-size:19px!important;letter-spacing:3px!important;font-weight:850!important;color:#fff!important}
+.app .hamyra-header-actions{order:2!important;display:flex!important;align-items:center!important;gap:10px!important;margin-left:auto!important}
+.app .hamyra-icon-btn{width:40px!important;height:40px!important;display:grid!important;place-items:center!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:50%!important;background:rgba(0,0,0,.25)!important;color:rgba(255,255,255,.88)!important;backdrop-filter:blur(12px)!important}
+.app .hamyra-menu-scrim{position:fixed!important;inset:0!important;z-index:19990!important;display:block!important;width:100vw!important;height:100dvh!important;border:0!important;background:rgba(0,0,0,.68)!important;backdrop-filter:blur(5px)!important}
+.app .hamyra-sidebar{position:fixed!important;z-index:19991!important;top:0!important;left:0!important;bottom:0!important;width:min(82vw,320px)!important;height:100dvh!important;max-height:100dvh!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;transform:none!important;margin:0!important;padding:0!important;border:0!important;border-right:1px solid rgba(255,255,255,.12)!important;border-radius:0 22px 22px 0!important;background:rgba(12,18,25,.97)!important;box-shadow:20px 0 60px rgba(0,0,0,.32)!important;backdrop-filter:blur(28px)!important}
+.app .hamyra-sidebar-head{display:flex!important;align-items:center!important;justify-content:space-between!important;flex:0 0 auto!important;padding:18px 17px!important;border-bottom:1px solid rgba(255,255,255,.09)!important}
+.app .hamyra-sidebar-brand{display:flex!important;align-items:center!important;gap:11px!important;font-size:18px!important;letter-spacing:2px!important}
+.app .hamyra-sidebar-brand .brand-mark{width:39px!important;height:39px!important;display:grid!important;place-items:center!important;border-radius:50%!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important}
+.app .hamyra-sidebar-close{width:34px!important;height:34px!important;display:grid!important;place-items:center!important;border:0!important;border-radius:50%!important;background:rgba(255,255,255,.07)!important;color:#fff!important}
+.app .hamyra-sidebar-scroll{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;padding:13px 12px 20px!important;scrollbar-width:none!important}
+.app .hamyra-sidebar-scroll::-webkit-scrollbar{display:none!important}
+.app .hamyra-sidebar-label{padding:16px 10px 8px!important;color:rgba(230,239,247,.38)!important;font-size:9px!important;font-weight:800!important;letter-spacing:1.8px!important}
+.app .hamyra-sidebar-scroll>button{width:100%!important;min-height:48px!important;display:flex!important;align-items:center!important;gap:13px!important;padding:6px 9px!important;margin:2px 0!important;text-align:left!important;border:0!important;border-radius:13px!important;background:transparent!important;color:rgba(244,248,252,.83)!important;font-size:13px!important;font-weight:550!important;box-shadow:none!important}
+.app .hamyra-sidebar-scroll>button.active{background:rgba(255,255,255,.10)!important;color:#fff!important}
+.app .hamyra-sidebar-icon{width:36px!important;height:36px!important;flex:0 0 36px!important;display:grid!important;place-items:center!important;border-radius:50%!important;background:rgba(255,255,255,.065)!important;color:rgba(255,255,255,.84)!important}
+.app .hamyra-sidebar-scroll .country-picker{display:flex!important;flex-direction:column!important;gap:7px!important;padding:10px!important;color:rgba(255,255,255,.58)!important;font-size:11px!important}
+.app .hamyra-sidebar-scroll .country-picker select{width:100%!important;min-height:40px!important;padding:0 12px!important;border:1px solid rgba(255,255,255,.13)!important;border-radius:10px!important;background:#151e27!important;color:#fff!important}
+.app .hamyra-sidebar-scroll .country-open-btn{justify-content:center!important;min-height:40px!important;background:rgba(255,255,255,.07)!important}
+.app .hamyra-sidebar-footer{display:flex!important;flex-direction:column!important;gap:5px!important;flex:0 0 auto!important;padding:16px 19px calc(18px + env(safe-area-inset-bottom))!important;border-top:1px solid rgba(255,255,255,.09)!important;color:rgba(255,255,255,.76)!important;font-size:10px!important;font-weight:800!important;letter-spacing:1.3px!important}
+.app .hamyra-sidebar-footer small{font-size:8px!important;font-weight:500!important;letter-spacing:1px!important;color:rgba(255,255,255,.38)!important}
+.app .mobile-nav{width:min(440px,calc(100% - 28px))!important;min-height:57px!important;padding:7px 12px calc(7px + env(safe-area-inset-bottom))!important;border-radius:22px!important;background:rgba(11,17,23,.92)!important;border:1px solid rgba(255,255,255,.09)!important;box-shadow:0 10px 34px rgba(0,0,0,.28)!important;backdrop-filter:blur(24px)!important}
+.app .mobile-nav button{position:relative!important;min-height:40px!important;gap:0!important;padding:6px!important;background:transparent!important;color:rgba(218,228,236,.5)!important}
+.app .mobile-nav button svg{width:19px!important;height:19px!important;stroke-width:1.9!important}
+.app .mobile-nav button span{display:none!important}
+.app .mobile-nav button.active{color:#fff!important;background:transparent!important}
+.app .mobile-nav button.active:before{content:"";position:absolute;top:-7px;left:50%;transform:translateX(-50%);width:20px;height:2px;border-radius:2px;background:#fff}
+@media(min-width:761px){
+ .app .hamyra-header{padding:14px 34px!important}
+ .app .hamyra-header .header-main{max-width:1480px!important;margin:0 auto!important}
+ .app .mobile-nav{display:none!important}
+ .app .hamyra-brand .brand-wordmark{font-size:21px!important}
+}
+@media(max-width:760px){
+ .app .hamyra-header{width:100%!important;padding:calc(env(safe-area-inset-top) + 8px) 13px 8px!important}
+ .app .hamyra-header .header-main{display:flex!important;gap:11px!important;height:43px!important}
+ .app .hamyra-menu-trigger{width:35px!important;height:38px!important;min-width:35px!important}
+ .app .hamyra-brand{gap:8px!important}
+ .app .hamyra-brand .brand-mark{width:34px!important;height:34px!important}
+ .app .hamyra-brand .brand-wordmark{font-size:16px!important;letter-spacing:2.5px!important}
+ .app .hamyra-header-actions{gap:8px!important}
+ .app .hamyra-icon-btn{width:36px!important;height:36px!important}
+ .app .mobile-nav{bottom:calc(7px + env(safe-area-inset-bottom))!important;width:calc(100% - 24px)!important}
+ .app .content{padding-bottom:90px!important}
+}
+@media(max-width:360px){
+ .app .hamyra-brand .brand-wordmark{font-size:14px!important;letter-spacing:2px!important}
+ .app .hamyra-header-actions{gap:5px!important}
+ .app .hamyra-icon-btn{width:33px!important;height:33px!important}
+}
