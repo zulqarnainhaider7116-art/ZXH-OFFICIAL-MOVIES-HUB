@@ -1849,3 +1849,60 @@ body{overflow-x:hidden!important}
  .app[data-page="search"] .search-screen-topbar{margin-top:12px!important}
  .app[data-page="search"] .search-category-tabs{top:0!important}
 }
+
+ 
+/* ===== ZXH XURVYNA — FLAT CINEMATIC UI (REMOVE BOXED CARDS) ===== */
+.app :is(
+  .row-section,.ranking-module,.page-panel,.detail-block,.player-data-block,
+  .search-chip-section,.search-discovery-note,.search-collection-hero,
+  .search-collection-result,.search-collection-results,.search-query-collection-card,
+  .downloads-screen,.downloads-list,.downloads-for-you,.live-tv-shell,
+  .live-tv-header,.live-category,.live-player-info,.sd-landing,.sd-shelf,
+  .sd-collection,.sd-filter-sheet,.zxh-player-info-panel,.zxh-player-resources,
+  .zxh-player-downloads,.player-info-row>div,.download-card,.download-entry,
+  .live-card,.live-channel-card,.popup-content,.install-card
+){
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+}
+.app :is(.ranking-card,.movie-card,.collection-card,.search-query-collection-card,
+  .downloads-recommend-card,.search-collection-result,.live-card,.live-channel-card){
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  padding-left:0!important;padding-right:0!important;
+}
+.app :is(.ranking-poster,.movie-card .poster,.poster,.hero-poster,
+  .sd-featured,.sd-trending-poster,.sd-poster-frame,.downloads-rec-poster){
+  border:0!important;
+  box-shadow:none!important;
+}
+.app :is(.search-chips>button,.search-category-tabs>button,
+  .ranking-tabs button,.sd-category-chips button,.sd-load-more,
+  .downloads-tabs button,.downloads-empty button){
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+.app :is(.search-chips>button,.search-category-tabs>button,
+  .sd-category-chips button,.downloads-tabs button){
+  padding-left:4px!important;padding-right:4px!important;
+}
+.app :is(.search-chip-section,.search-category-tabs,.row-section,.ranking-module){
+  backdrop-filter:none!important;
+}
+.app .movie-card:hover .poster,
+.app .ranking-card:hover .ranking-poster,
+.app .ranking-card:hover .ranking-poster img{
+  box-shadow:none!important;transform:none!important;
+}
+.app :is(.download-entry,.live-channel-card,.movie-card,.ranking-card){
+  border-bottom:1px solid rgba(255,255,255,.10)!important;
+}
+.app .download-entry:last-child,
+.app .live-channel-card:last-child{border-bottom:0!important}
