@@ -6,6 +6,7 @@ import "./globals.css";
 import "./movibox-reference.css";
 import "./movibox-app-rebuild.css";
 import "../src/zxh-pixels-glass.css";
+import "../src/xurvyna-glass-adapt.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://zxh-official-movies-hub.vercel.app"),
