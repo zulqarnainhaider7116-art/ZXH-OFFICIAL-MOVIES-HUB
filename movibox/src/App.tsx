@@ -1,4 +1,6 @@
-∫«úñ'ß∂)©¢ªäw^≈À,import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+"use client";
+import "./index.css";
+import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import type {
   AppPage,
   MediaItem,
