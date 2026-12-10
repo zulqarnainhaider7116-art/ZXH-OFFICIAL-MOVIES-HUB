@@ -1,0 +1,142 @@
+/* XURVYNA — dashboard-glass language adapted for a cinematic OTT interface.
+   Visual-only layer: keep movie artwork, routes, API calls, and playback untouched. */
+:root{
+  --xg-violet:#8b5cf6;
+  --xg-indigo:#6366f1;
+  --xg-cyan:#22d3ee;
+  --xg-glass:rgba(255,255,255,.055);
+  --xg-glass-strong:rgba(255,255,255,.095);
+  --xg-line:rgba(255,255,255,.16);
+  --xg-shadow:0 18px 44px -22px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,255,255,.12);
+}
+
+/* Premium frosted header — keep the existing cinema navbar geometry. */
+.app .hamyra-header{
+  background:linear-gradient(120deg,rgba(139,92,246,.11),rgba(255,255,255,.045) 48%,rgba(34,211,238,.08))!important;
+  border:1px solid var(--xg-line)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(135%)!important;
+  backdrop-filter:blur(20px) saturate(135%)!important;
+  box-shadow:var(--xg-shadow)!important;
+}
+.app .hamyra-menu-trigger,
+.app .hamyra-icon-btn,
+.app .hamyra-sidebar-close{
+  border:1px solid rgba(255,255,255,.15)!important;
+  border-radius:13px!important;
+  background:linear-gradient(145deg,rgba(139,92,246,.18),rgba(255,255,255,.055))!important;
+  color:#fff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 8px 22px -16px rgba(0,0,0,.9)!important;
+  transition:transform .2s ease,border-color .2s ease,background .2s ease!important;
+}
+.app .hamyra-menu-trigger:active,
+.app .hamyra-icon-btn:active,
+.app .hamyra-sidebar-close:active{transform:scale(.94)!important}
+
+/* Side drawer: cinematic glass, not a repository-management panel. */
+.app .hamyra-sidebar{
+  background:
+    radial-gradient(110% 38% at 100% 0,rgba(139,92,246,.24),transparent 72%),
+    radial-gradient(90% 32% at 0 100%,rgba(34,211,238,.12),transparent 72%),
+    rgba(7,9,18,.94)!important;
+  border:1px solid rgba(255,255,255,.15)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(135%)!important;
+  backdrop-filter:blur(24px) saturate(135%)!important;
+  box-shadow:-26px 0 72px -20px rgba(0,0,0,.8),inset 1px 0 0 rgba(255,255,255,.1)!important;
+}
+.app .hamyra-sidebar-head{
+  border-bottom:1px solid rgba(255,255,255,.1)!important;
+  padding-bottom:15px!important;
+}
+.app .hamyra-sidebar-brand strong{
+  background:linear-gradient(110deg,#fff 12%,#c4b5fd 54%,#67e8f9 100%)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;
+}
+.app .hamyra-sidebar-label{
+  color:rgba(196,181,253,.78)!important;
+  font-size:10px!important;font-weight:800!important;letter-spacing:.16em!important;
+}
+.app .hamyra-sidebar-scroll>button{
+  border:1px solid transparent!important;
+  border-radius:13px!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.018))!important;
+  color:rgba(255,255,255,.82)!important;
+  transition:transform .2s ease,background .2s ease,border-color .2s ease!important;
+}
+.app .hamyra-sidebar-scroll>button.active{
+  background:linear-gradient(110deg,rgba(139,92,246,.28),rgba(99,102,241,.16),rgba(34,211,238,.1))!important;
+  border-color:rgba(167,139,250,.38)!important;
+  color:#fff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 10px 24px -18px rgba(139,92,246,.8)!important;
+}
+.app .hamyra-sidebar-icon{
+  border:1px solid rgba(255,255,255,.13)!important;
+  border-radius:10px!important;
+  background:linear-gradient(145deg,rgba(139,92,246,.24),rgba(34,211,238,.1))!important;
+  color:#e9d5ff!important;
+}
+.app .hamyra-sidebar-footer{
+  border-top:1px solid rgba(255,255,255,.1)!important;
+}
+
+/* Reuse the glass-button depth on cinema actions without shrinking the hero. */
+.app .hero-actions .primary-btn{
+  background:linear-gradient(120deg,#7c3aed,#4f46e5 58%,#2563eb)!important;
+  border:1px solid rgba(196,181,253,.3)!important;
+  box-shadow:0 12px 28px -12px rgba(99,102,241,.72),inset 0 1px 0 rgba(255,255,255,.24)!important;
+}
+.app .hero-actions .glass-btn,
+.app .player-controls .glass-btn,
+.app .modal-close{
+  background:linear-gradient(145deg,rgba(139,92,246,.13),rgba(255,255,255,.055))!important;
+  border:1px solid rgba(255,255,255,.17)!important;
+  -webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 24px -18px rgba(0,0,0,.9)!important;
+}
+.app .hero-actions :is(.primary-btn,.glass-btn):active{transform:scale(.97)!important}
+
+/* Poster surfaces stay image-first; only add a restrained glass edge and depth. */
+.app .movie-card .poster,
+.app .ranking-card .ranking-poster,
+.app .downloads-rec-poster{
+  border:1px solid rgba(255,255,255,.14)!important;
+  box-shadow:0 12px 28px -18px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+.app .movie-card .poster img,
+.app .ranking-card .ranking-poster img{transition:transform .35s cubic-bezier(.2,.8,.2,1)!important}
+@media(hover:hover){
+  .app .movie-card:hover .poster img,
+  .app .ranking-card:hover .ranking-poster img{transform:scale(1.035)!important}
+  .app .hamyra-sidebar-scroll>button:hover{transform:translateX(3px)!important;border-color:rgba(167,139,250,.24)!important}
+}
+
+/* Search, details and downloads receive the same subtle glass treatment. */
+.app .search-filter-bar,
+.app .search-chip-section,
+.app .downloads-tabs,
+.app .download-entry,
+.app .details-modal{
+  border-color:rgba(255,255,255,.14)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 14px 34px -24px rgba(0,0,0,.85)!important;
+}
+.app .downloads-tabs button.active{
+  background:linear-gradient(115deg,rgba(139,92,246,.3),rgba(34,211,238,.13))!important;
+  border-color:rgba(167,139,250,.35)!important;
+}
+.app .menu-scrim,.app .hamyra-menu-scrim{
+  background:rgba(2,4,12,.68)!important;
+  -webkit-backdrop-filter:blur(7px)!important;backdrop-filter:blur(7px)!important;
+}
+
+@media(max-width:760px){
+  .app .hamyra-sidebar{
+    -webkit-backdrop-filter:blur(18px) saturate(125%)!important;
+    backdrop-filter:blur(18px) saturate(125%)!important;
+  }
+  .app .hero-actions .primary-btn,
+  .app .hero-actions .glass-btn{min-height:42px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .app .hamyra-menu-trigger,.app .hamyra-icon-btn,.app .hamyra-sidebar-scroll>button,
+  .app .movie-card .poster img,.app .ranking-card .ranking-poster img,
+  .app .hero-actions .primary-btn,.app .hero-actions .glass-btn{transition:none!important}
+}
