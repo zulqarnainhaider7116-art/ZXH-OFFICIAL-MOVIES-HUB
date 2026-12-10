@@ -13,6 +13,7 @@ const ALLOWED_ROOTS = new Set([
   "discover",
   "genre",
   "configuration",
+  "genre",
 ]);
 
 type RouteContext = {

@@ -1,17 +1,4 @@
 "use client";
-
 import dynamic from "next/dynamic";
-
-const ExistingMovieHub = dynamic(() => import("../src/main.jsx"), {
-  ssr: false,
-  loading: () => (
-    <div className="loading-screen" role="status" aria-live="polite">
-      <span className="spin">◌</span>
-      <span>Loading ZXH OFFICIAL…</span>
-    </div>
-  ),
-});
-
-export default function ClientShell() {
-  return <ExistingMovieHub />;
-}
+const MoviboxApp = dynamic(() => import("../movibox/src/App"), { ssr: false, loading: () => <div className="loading-screen" role="status">Loading XURVYNA…</div> });
+export default function ClientShell() { return <MoviboxApp />; }
