@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import type { AppPage } from '../types/media';
+import type { LucideIcon } from 'lucide-react';
 
 export const CATEGORY_ITEMS: Array<[string, string]> = [
   ['Trending', 'trending'],
@@ -95,7 +96,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     { label: 'Downloads', key: 'downloads' },
   ];
 
-  const drawerLinks: Array<{ label: string; key: AppPage; icon: React.ComponentType<{ size?: number }> }> = [
+  const drawerLinks: Array<{ label: string; key: AppPage; icon: LucideIcon }> = [
     { label: 'Home', key: 'home', icon: Home },
     { label: 'Movies', key: 'movie', icon: Film },
     { label: 'TV Series', key: 'tv', icon: Tv },
