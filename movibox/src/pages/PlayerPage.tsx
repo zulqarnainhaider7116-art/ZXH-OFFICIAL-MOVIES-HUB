@@ -186,6 +186,7 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
   const [embedLoading, setEmbedLoading] = useState(true);
   const [videoError, setVideoError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
+  const [autoFallbackAttempts, setAutoFallbackAttempts] = useState(0);
 
   const [showInfo, setShowInfo] = useState(false);
   const [activeCast, setActiveCast] = useState<{ id: number; name: string } | null>(null);
@@ -529,8 +530,26 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
 
   const switchNextServer = () => {
     if (!entry.servers?.length) return;
+    setAutoFallbackAttempts(0);
     setActiveServerIndex((idx) => (idx + 1) % entry.servers!.length);
   };
+
+  // Cross-origin embeds do not expose reliable playback events. Only advance when
+  // the provider frame itself never finishes loading; never claim playback is verified.
+  useEffect(() => {
+    if (entry.source !== 'direct-servers' || !embedLoading || !directEmbedUrl) return;
+    const timeout = window.setTimeout(() => {
+      const nextIndex = activeServerIndex + 1;
+      if (entry.servers?.[nextIndex] && autoFallbackAttempts < entry.servers.length - 1) {
+        setAutoFallbackAttempts((count) => count + 1);
+        setActiveServerIndex(nextIndex);
+      } else {
+        setEmbedLoading(false);
+        setVideoError("We couldn't start this video. Please choose another source.");
+      }
+    }, 16000);
+    return () => window.clearTimeout(timeout);
+  }, [entry.source, entry.servers, activeServerIndex, autoFallbackAttempts, directEmbedUrl, embedLoading]);
 
   return (
     <main className="mx-auto max-w-[1440px] space-y-6 px-4 pt-5 pb-16 sm:px-6 lg:px-8">
@@ -621,21 +640,28 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
           <YouTubeAutoPlayer key={entry.youtubeId} entry={entry} />
         ) : activeServer?.id === '7' ? (
           server7Loading ? (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-zinc-950 text-zinc-300">
-              <Loader2 size={28} className="animate-spin text-red-500" />
-              <p className="text-sm font-medium">Connecting to SERVER 7…</p>
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-gradient-to-br from-slate-950/95 via-slate-900/90 to-black/95 p-6 text-center backdrop-blur-xl">
+              <div className="relative flex h-16 w-16 items-center justify-center rounded-full border border-white/20 bg-white/10 shadow-[0_8px_40px_rgba(255,255,255,0.10)]">
+                <Loader2 size={30} className="animate-spin text-white" />
+                <span className="absolute inset-1 rounded-full border border-white/10" />
+              </div>
+              <div className="space-y-1.5">
+                <p className="text-base font-semibold tracking-wide text-white">Finding your best stream</p>
+                <p className="text-xs text-white/60">Preparing your cinema experience…</p>
+              </div>
+              <div className="h-1 w-36 overflow-hidden rounded-full bg-white/10"><div className="h-full w-1/2 animate-pulse rounded-full bg-white/70" /></div>
             </div>
           ) : server7Error ? (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-4 bg-zinc-950 p-6 text-center">
-              <AlertCircle size={32} className="text-red-400" />
-              <p className="max-w-md text-sm text-zinc-200">{server7Error}</p>
+            <div className="flex h-full w-full flex-col items-center justify-center gap-4 bg-gradient-to-br from-slate-950 via-slate-900 to-black p-6 text-center">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full border border-white/15 bg-white/10"><AlertCircle size={25} className="text-white/80" /></div>
+              <p className="max-w-md text-sm text-zinc-200">We couldn't find a stream right now. Please try another source.</p>
               <div className="flex flex-wrap items-center justify-center gap-2.5">
                 <button
                   type="button"
                   onClick={handleRetry}
-                  className="rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-500"
+                  className="rounded-full border border-white/20 bg-white/15 px-5 py-2.5 text-xs font-semibold text-white backdrop-blur-xl transition hover:bg-white/25"
                 >
-                  Retry Server 7
+                  Try Again
                 </button>
                 <button
                   type="button"
@@ -664,9 +690,15 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
         ) : directEmbedUrl ? (
           <>
             {embedLoading && (
-              <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-black/60 text-zinc-200">
-                <Loader2 size={26} className="animate-spin text-red-500" />
-                <span className="text-xs font-medium">Loading {activeServer?.name || 'stream'}…</span>
+              <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-gradient-to-br from-slate-950/95 via-slate-900/90 to-black/95 text-center text-white backdrop-blur-xl">
+                <div className="flex h-16 w-16 items-center justify-center rounded-full border border-white/20 bg-white/10 shadow-[0_8px_40px_rgba(255,255,255,0.10)]">
+                  <Loader2 size={29} className="animate-spin text-white" />
+                </div>
+                <div className="space-y-1.5">
+                  <p className="text-base font-semibold tracking-wide">Finding your best stream</p>
+                  <p className="text-xs text-white/60">A smoother movie night starts here.</p>
+                </div>
+                <div className="h-1 w-36 overflow-hidden rounded-full bg-white/10"><div className="h-full w-1/2 animate-pulse rounded-full bg-white/70" /></div>
               </div>
             )}
             <iframe
@@ -683,9 +715,7 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-zinc-950 p-6 text-center">
             <AlertCircle size={32} className="text-amber-400" />
-            <p className="text-sm text-zinc-300">
-              This server requires an IMDb ID not available for this title.
-            </p>
+            <p className="text-sm text-zinc-300">This source isn't available for this title. Please try another source.</p>
             <button
               type="button"
               onClick={switchNextServer}
@@ -765,7 +795,7 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
               <button
                 key={server.id}
                 type="button"
-                onClick={() => setActiveServerIndex(idx)}
+                onClick={() => { setAutoFallbackAttempts(0); setVideoError(''); setActiveServerIndex(idx); }}
                 className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
                   idx === activeServerIndex
                     ? 'bg-red-600 text-white'
