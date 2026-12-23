@@ -143,12 +143,16 @@ export default function App() {
       setSelectedDetail(null);
       setTrailerModal(null);
       setCategoryShelves((current) => Object.fromEntries(Object.entries(current).map(([name, items]) => [name, items.filter((item) => item.adult !== true)])));
+      if (playerEntry?.detail?.adult === true) {
+        setPlayerEntry(null);
+        setPage('home');
+      }
       if (activeCategory === 'adult') {
         setActiveCategory('');
         setPage('home');
       }
     }
-  }, [activeCategory]);
+  }, [activeCategory, playerEntry]);
 
   const [countryCode, setCountryCode] = useState('PK');
   const [countryShelves, setCountryShelves] = useState<Record<string, MediaItem[]>>({});
@@ -525,6 +529,7 @@ export default function App() {
 
   const watchDirectFromItem = useCallback(
     async (item: MediaItem) => {
+      if (contentMode === 'family' && item.adult === true) return;
       const type = mediaTypeFor(item);
       try {
         const data = await tmdbFetch<MediaItem>(`/${type}/${item.id}`, {
@@ -564,10 +569,11 @@ export default function App() {
         setActionError('Unable to start playback for this title.');
       }
     },
-    [addHistory, openPlayer],
+    [addHistory, openPlayer, contentMode],
   );
 
   const openHeroTrailer = useCallback(async (item: MediaItem) => {
+    if (contentMode === 'family' && item.adult === true) return;
     setActionError('');
     const type = mediaTypeFor(item);
     try {
@@ -847,7 +853,7 @@ export default function App() {
     } finally {
       setCountryLoading(false);
     }
-  }, []);
+  }, [contentMode]);
 
   const handleSubmitSearch = useCallback(
     async (e?: React.FormEvent, explicitValue?: string) => {
@@ -959,7 +965,7 @@ export default function App() {
           const merged = dedupeMediaItems(
             responses.flatMap((res, idx) =>
               (res.results || [])
-                .filter((x) => x.poster_path || x.poster_url)
+                .filter((x) => (x.poster_path || x.poster_url) && (contentMode === 'private' || x.adult !== true))
                 .map((x) => ({
                   ...x,
                   media_type: mediaTypeFor(
