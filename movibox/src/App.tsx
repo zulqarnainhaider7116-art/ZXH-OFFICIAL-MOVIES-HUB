@@ -144,7 +144,7 @@ export default function App() {
       setSelectedDetail(null);
       setTrailerModal(null);
       setCategoryShelves((current) => Object.fromEntries(Object.entries(current).map(([name, items]) => [name, items.filter((item) => !isAdultContent(item))])));
-      if (playerEntry?.detail?.adult === true) {
+      if (isAdultContent(playerEntry?.detail)) {
         setPlayerEntry(null);
         setPage('home');
       }
@@ -538,7 +538,7 @@ export default function App() {
 
   const watchDirectFromItem = useCallback(
     async (item: MediaItem) => {
-      if (contentMode === 'family' && item.adult === true) return;
+      if (contentMode === 'family' && isAdultContent(item)) return;
       const type = mediaTypeFor(item);
       try {
         const data = await tmdbFetch<MediaItem>(`/${type}/${item.id}`, {
@@ -582,14 +582,14 @@ export default function App() {
   );
 
   const openHeroTrailer = useCallback(async (item: MediaItem) => {
-    if (contentMode === 'family' && item.adult === true) return;
+    if (contentMode === 'family' && isAdultContent(item)) return;
     setActionError('');
     const type = mediaTypeFor(item);
     try {
       const detail = await tmdbFetch<MediaItem>(`/${type}/${item.id}`, {
         append_to_response: 'videos',
       });
-      if (contentMode === 'family' && detail.adult === true) return;
+      if (contentMode === 'family' && isAdultContent(detail)) return;
       const video =
         detail.videos?.results?.find(
           (v) => v.site === 'YouTube' && v.type === 'Trailer' && v.key,
@@ -648,7 +648,7 @@ export default function App() {
 
       const cfg = configMap[title] || ['/trending/all/week', {}];
       const adultCollection = title.includes('Adult · 18+');
-      const visibleSeedItems = adultCollection ? seedItems.filter((item) => item.adult === true) : filterAdultItems(seedItems);
+      const visibleSeedItems = adultCollection ? seedItems.filter((item) => isAdultContent(item)) : filterAdultItems(seedItems);
       setAllCollection({
         title,
         items: visibleSeedItems,
@@ -708,7 +708,7 @@ export default function App() {
       });
       const adultCollection = allCollection.title.includes('Adult · 18+');
       const more = (data.results || [])
-        .filter((x) => (x.poster_path || x.poster_url) && (adultCollection ? x.adult === true : contentMode === 'private' || x.adult !== true))
+        .filter((x) => (x.poster_path || x.poster_url) && (adultCollection ? isAdultContent(x) : contentMode === 'private' || !isAdultContent(x)))
         .map((x) => ({
           ...x,
           media_type: mediaTypeFor(
@@ -797,7 +797,7 @@ export default function App() {
         const clean = (res: TmdbListResponse) =>
           dedupeMediaItems(
             (res.results || [])
-              .filter((x) => (x.poster_path || x.poster_url) && (key === 'adult' ? x.adult === true : contentMode === 'private' || x.adult !== true))
+              .filter((x) => (x.poster_path || x.poster_url) && (key === 'adult' ? isAdultContent(x) : contentMode === 'private' || !isAdultContent(x)))
               .map((x) => ({ ...x, media_type: mediaTypeFor(x, type) })),
           );
 
@@ -981,7 +981,7 @@ export default function App() {
           const merged = dedupeMediaItems(
             responses.flatMap((res, idx) =>
               (res.results || [])
-                .filter((x) => (x.poster_path || x.poster_url) && (contentMode === 'private' || x.adult !== true))
+                .filter((x) => (x.poster_path || x.poster_url) && (contentMode === 'private' || !isAdultContent(x)))
                 .map((x) => ({
                   ...x,
                   media_type: mediaTypeFor(
@@ -1005,7 +1005,7 @@ export default function App() {
                 (x) =>
                   (x.media_type === 'movie' || x.media_type === 'tv') &&
                   (x.poster_path || x.poster_url) &&
-                  (contentMode === 'private' || x.adult !== true),
+                  (contentMode === 'private' || !isAdultContent(x)),
               ),
           );
           setSearchResults(list);
@@ -1034,7 +1034,7 @@ export default function App() {
         (x) =>
           (x.media_type === 'movie' || x.media_type === 'tv') &&
           (x.poster_path || x.poster_url) &&
-          (contentMode === 'private' || x.adult !== true),
+          (contentMode === 'private' || !isAdultContent(x)),
       );
       setSearchResults((cur) => dedupeMediaItems([...cur, ...more]));
       setSearchPage(next);
@@ -1233,7 +1233,7 @@ export default function App() {
             mode="category"
             title={categoryLabel}
             subtitle={`Curated trending, popular, and top-rated ${categoryLabel.toLowerCase()} titles.`}
-            shelves={Object.fromEntries(Object.entries(categoryShelves).map(([name, items]) => [name, activeCategory === 'adult' ? items.filter((item) => item.adult === true) : filterAdultItems(items)]))}
+            shelves={Object.fromEntries(Object.entries(categoryShelves).map(([name, items]) => [name, activeCategory === 'adult' ? items.filter((item) => isAdultContent(item)) : filterAdultItems(items)]))}
             loading={categoryLoading}
             error={categoryError}
             onSelectItem={openDetails}
