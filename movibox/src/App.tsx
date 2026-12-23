@@ -641,9 +641,12 @@ export default function App() {
         'Hindi Movies': ['/discover/movie', { with_original_language: 'hi', region: 'IN' }],
         'Korean Series': ['/discover/tv', { with_original_language: 'ko' }],
         'Turkish Series': ['/discover/tv', { with_original_language: 'tr' }],
-        'Trending in Adult · 18+': ['/discover/movie', { include_adult: 'true', sort_by: 'popularity.desc' }],
-        'Popular Adult · 18+': ['/discover/movie', { include_adult: 'true', sort_by: 'vote_count.desc' }],
-        'Top Rated Adult · 18+': ['/discover/movie', { include_adult: 'true', sort_by: 'vote_average.desc', 'vote_count.gte': '40' }],
+        'Trending Adult Movies · 18+': ['/discover/movie', { include_adult: 'true', sort_by: 'popularity.desc' }],
+        'Popular Adult Movies · 18+': ['/discover/movie', { include_adult: 'true', sort_by: 'vote_count.desc' }],
+        'Top Rated Adult Movies · 18+': ['/discover/movie', { include_adult: 'true', sort_by: 'vote_average.desc', 'vote_count.gte': '10' }],
+        'Trending Adult Series · 18+': ['/discover/tv', { include_adult: 'true', sort_by: 'popularity.desc' }],
+        'Popular Adult Series · 18+': ['/discover/tv', { include_adult: 'true', sort_by: 'vote_count.desc' }],
+        'Top Rated Adult Series · 18+': ['/discover/tv', { include_adult: 'true', sort_by: 'vote_average.desc', 'vote_count.gte': '10' }],
       };
 
       const cfg = configMap[title] || ['/trending/all/week', {}];
@@ -1292,7 +1295,7 @@ export default function App() {
             title={allCollection.title || 'Collection'}
             subtitle={`${allCollection.items.length} titles ranked`}
             shelves={{}}
-            flatItems={filterAdultItems(allCollection.items)}
+            flatItems={allCollection.title.includes('Adult · 18+') ? (contentMode === 'private' ? allCollection.items.filter((item) => isAdultContent(item)) : []) : filterAdultItems(allCollection.items)}
             loading={allCollection.loading}
             error={allCollection.error}
             canLoadMore={allCollection.page < allCollection.totalPages}
