@@ -26,6 +26,7 @@ import {
   FALLBACK_POSTER_URL,
   dedupeMediaItems,
   imgUrl,
+  isAdultContent,
   mediaTypeFor,
   scoreOf,
   titleOf,
@@ -150,12 +151,14 @@ interface PlayerPageProps {
   entry: PlayerEntry;
   onBack: () => void;
   onSelectMedia: (item: MediaItem) => void;
+  allowAdultContent: boolean;
 }
 
 export const PlayerPage: React.FC<PlayerPageProps> = ({
   entry,
   onBack,
   onSelectMedia,
+  allowAdultContent,
 }) => {
   if (entry.kind === 'shortdrama') {
     return <ShortDramaPlayer entry={entry} onBack={onBack} />;
@@ -167,6 +170,10 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
   );
   const [selectedSeason, setSelectedSeason] = useState(Number(entry.season || 1));
   const [selectedEpisode, setSelectedEpisode] = useState(Number(entry.episode || 1));
+  const [vidlyAnimeId, setVidlyAnimeId] = useState<number | null>(null);
+  const [vidlyAnimeAudio, setVidlyAnimeAudio] = useState<'sub' | 'dub'>('sub');
+  const [vidlyAnimeLoading, setVidlyAnimeLoading] = useState(false);
+  const [vidlyAnimeError, setVidlyAnimeError] = useState('');
   const [seasonEpisodes, setSeasonEpisodes] = useState<EpisodeSummary[]>([]);
   const [seasonEpisodesLoading, setSeasonEpisodesLoading] = useState(false);
   const [seasonEpisodesError, setSeasonEpisodesError] = useState('');
@@ -183,6 +190,7 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
   const [embedLoading, setEmbedLoading] = useState(true);
   const [videoError, setVideoError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
+  const [autoFallbackAttempts, setAutoFallbackAttempts] = useState(0);
 
   const [showInfo, setShowInfo] = useState(false);
   const [activeCast, setActiveCast] = useState<{ id: number; name: string } | null>(null);
@@ -211,6 +219,8 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
   const nativeVideoRef = useRef<HTMLVideoElement>(null);
 
   const playerTitle = entry.title || titleOf(detail) || 'Now Playing';
+  const isLikelyAnime = entry.mediaType === 'tv' && detail.original_language === 'ja' &&
+    (detail.genres?.some((genre) => genre.id === 16 || /animation/i.test(genre.name)) || /animation/i.test(entry.genre || ''));
   const playerYear = (detail.release_date || detail.first_air_date || entry.year || '').slice(
     0,
     4,
@@ -223,6 +233,46 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
   const playerCast = detail.credits?.cast || [];
   const activeServer =
     entry.source === 'direct-servers' ? entry.servers?.[activeServerIndex] : null;
+
+  // Resolve Japanese animated series to an AniList ID for VIDLY's dedicated anime endpoint.
+  useEffect(() => {
+    if (activeServer?.id !== '13' || !isLikelyAnime) {
+      setVidlyAnimeId(null);
+      setVidlyAnimeError('');
+      setVidlyAnimeLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setVidlyAnimeLoading(true);
+    setVidlyAnimeError('');
+    setVidlyAnimeId(null);
+    fetch('https://graphql.anilist.co', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        query: 'query ($search: String!) { Media(search: $search, type: ANIME) { id title { romaji english native } } }',
+        variables: { search: playerTitle },
+      }),
+    })
+      .then(async (response) => {
+        const payload = await response.json().catch(() => null);
+        if (!response.ok || !payload?.data?.Media?.id) {
+          throw new Error('Could not match this anime on AniList.');
+        }
+        return payload.data.Media as { id: number; title?: { romaji?: string; english?: string; native?: string } };
+      })
+      .then((media) => {
+        if (cancelled) return;
+        setVidlyAnimeId(Number(media.id));
+      })
+      .catch((error) => {
+        if (!cancelled) setVidlyAnimeError(error instanceof Error ? error.message : 'AniList lookup failed.');
+      })
+      .finally(() => {
+        if (!cancelled) setVidlyAnimeLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [activeServer?.id, isLikelyAnime, playerTitle]);
 
   // Load TV Season Episodes
   useEffect(() => {
@@ -272,7 +322,7 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
             `/${type}/${id}/recommendations`,
           );
           const list = dedupeMediaItems(
-            (data.results || []).filter((x) => x.poster_path || x.poster_url),
+            (data.results || []).filter((x) => (x.poster_path || x.poster_url) && (allowAdultContent || !isAdultContent(x))),
           ).slice(0, 12);
           if (!cancelled && list.length > 0) {
             setRecommendations(list);
@@ -284,7 +334,7 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
         if (!cancelled) {
           setRecommendations(
             dedupeMediaItems(
-              (fallback.results || []).filter((x) => x.poster_path || x.poster_url),
+              (fallback.results || []).filter((x) => (x.poster_path || x.poster_url) && (allowAdultContent || !isAdultContent(x))),
             ).slice(0, 12),
           );
         }
@@ -298,7 +348,7 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [entry.tmdbId, detail.id, entry.mediaType, entry.kind]);
+  }, [entry.tmdbId, detail.id, entry.mediaType, entry.kind, allowAdultContent]);
 
   // Load SERVER 7 (/api/davidcyril/watch)
   useEffect(() => {
@@ -370,7 +420,11 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
   ]);
 
   const directEmbedUrl = activeServer
-    ? activeServer.dynamic
+    ? activeServer.id === '13' && isLikelyAnime
+      ? vidlyAnimeId
+        ? `https://vidly.pro/anime/${vidlyAnimeId}/${selectedEpisode}/${vidlyAnimeAudio}?theme=aurora&color=ffffff`
+        : ''
+      : activeServer.dynamic
       ? server7SelectedUrl
       : entry.mediaType === 'tv'
         ? activeServer.tv(entry.tmdbId || '', selectedSeason, selectedEpisode)
@@ -526,8 +580,26 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
 
   const switchNextServer = () => {
     if (!entry.servers?.length) return;
+    setAutoFallbackAttempts(0);
     setActiveServerIndex((idx) => (idx + 1) % entry.servers!.length);
   };
+
+  // Cross-origin embeds do not expose reliable playback events. Only advance when
+  // the provider frame itself never finishes loading; never claim playback is verified.
+  useEffect(() => {
+    if (entry.source !== 'direct-servers' || !embedLoading || !directEmbedUrl) return;
+    const timeout = window.setTimeout(() => {
+      const nextIndex = activeServerIndex + 1;
+      if (entry.servers?.[nextIndex] && autoFallbackAttempts < entry.servers.length - 1) {
+        setAutoFallbackAttempts((count) => count + 1);
+        setActiveServerIndex(nextIndex);
+      } else {
+        setEmbedLoading(false);
+        setVideoError("We couldn't start this video. Please choose another source.");
+      }
+    }, 16000);
+    return () => window.clearTimeout(timeout);
+  }, [entry.source, entry.servers, activeServerIndex, autoFallbackAttempts, directEmbedUrl, embedLoading]);
 
   return (
     <main className="mx-auto max-w-[1440px] space-y-6 px-4 pt-5 pb-16 sm:px-6 lg:px-8">
@@ -618,21 +690,28 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
           <YouTubeAutoPlayer key={entry.youtubeId} entry={entry} />
         ) : activeServer?.id === '7' ? (
           server7Loading ? (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-zinc-950 text-zinc-300">
-              <Loader2 size={28} className="animate-spin text-red-500" />
-              <p className="text-sm font-medium">Connecting to SERVER 7…</p>
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-gradient-to-br from-slate-950/95 via-slate-900/90 to-black/95 p-6 text-center backdrop-blur-xl">
+              <div className="relative flex h-16 w-16 items-center justify-center rounded-full border border-white/20 bg-white/10 shadow-[0_8px_40px_rgba(255,255,255,0.10)]">
+                <Loader2 size={30} className="animate-spin text-white" />
+                <span className="absolute inset-1 rounded-full border border-white/10" />
+              </div>
+              <div className="space-y-1.5">
+                <p className="text-base font-semibold tracking-wide text-white">Finding your best stream</p>
+                <p className="text-xs text-white/60">Preparing your cinema experience…</p>
+              </div>
+              <div className="h-1 w-36 overflow-hidden rounded-full bg-white/10"><div className="h-full w-1/2 animate-pulse rounded-full bg-white/70" /></div>
             </div>
           ) : server7Error ? (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-4 bg-zinc-950 p-6 text-center">
-              <AlertCircle size={32} className="text-red-400" />
-              <p className="max-w-md text-sm text-zinc-200">{server7Error}</p>
+            <div className="flex h-full w-full flex-col items-center justify-center gap-4 bg-gradient-to-br from-slate-950 via-slate-900 to-black p-6 text-center">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full border border-white/15 bg-white/10"><AlertCircle size={25} className="text-white/80" /></div>
+              <p className="max-w-md text-sm text-zinc-200">We couldn't find a stream right now. Please try another source.</p>
               <div className="flex flex-wrap items-center justify-center gap-2.5">
                 <button
                   type="button"
                   onClick={handleRetry}
-                  className="rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-500"
+                  className="rounded-full border border-white/20 bg-white/15 px-5 py-2.5 text-xs font-semibold text-white backdrop-blur-xl transition hover:bg-white/25"
                 >
-                  Retry Server 7
+                  Try Again
                 </button>
                 <button
                   type="button"
@@ -658,12 +737,29 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
               Select a resolved stream source below.
             </div>
           )
+        ) : activeServer?.id === '13' && isLikelyAnime && vidlyAnimeLoading ? (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-zinc-950 p-6 text-center">
+            <Loader2 size={28} className="animate-spin text-white" />
+            <p className="text-sm text-zinc-200">Finding anime on AniList for VIDLY…</p>
+          </div>
+        ) : activeServer?.id === '13' && isLikelyAnime && vidlyAnimeError ? (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-zinc-950 p-6 text-center">
+            <AlertCircle size={28} className="text-amber-400" />
+            <p className="max-w-md text-sm text-zinc-200">{vidlyAnimeError}</p>
+            <p className="text-xs text-zinc-400">Try another server or check the anime title in the catalog.</p>
+          </div>
         ) : directEmbedUrl ? (
           <>
             {embedLoading && (
-              <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-black/60 text-zinc-200">
-                <Loader2 size={26} className="animate-spin text-red-500" />
-                <span className="text-xs font-medium">Loading {activeServer?.name || 'stream'}…</span>
+              <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-gradient-to-br from-slate-950/95 via-slate-900/90 to-black/95 text-center text-white backdrop-blur-xl">
+                <div className="flex h-16 w-16 items-center justify-center rounded-full border border-white/20 bg-white/10 shadow-[0_8px_40px_rgba(255,255,255,0.10)]">
+                  <Loader2 size={29} className="animate-spin text-white" />
+                </div>
+                <div className="space-y-1.5">
+                  <p className="text-base font-semibold tracking-wide">Finding your best stream</p>
+                  <p className="text-xs text-white/60">A smoother movie night starts here.</p>
+                </div>
+                <div className="h-1 w-36 overflow-hidden rounded-full bg-white/10"><div className="h-full w-1/2 animate-pulse rounded-full bg-white/70" /></div>
               </div>
             )}
             <iframe
@@ -680,9 +776,7 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-zinc-950 p-6 text-center">
             <AlertCircle size={32} className="text-amber-400" />
-            <p className="text-sm text-zinc-300">
-              This server requires an IMDb ID not available for this title.
-            </p>
+            <p className="text-sm text-zinc-300">This source isn't available for this title. Please try another source.</p>
             <button
               type="button"
               onClick={switchNextServer}
@@ -757,22 +851,45 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
             <p className="text-xs text-amber-300">{seasonEpisodesError}</p>
           )}
 
-          <div className="flex flex-wrap gap-2">
+          <div className="no-scrollbar flex w-full flex-nowrap gap-2 overflow-x-auto overscroll-x-contain pb-1 snap-x snap-mandatory">
             {entry.servers.map((server, idx) => (
               <button
                 key={server.id}
                 type="button"
-                onClick={() => setActiveServerIndex(idx)}
-                className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+                onClick={() => { setAutoFallbackAttempts(0); setVideoError(''); setActiveServerIndex(idx); }}
+                className={`shrink-0 snap-start whitespace-nowrap rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
                   idx === activeServerIndex
-                    ? 'bg-red-600 text-white'
-                    : 'bg-white/[0.06] text-zinc-300 hover:bg-white/15 hover:text-white'
+                    ? 'border-amber-300/70 bg-amber-300 text-slate-950 shadow-[0_4px_18px_rgba(251,191,36,0.18)]'
+                    : 'border-white/10 bg-white/[0.06] text-zinc-300 hover:border-white/20 hover:bg-white/15 hover:text-white'
                 }`}
               >
                 {server.name}
               </button>
             ))}
           </div>
+
+          {activeServer?.id === '13' && isLikelyAnime && (
+            <div className="border-t border-white/[0.07] pt-3">
+              <p className="mb-2 text-xs font-semibold text-zinc-300">VIDLY Anime Audio</p>
+              <div className="flex flex-wrap gap-2">
+                {(['sub', 'dub'] as const).map((audio) => (
+                  <button
+                    key={audio}
+                    type="button"
+                    onClick={() => setVidlyAnimeAudio(audio)}
+                    className={`rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
+                      vidlyAnimeAudio === audio
+                        ? 'border-amber-300/70 bg-amber-300 text-slate-950'
+                        : 'border-white/10 bg-white/[0.06] text-zinc-300 hover:bg-white/15'
+                    }`}
+                  >
+                    {audio === 'sub' ? 'Subtitles (SUB)' : 'English Dub (DUB)'}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-[11px] text-zinc-500">AniList ID is matched automatically; episode selection uses the current episode number.</p>
+            </div>
+          )}
 
           {activeServer?.id === '7' && server7Data?.streams && server7Data.streams.length > 0 && (
             <div className="border-t border-white/[0.07] pt-3">

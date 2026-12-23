@@ -12,12 +12,14 @@ import {
   buildServerList,
   dedupeMediaItems,
   imgUrl,
+  isAdultContent,
   mediaTypeFor,
   parseSearchIntent,
   titleOf,
 } from './lib/catalogUtils';
 import { subscribeFallbackStatus, tmdbFetch } from './lib/tmdbClient';
-import { CATEGORY_ITEMS, COUNTRY_OPTIONS, Navbar } from './components/Navbar';
+import { CATEGORY_ITEMS, Navbar } from './components/Navbar';
+import { type ContentMode } from './components/ContentModeControl';
 import { Footer } from './components/Footer';
 import { DetailsModal } from './components/DetailsModal';
 import { TrailerModal } from './components/TrailerModal';
@@ -102,6 +104,8 @@ export default function App() {
   const [fallbackActive, setFallbackActive] = useState(false);
   const [fallbackBannerDismissed, setFallbackBannerDismissed] = useState(false);
   const [shortDramaEnabled, setShortDramaEnabled] = useState<boolean | null>(null);
+  // Family Mode is the safe default on every fresh app session.
+  const [contentMode, setContentMode] = useState<ContentMode>('family');
 
   // Home & Discovery State
   const [heroItems, setHeroItems] = useState<MediaItem[]>([]);
@@ -128,10 +132,28 @@ export default function App() {
   const [categoryLoading, setCategoryLoading] = useState(false);
   const [categoryError, setCategoryError] = useState('');
 
-  const [countryCode, setCountryCode] = useState('PK');
-  const [countryShelves, setCountryShelves] = useState<Record<string, MediaItem[]>>({});
-  const [countryLoading, setCountryLoading] = useState(false);
-  const [countryError, setCountryError] = useState('');
+  const filterAdultItems = useCallback((items: MediaItem[]) =>
+    contentMode === 'family' ? items.filter((item) => !isAdultContent(item)) : items,
+  [contentMode]);
+  const visibleShelves = useMemo(() => Object.fromEntries(
+    Object.entries(shelves).map(([name, items]) => [name, filterAdultItems(items)]),
+  ), [shelves, filterAdultItems]);
+  const changeContentMode = useCallback((nextMode: ContentMode) => {
+    setContentMode(nextMode);
+    if (nextMode === 'family') {
+      setSelectedDetail(null);
+      setTrailerModal(null);
+      setCategoryShelves((current) => Object.fromEntries(Object.entries(current).map(([name, items]) => [name, items.filter((item) => !isAdultContent(item))])));
+      if (isAdultContent(playerEntry?.detail)) {
+        setPlayerEntry(null);
+        setPage('home');
+      }
+      if (activeCategory === 'adult') {
+        setActiveCategory('');
+        setPage('home');
+      }
+    }
+  }, [activeCategory, playerEntry]);
 
   const [allCollection, setAllCollection] = useState<{
     title: string;
@@ -470,13 +492,22 @@ export default function App() {
 
   const openDetails = useCallback(
     async (item: MediaItem) => {
+      if (contentMode === 'family' && isAdultContent(item)) return;
       setActionError('');
       const type = mediaTypeFor(item);
       try {
         const data = await tmdbFetch<MediaItem>(`/${type}/${item.id}`, {
           append_to_response: 'credits,videos,recommendations',
         });
-        const enriched: MediaItem = { ...data, media_type: type };
+        const enriched: MediaItem = {
+          ...data,
+          media_type: type,
+          recommendations: data.recommendations ? {
+            ...data.recommendations,
+            results: filterAdultItems(data.recommendations.results || []),
+          } : data.recommendations,
+        };
+        if (contentMode === 'family' && isAdultContent(enriched)) return;
         addHistory(enriched);
         setSelectedDetail(enriched);
       } catch {
@@ -484,11 +515,12 @@ export default function App() {
         setSelectedDetail({ ...item, media_type: type });
       }
     },
-    [addHistory],
+    [addHistory, contentMode, filterAdultItems],
   );
 
   const openPlayer = useCallback(
     (entry: PlayerEntry) => {
+      if (contentMode === 'family' && isAdultContent(entry.detail)) return;
       setPlayerBackPage((cur) => (page === 'player' ? cur : page));
       window.history.pushState({ zxhPage: 'player' }, '', '#player');
       setPlayerEntry(entry);
@@ -496,11 +528,12 @@ export default function App() {
       setPage('player');
       window.scrollTo({ top: 0, behavior: 'auto' });
     },
-    [page],
+    [page, contentMode],
   );
 
   const watchDirectFromItem = useCallback(
     async (item: MediaItem) => {
+      if (contentMode === 'family' && isAdultContent(item)) return;
       const type = mediaTypeFor(item);
       try {
         const data = await tmdbFetch<MediaItem>(`/${type}/${item.id}`, {
@@ -540,16 +573,18 @@ export default function App() {
         setActionError('Unable to start playback for this title.');
       }
     },
-    [addHistory, openPlayer],
+    [addHistory, openPlayer, contentMode],
   );
 
   const openHeroTrailer = useCallback(async (item: MediaItem) => {
+    if (contentMode === 'family' && isAdultContent(item)) return;
     setActionError('');
     const type = mediaTypeFor(item);
     try {
       const detail = await tmdbFetch<MediaItem>(`/${type}/${item.id}`, {
         append_to_response: 'videos',
       });
+      if (contentMode === 'family' && isAdultContent(detail)) return;
       const video =
         detail.videos?.results?.find(
           (v) => v.site === 'YouTube' && v.type === 'Trailer' && v.key,
@@ -577,7 +612,7 @@ export default function App() {
     } catch {
       setActionError('Could not load trailer.');
     }
-  }, []);
+  }, [contentMode]);
 
   const openViewAll = useCallback(
     async (title: string, seedItems: MediaItem[]) => {
@@ -601,12 +636,20 @@ export default function App() {
         'Hindi Movies': ['/discover/movie', { with_original_language: 'hi', region: 'IN' }],
         'Korean Series': ['/discover/tv', { with_original_language: 'ko' }],
         'Turkish Series': ['/discover/tv', { with_original_language: 'tr' }],
+        'Trending Adult Movies · 18+': ['/discover/movie', { include_adult: 'true', sort_by: 'popularity.desc' }],
+        'Popular Adult Movies · 18+': ['/discover/movie', { include_adult: 'true', sort_by: 'vote_count.desc' }],
+        'Top Rated Adult Movies · 18+': ['/discover/movie', { include_adult: 'true', sort_by: 'vote_average.desc', 'vote_count.gte': '10' }],
+        'Trending Adult Series · 18+': ['/discover/tv', { include_adult: 'true', sort_by: 'popularity.desc' }],
+        'Popular Adult Series · 18+': ['/discover/tv', { include_adult: 'true', sort_by: 'vote_count.desc' }],
+        'Top Rated Adult Series · 18+': ['/discover/tv', { include_adult: 'true', sort_by: 'vote_average.desc', 'vote_count.gte': '10' }],
       };
 
       const cfg = configMap[title] || ['/trending/all/week', {}];
+      const adultCollection = title.includes('Adult · 18+');
+      const visibleSeedItems = adultCollection ? seedItems.filter((item) => isAdultContent(item)) : filterAdultItems(seedItems);
       setAllCollection({
         title,
-        items: seedItems,
+        items: visibleSeedItems,
         loading: true,
         error: '',
         page: 1,
@@ -624,7 +667,7 @@ export default function App() {
         const combined = dedupeMediaItems(
           pages
             .flatMap((p) => p.results || [])
-            .filter((x) => x.poster_path || x.poster_url)
+            .filter((x) => (x.poster_path || x.poster_url) && (adultCollection ? isAdultContent(x) : contentMode === 'private' || !isAdultContent(x)))
             .map((x) => ({
               ...x,
               media_type: mediaTypeFor(x, cfg[0].includes('/tv') ? 'tv' : 'movie'),
@@ -636,7 +679,7 @@ export default function App() {
         );
         setAllCollection((cur) => ({
           ...cur,
-          items: combined.length ? combined : seedItems,
+          items: combined.length ? combined : visibleSeedItems,
           loading: false,
           page: Math.min(3, totalPages),
           totalPages,
@@ -649,7 +692,7 @@ export default function App() {
         }));
       }
     },
-    [],
+    [contentMode, filterAdultItems],
   );
 
   const loadMoreRanking = useCallback(async () => {
@@ -661,8 +704,9 @@ export default function App() {
         ...allCollection.params,
         page: String(nextPage),
       });
+      const adultCollection = allCollection.title.includes('Adult · 18+');
       const more = (data.results || [])
-        .filter((x) => x.poster_path || x.poster_url)
+        .filter((x) => (x.poster_path || x.poster_url) && (adultCollection ? isAdultContent(x) : contentMode === 'private' || !isAdultContent(x)))
         .map((x) => ({
           ...x,
           media_type: mediaTypeFor(
@@ -679,10 +723,11 @@ export default function App() {
     } catch {
       setAllCollection((cur) => ({ ...cur, loading: false }));
     }
-  }, [allCollection]);
+  }, [allCollection, contentMode]);
 
   const selectCategory = useCallback(
     async (key: string, label: string) => {
+      if (key === 'adult' && contentMode !== 'private') return;
       if (key === 'shortdrama') {
         setShortDramaCollection([]);
         navigateTo('shortdrama');
@@ -725,7 +770,9 @@ export default function App() {
           type = 'tv';
           params = { with_original_language: 'tr' };
         } else if (key === 'midnight') {
-          params = { with_genres: '27,53,9648', include_adult: 'true' };
+          params = { with_genres: '27,53,9648' };
+        } else if (key === 'adult') {
+          params = { include_adult: 'true', sort_by: 'popularity.desc' };
         } else {
           const gMap: Record<string, string> = {
             action: '28',
@@ -735,28 +782,50 @@ export default function App() {
           params = { with_genres: gMap[key] || '28' };
         }
 
-        const [trending, popular, topRated] = await Promise.all([
-          tmdbFetch<TmdbListResponse>(path, { ...params, sort_by: 'popularity.desc' }),
-          tmdbFetch<TmdbListResponse>(path, { ...params, sort_by: 'vote_count.desc' }),
-          tmdbFetch<TmdbListResponse>(path, {
-            ...params,
-            sort_by: 'vote_average.desc',
-            'vote_count.gte': '40',
-          }),
-        ]);
-
-        const clean = (res: TmdbListResponse) =>
+        const clean = (res: TmdbListResponse, fallbackType: 'movie' | 'tv') =>
           dedupeMediaItems(
             (res.results || [])
-              .filter((x) => x.poster_path || x.poster_url)
-              .map((x) => ({ ...x, media_type: mediaTypeFor(x, type) })),
+              .filter((x) => (x.poster_path || x.poster_url) && (key === 'adult' ? isAdultContent(x) : contentMode === 'private' || !isAdultContent(x)))
+              .map((x) => ({ ...x, media_type: mediaTypeFor(x, fallbackType) })),
           );
 
-        setCategoryShelves({
-          [`Trending in ${label}`]: clean(trending),
-          [`Popular ${label}`]: clean(popular),
-          [`Top Rated ${label}`]: clean(topRated),
-        });
+        if (key === 'adult') {
+          const adultFeeds: Array<{ title: string; path: string; type: 'movie' | 'tv'; sort: string; extra?: Record<string, string> }> = [
+            { title: 'Trending Adult Movies · 18+', path: '/discover/movie', type: 'movie', sort: 'popularity.desc' },
+            { title: 'Popular Adult Movies · 18+', path: '/discover/movie', type: 'movie', sort: 'vote_count.desc' },
+            { title: 'Top Rated Adult Movies · 18+', path: '/discover/movie', type: 'movie', sort: 'vote_average.desc', extra: { 'vote_count.gte': '10' } },
+            { title: 'Trending Adult Series · 18+', path: '/discover/tv', type: 'tv', sort: 'popularity.desc' },
+            { title: 'Popular Adult Series · 18+', path: '/discover/tv', type: 'tv', sort: 'vote_count.desc' },
+            { title: 'Top Rated Adult Series · 18+', path: '/discover/tv', type: 'tv', sort: 'vote_average.desc', extra: { 'vote_count.gte': '10' } },
+          ];
+          const feeds = await Promise.all(adultFeeds.map(async (feed) => {
+            const pages = await Promise.all([1, 2, 3].map((pageNumber) =>
+              tmdbFetch<TmdbListResponse>(feed.path, {
+                include_adult: 'true',
+                sort_by: feed.sort,
+                ...(feed.extra || {}),
+                page: String(pageNumber),
+              }),
+            ));
+            return [feed.title, dedupeMediaItems(pages.flatMap((response) => clean(response, feed.type)))] as const;
+          }));
+          setCategoryShelves(Object.fromEntries(feeds));
+        } else {
+          const [trending, popular, topRated] = await Promise.all([
+            tmdbFetch<TmdbListResponse>(path, { ...params, sort_by: 'popularity.desc' }),
+            tmdbFetch<TmdbListResponse>(path, { ...params, sort_by: 'vote_count.desc' }),
+            tmdbFetch<TmdbListResponse>(path, {
+              ...params,
+              sort_by: 'vote_average.desc',
+              'vote_count.gte': '40',
+            }),
+          ]);
+          setCategoryShelves({
+            [`Trending in ${label}`]: clean(trending, type),
+            [`Popular ${label}`]: clean(popular, type),
+            [`Top Rated ${label}`]: clean(topRated, type),
+          });
+        }
       } catch (err) {
         setCategoryError(
           err instanceof Error ? err.message : 'Unable to load category.',
@@ -765,62 +834,8 @@ export default function App() {
         setCategoryLoading(false);
       }
     },
-    [navigateTo],
+    [navigateTo, contentMode],
   );
-
-  const selectCountry = useCallback(async (code: string) => {
-    window.history.pushState({ zxhPage: 'country' }, '', '#country');
-    setCountryCode(code);
-    setPage('country');
-    setCountryLoading(true);
-    setCountryError('');
-    setCountryShelves({});
-    window.scrollTo({ top: 0, behavior: 'auto' });
-
-    try {
-      const [movies, action, horror, series] = await Promise.all([
-        tmdbFetch<TmdbListResponse>('/discover/movie', {
-          region: code,
-          sort_by: 'popularity.desc',
-        }),
-        tmdbFetch<TmdbListResponse>('/discover/movie', {
-          region: code,
-          with_genres: '28',
-          sort_by: 'popularity.desc',
-        }),
-        tmdbFetch<TmdbListResponse>('/discover/movie', {
-          region: code,
-          with_genres: '27',
-          sort_by: 'popularity.desc',
-        }),
-        tmdbFetch<TmdbListResponse>('/discover/tv', {
-          with_origin_country: code,
-          sort_by: 'popularity.desc',
-        }),
-      ]);
-
-      const clean = (res: TmdbListResponse, type: 'movie' | 'tv') =>
-        dedupeMediaItems(
-          (res.results || [])
-            .filter((x) => x.poster_path || x.poster_url)
-            .map((x) => ({ ...x, media_type: type })),
-        );
-
-      const name = COUNTRY_OPTIONS.find((x) => x[0] === code)?.[1] || code;
-      setCountryShelves({
-        [`${name} Popular Movies`]: clean(movies, 'movie'),
-        [`${name} Action`]: clean(action, 'movie'),
-        [`${name} Horror`]: clean(horror, 'movie'),
-        [`${name} TV Series`]: clean(series, 'tv'),
-      });
-    } catch (err) {
-      setCountryError(
-        err instanceof Error ? err.message : 'Unable to load country collection.',
-      );
-    } finally {
-      setCountryLoading(false);
-    }
-  }, []);
 
   const handleSubmitSearch = useCallback(
     async (e?: React.FormEvent, explicitValue?: string) => {
@@ -932,7 +947,7 @@ export default function App() {
           const merged = dedupeMediaItems(
             responses.flatMap((res, idx) =>
               (res.results || [])
-                .filter((x) => x.poster_path || x.poster_url)
+                .filter((x) => (x.poster_path || x.poster_url) && (contentMode === 'private' || !isAdultContent(x)))
                 .map((x) => ({
                   ...x,
                   media_type: mediaTypeFor(
@@ -947,7 +962,7 @@ export default function App() {
         } else {
           const data = await tmdbFetch<TmdbListResponse>('/search/multi', {
             query: q,
-            include_adult: 'false',
+            include_adult: contentMode === 'private' ? 'true' : 'false',
             page: '1',
           });
           const list = dedupeMediaItems(
@@ -955,7 +970,8 @@ export default function App() {
               .filter(
                 (x) =>
                   (x.media_type === 'movie' || x.media_type === 'tv') &&
-                  (x.poster_path || x.poster_url),
+                  (x.poster_path || x.poster_url) &&
+                  (contentMode === 'private' || !isAdultContent(x)),
               ),
           );
           setSearchResults(list);
@@ -967,7 +983,7 @@ export default function App() {
         setSearchLoading(false);
       }
     },
-    [searchInput, page, shortDramaEnabled],
+    [searchInput, page, shortDramaEnabled, contentMode],
   );
 
   const loadMoreSearch = useCallback(async () => {
@@ -977,13 +993,14 @@ export default function App() {
     try {
       const data = await tmdbFetch<TmdbListResponse>('/search/multi', {
         query: activeQuery,
-        include_adult: 'false',
+        include_adult: contentMode === 'private' ? 'true' : 'false',
         page: String(next),
       });
       const more = (data.results || []).filter(
         (x) =>
           (x.media_type === 'movie' || x.media_type === 'tv') &&
-          (x.poster_path || x.poster_url),
+          (x.poster_path || x.poster_url) &&
+          (contentMode === 'private' || !isAdultContent(x)),
       );
       setSearchResults((cur) => dedupeMediaItems([...cur, ...more]));
       setSearchPage(next);
@@ -992,7 +1009,7 @@ export default function App() {
     } finally {
       setSearchMoreLoading(false);
     }
-  }, [searchMoreLoading, searchPage, searchTotalPages, activeQuery]);
+  }, [searchMoreLoading, searchPage, searchTotalPages, activeQuery, contentMode]);
 
   const handlePlayShortDrama = useCallback(
     async (drama: ShortDramaItem) => {
@@ -1049,23 +1066,25 @@ export default function App() {
     ];
     const out: Record<string, MediaItem[]> = {};
     for (const k of keys) {
-      if (shelves[k]?.length) out[k] = shelves[k];
+      const safeItems = filterAdultItems(shelves[k] || []);
+      if (safeItems.length) out[k] = safeItems;
     }
     return out;
-  }, [shelves]);
+  }, [shelves, filterAdultItems]);
 
   const seriesShelves = useMemo(() => {
     const keys = ['Popular TV Series', 'Korean Series', 'Turkish Series', 'Recommended for You'];
     const out: Record<string, MediaItem[]> = {};
     for (const k of keys) {
-      if (shelves[k]?.length) out[k] = shelves[k];
+      const safeItems = filterAdultItems(shelves[k] || []);
+      if (safeItems.length) out[k] = safeItems;
     }
     return out;
-  }, [shelves]);
+  }, [shelves, filterAdultItems]);
 
   const recommendationsList = useMemo(
-    () => shelves['Recommended for You'] || shelves['Trending Now'] || [],
-    [shelves],
+    () => filterAdultItems(shelves['Recommended for You'] || shelves['Trending Now'] || []),
+    [shelves, filterAdultItems],
   );
 
   return (
@@ -1074,12 +1093,12 @@ export default function App() {
         <Navbar
           page={page}
           activeCategory={activeCategory}
-          countryCode={countryCode}
+          contentMode={contentMode}
+          onContentModeChange={changeContentMode}
           drawerOpen={drawerOpen}
           setDrawerOpen={setDrawerOpen}
           onNavigate={navigateTo}
           onSelectCategory={selectCategory}
-          onSelectCountry={selectCountry}
         />
       )}
 
@@ -1121,10 +1140,10 @@ export default function App() {
       <div className="flex-1">
         {page === 'home' && (
           <HomePage
-            heroItems={heroItems}
+            heroItems={filterAdultItems(heroItems)}
             heroIndex={heroIndex}
             setHeroIndex={setHeroIndex}
-            shelves={shelves}
+            shelves={visibleShelves}
             loading={homeLoading}
             error={homeError}
             onSelectItem={openDetails}
@@ -1142,7 +1161,7 @@ export default function App() {
             mode="movie"
             title="Movies"
             subtitle="Blockbusters, acclaimed dramas, horror, comedy, and international cinema."
-            heroItem={movieHero}
+            heroItem={movieHero && filterAdultItems([movieHero])[0] || null}
             shelves={movieShelves}
             loading={homeLoading}
             error={homeError}
@@ -1160,7 +1179,7 @@ export default function App() {
             mode="tv"
             title="TV Series"
             subtitle="Binge-worthy television, web series, K-dramas, Turkish dramas, and anime."
-            heroItem={seriesHero}
+            heroItem={seriesHero && filterAdultItems([seriesHero])[0] || null}
             shelves={seriesShelves}
             loading={homeLoading}
             error={homeError}
@@ -1178,7 +1197,7 @@ export default function App() {
             mode="category"
             title={categoryLabel}
             subtitle={`Curated trending, popular, and top-rated ${categoryLabel.toLowerCase()} titles.`}
-            shelves={categoryShelves}
+            shelves={Object.fromEntries(Object.entries(categoryShelves).map(([name, items]) => [name, activeCategory === 'adult' ? items.filter((item) => isAdultContent(item)) : filterAdultItems(items)]))}
             loading={categoryLoading}
             error={categoryError}
             onSelectItem={openDetails}
@@ -1188,86 +1207,6 @@ export default function App() {
             onToggleWatchlist={toggleWatchlist}
             onViewAll={openViewAll}
             onBack={() => window.history.back()}
-          />
-        )}
-
-        {page === 'country' && (
-          <CatalogPage
-            mode="country"
-            title={COUNTRY_OPTIONS.find((c) => c[0] === countryCode)?.[1] || countryCode}
-            subtitle="Regional cinema, genres, and television series."
-            shelves={countryShelves}
-            loading={countryLoading}
-            error={countryError}
-            onSelectItem={openDetails}
-            onWatchItem={watchDirectFromItem}
-            onTrailerItem={openHeroTrailer}
-            isSaved={isSaved}
-            onToggleWatchlist={toggleWatchlist}
-            onViewAll={openViewAll}
-            onBack={() => window.history.back()}
-          />
-        )}
-
-        {page === 'ranking' && (
-          <CatalogPage
-            mode="ranking"
-            title={allCollection.title || 'Collection'}
-            subtitle={`${allCollection.items.length} titles ranked`}
-            shelves={{}}
-            flatItems={allCollection.items}
-            loading={allCollection.loading}
-            error={allCollection.error}
-            canLoadMore={allCollection.page < allCollection.totalPages}
-            onLoadMore={loadMoreRanking}
-            onSelectItem={openDetails}
-            onWatchItem={watchDirectFromItem}
-            onTrailerItem={openHeroTrailer}
-            isSaved={isSaved}
-            onToggleWatchlist={toggleWatchlist}
-            onBack={() => window.history.back()}
-          />
-        )}
-
-        {page === 'list' && (
-          <CatalogPage
-            mode="list"
-            title="My List"
-            subtitle="Your saved movies and TV series."
-            shelves={{}}
-            flatItems={watchlist}
-            loading={false}
-            error=""
-            onSelectItem={openDetails}
-            onWatchItem={watchDirectFromItem}
-            onTrailerItem={openHeroTrailer}
-            isSaved={isSaved}
-            onToggleWatchlist={toggleWatchlist}
-            onClearList={() => {
-              setWatchlist([]);
-              localStorage.setItem('zxh-watchlist', '[]');
-            }}
-          />
-        )}
-
-        {page === 'history' && (
-          <CatalogPage
-            mode="history"
-            title="Watch History"
-            subtitle="Titles you recently explored or streamed."
-            shelves={{}}
-            flatItems={history}
-            loading={false}
-            error=""
-            onSelectItem={openDetails}
-            onWatchItem={watchDirectFromItem}
-            onTrailerItem={openHeroTrailer}
-            isSaved={isSaved}
-            onToggleWatchlist={toggleWatchlist}
-            onClearList={() => {
-              setHistory([]);
-              localStorage.setItem('zxh-history', '[]');
-            }}
           />
         )}
 
@@ -1287,7 +1226,7 @@ export default function App() {
               setRecentSearches([]);
               localStorage.setItem('zxh-recent-searches', '[]');
             }}
-            results={searchResults}
+            results={filterAdultItems(searchResults)}
             loading={searchLoading}
             error={searchError}
             hasMore={searchPage < searchTotalPages}
@@ -1300,8 +1239,8 @@ export default function App() {
             youtubeClipResults={youtubeClipResults}
             youtubeLoading={youtubeSearchLoading}
             youtubeError={youtubeSearchError}
-            browseTrendingMovies={shelves['Popular Movies'] || shelves['Trending Now'] || []}
-            browseTrendingSeries={shelves['Popular TV Series'] || []}
+            browseTrendingMovies={filterAdultItems(shelves['Popular Movies'] || shelves['Trending Now'] || [])}
+            browseTrendingSeries={filterAdultItems(shelves['Popular TV Series'] || [])}
             exploreMusic={exploreMusic}
             exploreSportsClips={exploreSports}
             exploreLoading={exploreLoading}
@@ -1359,6 +1298,7 @@ export default function App() {
         {page === 'player' && playerEntry && (
           <PlayerPage
             entry={playerEntry}
+            allowAdultContent={contentMode === 'private'}
             onBack={() => {
               if (window.history.state?.zxhPage === 'player') window.history.back();
               else navigateTo(playerBackPage || 'home');
@@ -1370,7 +1310,7 @@ export default function App() {
 
       {page !== 'player' && <Footer onNavigate={navigateTo} />}
 
-      {selectedDetail && (
+      {selectedDetail && (contentMode === 'private' || !isAdultContent(selectedDetail)) && (
         <DetailsModal
           item={selectedDetail}
           onClose={() => setSelectedDetail(null)}

@@ -6,7 +6,7 @@ import { MediaShelf } from '../components/MediaShelf';
 import { PosterCard } from '../components/PosterCard';
 
 interface CatalogPageProps {
-  mode: 'movie' | 'tv' | 'category' | 'country' | 'ranking' | 'list' | 'history';
+  mode: 'movie' | 'tv' | 'category' | 'ranking' | 'list' | 'history';
   title: string;
   subtitle?: string;
   heroItem?: MediaItem | null;

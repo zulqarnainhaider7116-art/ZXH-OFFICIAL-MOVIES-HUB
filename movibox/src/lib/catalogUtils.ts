@@ -113,6 +113,13 @@ export function genreNamesOf(item?: Partial<MediaItem> | null, limit = 3): strin
     .slice(0, limit);
 }
 
+
+/** Normalize TMDB/API adult flags so boolean, string, and numeric representations are handled consistently. */
+export function isAdultContent(item?: Partial<MediaItem> | null): boolean {
+  const value: unknown = item?.adult;
+  return value === true || value === 1 || value === '1' || (typeof value === 'string' && value.trim().toLowerCase() === 'true');
+}
+
 export function dedupeMediaItems(items: MediaItem[]): MediaItem[] {
   const seen = new Set<string>();
   return items.filter((item) => {
@@ -162,7 +169,7 @@ export function buildServerList(imdbId = ''): StreamServer[] {
       name: 'SERVER 6',
       movie: (id) => `https://anyplay.stream/embed/movie/68ca4cf7203ee8afe6ee44cf/${id}`,
       tv: (id, s, e) =>
-        `https://anyplay.stream/embed/movie/68ca4cf7203ee8afe6ee44cf/${id}/${s}/${e}`,
+        `https://anyplay.stream/embed/tv/68ca4cf7203ee8afe6ee44cf/${id}/${s}/${e}`,
     },
     {
       id: '7',
@@ -200,6 +207,24 @@ export function buildServerList(imdbId = ''): StreamServer[] {
         imdbId
           ? `https://www.2embed.cc/embedtv/${imdbId}&s=${s}&e=${e}`
           : `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}`,
+    },
+    {
+      id: '12',
+      name: 'SERVER 12',
+      movie: (id) => `https://vidbolt.pro/movie/${id}`,
+      tv: (id, s, e) => `https://vidbolt.pro/tv/${id}/${s}/${e}`,
+    },
+    {
+      id: '13',
+      name: 'SERVER 13',
+      movie: (id) => `https://vidly.pro/movie/${id}`,
+      tv: (id, s, e) => `https://vidly.pro/tv/${id}/${s}/${e}`,
+    },
+    {
+      id: '14',
+      name: 'SERVER 14',
+      movie: (id) => `https://anyembed.xyz/embed/tmdb-movie-${id}`,
+      tv: (id, s, e) => `https://anyembed.xyz/embed/tmdb-tv-${id}-${s}-${e}`,
     },
   ];
 }
