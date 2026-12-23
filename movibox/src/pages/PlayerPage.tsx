@@ -790,16 +790,16 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
             <p className="text-xs text-amber-300">{seasonEpisodesError}</p>
           )}
 
-          <div className="flex flex-wrap gap-2">
+          <div className="no-scrollbar flex w-full flex-nowrap gap-2 overflow-x-auto overscroll-x-contain pb-1 snap-x snap-mandatory">
             {entry.servers.map((server, idx) => (
               <button
                 key={server.id}
                 type="button"
                 onClick={() => { setAutoFallbackAttempts(0); setVideoError(''); setActiveServerIndex(idx); }}
-                className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+                className={`shrink-0 snap-start whitespace-nowrap rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
                   idx === activeServerIndex
-                    ? 'bg-red-600 text-white'
-                    : 'bg-white/[0.06] text-zinc-300 hover:bg-white/15 hover:text-white'
+                    ? 'border-amber-300/70 bg-amber-300 text-slate-950 shadow-[0_4px_18px_rgba(251,191,36,0.18)]'
+                    : 'border-white/10 bg-white/[0.06] text-zinc-300 hover:border-white/20 hover:bg-white/15 hover:text-white'
                 }`}
               >
                 {server.name}
