@@ -105,24 +105,6 @@ export default function App() {
   const [shortDramaEnabled, setShortDramaEnabled] = useState<boolean | null>(null);
   // Family Mode is the safe default on every fresh app session.
   const [contentMode, setContentMode] = useState<ContentMode>('family');
-  const filterAdultItems = useCallback((items: MediaItem[]) =>
-    contentMode === 'family' ? items.filter((item) => item.adult !== true) : items,
-  [contentMode]);
-  const visibleShelves = useMemo(() => Object.fromEntries(
-    Object.entries(shelves).map(([name, items]) => [name, filterAdultItems(items)]),
-  ), [shelves, filterAdultItems]);
-  const changeContentMode = useCallback((nextMode: ContentMode) => {
-    setContentMode(nextMode);
-    if (nextMode === 'family') {
-      setSelectedDetail(null);
-      setTrailerModal(null);
-      setCategoryShelves((current) => Object.fromEntries(Object.entries(current).map(([name, items]) => [name, items.filter((item) => item.adult !== true)])));
-      if (activeCategory === 'adult') {
-        setActiveCategory('');
-        setPage('home');
-      }
-    }
-  }, [activeCategory]);
 
   // Home & Discovery State
   const [heroItems, setHeroItems] = useState<MediaItem[]>([]);
@@ -148,6 +130,25 @@ export default function App() {
   const [categoryShelves, setCategoryShelves] = useState<Record<string, MediaItem[]>>({});
   const [categoryLoading, setCategoryLoading] = useState(false);
   const [categoryError, setCategoryError] = useState('');
+
+  const filterAdultItems = useCallback((items: MediaItem[]) =>
+    contentMode === 'family' ? items.filter((item) => item.adult !== true) : items,
+  [contentMode]);
+  const visibleShelves = useMemo(() => Object.fromEntries(
+    Object.entries(shelves).map(([name, items]) => [name, filterAdultItems(items)]),
+  ), [shelves, filterAdultItems]);
+  const changeContentMode = useCallback((nextMode: ContentMode) => {
+    setContentMode(nextMode);
+    if (nextMode === 'family') {
+      setSelectedDetail(null);
+      setTrailerModal(null);
+      setCategoryShelves((current) => Object.fromEntries(Object.entries(current).map(([name, items]) => [name, items.filter((item) => item.adult !== true)])));
+      if (activeCategory === 'adult') {
+        setActiveCategory('');
+        setPage('home');
+      }
+    }
+  }, [activeCategory]);
 
   const [countryCode, setCountryCode] = useState('PK');
   const [countryShelves, setCountryShelves] = useState<Record<string, MediaItem[]>>({});
