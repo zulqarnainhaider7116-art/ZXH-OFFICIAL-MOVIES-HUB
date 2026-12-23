@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import type { AppPage } from '../types/media';
+import { ContentModeControl, type ContentMode } from './ContentModeControl';
 import type { LucideIcon } from 'lucide-react';
 
 export const CATEGORY_ITEMS: Array<[string, string]> = [
@@ -32,6 +33,7 @@ export const CATEGORY_ITEMS: Array<[string, string]> = [
   ['Comedy', 'comedy'],
   ['Horror', 'horror'],
   ['Midnight', 'midnight'],
+  ['Adult · 18+', 'adult'],
 ];
 
 export const COUNTRY_OPTIONS: Array<[string, string]> = [
@@ -65,6 +67,8 @@ interface NavbarProps {
   onNavigate: (page: AppPage) => void;
   onSelectCategory: (key: string, label: string) => void;
   onSelectCountry: (code: string) => void;
+  contentMode: ContentMode;
+  onContentModeChange: (mode: ContentMode) => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -76,6 +80,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   onNavigate,
   onSelectCategory,
   onSelectCountry,
+  contentMode,
+  onContentModeChange,
 }) => {
   useEffect(() => {
     if (!drawerOpen) return;
@@ -278,10 +284,17 @@ export const Navbar: React.FC<NavbarProps> = ({
 
               <div>
                 <p className="mb-2 px-2 text-xs font-semibold tracking-wider text-zinc-400">
+                  Viewing Mode
+                </p>
+                <ContentModeControl mode={contentMode} onModeChange={onContentModeChange} />
+              </div>
+
+              <div>
+                <p className="mb-2 px-2 text-xs font-semibold tracking-wider text-zinc-400">
                   Collections & Genres
                 </p>
                 <div className="grid grid-cols-2 gap-1.5">
-                  {CATEGORY_ITEMS.map(([label, key]) => {
+                  {CATEGORY_ITEMS.filter(([, key]) => key !== 'adult' || contentMode === 'private').map(([label, key]) => {
                     const active = page === 'category' && activeCategory === key;
                     return (
                       <button
