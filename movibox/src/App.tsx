@@ -399,7 +399,7 @@ export default function App() {
       const clean = (res: TmdbListResponse, fallbackType: 'movie' | 'tv' = 'movie') =>
         dedupeMediaItems(
           (res.results || [])
-            .filter((x) => (x.poster_path || x.poster_url) && (adultCollection ? x.adult === true : contentMode === 'private' || x.adult !== true))
+            .filter((x) => x.poster_path || x.poster_url)
             .map((x) => ({ ...x, media_type: mediaTypeFor(x, fallbackType) })),
         );
 
@@ -659,7 +659,7 @@ export default function App() {
         const combined = dedupeMediaItems(
           pages
             .flatMap((p) => p.results || [])
-            .filter((x) => x.poster_path || x.poster_url)
+            .filter((x) => (x.poster_path || x.poster_url) && (adultCollection ? x.adult === true : contentMode === 'private' || x.adult !== true))
             .map((x) => ({
               ...x,
               media_type: mediaTypeFor(x, cfg[0].includes('/tv') ? 'tv' : 'movie'),
