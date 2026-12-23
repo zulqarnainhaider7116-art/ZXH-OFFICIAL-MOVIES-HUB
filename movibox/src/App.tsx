@@ -1078,23 +1078,25 @@ export default function App() {
     ];
     const out: Record<string, MediaItem[]> = {};
     for (const k of keys) {
-      if (shelves[k]?.length) out[k] = shelves[k];
+      const safeItems = filterAdultItems(shelves[k] || []);
+      if (safeItems.length) out[k] = safeItems;
     }
     return out;
-  }, [shelves]);
+  }, [shelves, filterAdultItems]);
 
   const seriesShelves = useMemo(() => {
     const keys = ['Popular TV Series', 'Korean Series', 'Turkish Series', 'Recommended for You'];
     const out: Record<string, MediaItem[]> = {};
     for (const k of keys) {
-      if (shelves[k]?.length) out[k] = shelves[k];
+      const safeItems = filterAdultItems(shelves[k] || []);
+      if (safeItems.length) out[k] = safeItems;
     }
     return out;
-  }, [shelves]);
+  }, [shelves, filterAdultItems]);
 
   const recommendationsList = useMemo(
-    () => shelves['Recommended for You'] || shelves['Trending Now'] || [],
-    [shelves],
+    () => filterAdultItems(shelves['Recommended for You'] || shelves['Trending Now'] || []),
+    [shelves, filterAdultItems],
   );
 
   return (
