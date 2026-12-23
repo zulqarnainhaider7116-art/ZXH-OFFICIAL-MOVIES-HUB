@@ -26,6 +26,7 @@ import {
   FALLBACK_POSTER_URL,
   dedupeMediaItems,
   imgUrl,
+  isAdultContent,
   mediaTypeFor,
   scoreOf,
   titleOf,
@@ -274,7 +275,7 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
             `/${type}/${id}/recommendations`,
           );
           const list = dedupeMediaItems(
-            (data.results || []).filter((x) => (x.poster_path || x.poster_url) && (allowAdultContent || x.adult !== true)),
+            (data.results || []).filter((x) => (x.poster_path || x.poster_url) && (allowAdultContent || !isAdultContent(x))),
           ).slice(0, 12);
           if (!cancelled && list.length > 0) {
             setRecommendations(list);
@@ -286,7 +287,7 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
         if (!cancelled) {
           setRecommendations(
             dedupeMediaItems(
-              (fallback.results || []).filter((x) => (x.poster_path || x.poster_url) && (allowAdultContent || x.adult !== true)),
+              (fallback.results || []).filter((x) => (x.poster_path || x.poster_url) && (allowAdultContent || !isAdultContent(x))),
             ).slice(0, 12),
           );
         }
