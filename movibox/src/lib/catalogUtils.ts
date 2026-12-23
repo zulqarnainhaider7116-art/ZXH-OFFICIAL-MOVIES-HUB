@@ -113,6 +113,13 @@ export function genreNamesOf(item?: Partial<MediaItem> | null, limit = 3): strin
     .slice(0, limit);
 }
 
+
+/** Normalize TMDB/API adult flags so boolean, string, and numeric representations are handled consistently. */
+export function isAdultContent(item?: Partial<MediaItem> | null): boolean {
+  const value = (item as (Partial<MediaItem> & { adult?: unknown }) | null | undefined)?.adult;
+  return value === true || value === 1 || value === '1' || (typeof value === 'string' && value.trim().toLowerCase() === 'true');
+}
+
 export function dedupeMediaItems(items: MediaItem[]): MediaItem[] {
   const seen = new Set<string>();
   return items.filter((item) => {
