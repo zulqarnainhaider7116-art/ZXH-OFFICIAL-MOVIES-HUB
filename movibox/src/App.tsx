@@ -784,28 +784,50 @@ export default function App() {
           params = { with_genres: gMap[key] || '28' };
         }
 
-        const [trending, popular, topRated] = await Promise.all([
-          tmdbFetch<TmdbListResponse>(path, { ...params, sort_by: 'popularity.desc' }),
-          tmdbFetch<TmdbListResponse>(path, { ...params, sort_by: 'vote_count.desc' }),
-          tmdbFetch<TmdbListResponse>(path, {
-            ...params,
-            sort_by: 'vote_average.desc',
-            'vote_count.gte': '40',
-          }),
-        ]);
-
-        const clean = (res: TmdbListResponse) =>
+        const clean = (res: TmdbListResponse, fallbackType: 'movie' | 'tv') =>
           dedupeMediaItems(
             (res.results || [])
               .filter((x) => (x.poster_path || x.poster_url) && (key === 'adult' ? isAdultContent(x) : contentMode === 'private' || !isAdultContent(x)))
-              .map((x) => ({ ...x, media_type: mediaTypeFor(x, type) })),
+              .map((x) => ({ ...x, media_type: mediaTypeFor(x, fallbackType) })),
           );
 
-        setCategoryShelves({
-          [`Trending in ${label}`]: clean(trending),
-          [`Popular ${label}`]: clean(popular),
-          [`Top Rated ${label}`]: clean(topRated),
-        });
+        if (key === 'adult') {
+          const adultFeeds: Array<{ title: string; path: string; type: 'movie' | 'tv'; sort: string; extra?: Record<string, string> }> = [
+            { title: 'Trending Adult Movies · 18+', path: '/discover/movie', type: 'movie', sort: 'popularity.desc' },
+            { title: 'Popular Adult Movies · 18+', path: '/discover/movie', type: 'movie', sort: 'vote_count.desc' },
+            { title: 'Top Rated Adult Movies · 18+', path: '/discover/movie', type: 'movie', sort: 'vote_average.desc', extra: { 'vote_count.gte': '10' } },
+            { title: 'Trending Adult Series · 18+', path: '/discover/tv', type: 'tv', sort: 'popularity.desc' },
+            { title: 'Popular Adult Series · 18+', path: '/discover/tv', type: 'tv', sort: 'vote_count.desc' },
+            { title: 'Top Rated Adult Series · 18+', path: '/discover/tv', type: 'tv', sort: 'vote_average.desc', extra: { 'vote_count.gte': '10' } },
+          ];
+          const feeds = await Promise.all(adultFeeds.map(async (feed) => {
+            const pages = await Promise.all([1, 2, 3].map((pageNumber) =>
+              tmdbFetch<TmdbListResponse>(feed.path, {
+                include_adult: 'true',
+                sort_by: feed.sort,
+                ...(feed.extra || {}),
+                page: String(pageNumber),
+              }),
+            ));
+            return [feed.title, dedupeMediaItems(pages.flatMap((response) => clean(response, feed.type)))] as const;
+          }));
+          setCategoryShelves(Object.fromEntries(feeds));
+        } else {
+          const [trending, popular, topRated] = await Promise.all([
+            tmdbFetch<TmdbListResponse>(path, { ...params, sort_by: 'popularity.desc' }),
+            tmdbFetch<TmdbListResponse>(path, { ...params, sort_by: 'vote_count.desc' }),
+            tmdbFetch<TmdbListResponse>(path, {
+              ...params,
+              sort_by: 'vote_average.desc',
+              'vote_count.gte': '40',
+            }),
+          ]);
+          setCategoryShelves({
+            [`Trending in ${label}`]: clean(trending, type),
+            [`Popular ${label}`]: clean(popular, type),
+            [`Top Rated ${label}`]: clean(topRated, type),
+          });
+        }
       } catch (err) {
         setCategoryError(
           err instanceof Error ? err.message : 'Unable to load category.',
