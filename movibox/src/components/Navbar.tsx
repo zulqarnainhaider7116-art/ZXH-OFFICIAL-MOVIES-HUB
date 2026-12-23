@@ -3,7 +3,6 @@ import {
   Clock3,
   Download,
   Film,
-  Globe2,
   Heart,
   Home,
   Menu,
@@ -36,37 +35,13 @@ export const CATEGORY_ITEMS: Array<[string, string]> = [
   ['Adult · 18+', 'adult'],
 ];
 
-export const COUNTRY_OPTIONS: Array<[string, string]> = [
-  ['PK', 'Pakistan'],
-  ['US', 'United States'],
-  ['GB', 'United Kingdom'],
-  ['IN', 'India'],
-  ['TR', 'Turkey'],
-  ['KR', 'South Korea'],
-  ['JP', 'Japan'],
-  ['CN', 'China'],
-  ['BD', 'Bangladesh'],
-  ['AE', 'UAE'],
-  ['SA', 'Saudi Arabia'],
-  ['CA', 'Canada'],
-  ['AU', 'Australia'],
-  ['FR', 'France'],
-  ['DE', 'Germany'],
-  ['ES', 'Spain'],
-  ['IT', 'Italy'],
-  ['BR', 'Brazil'],
-  ['MX', 'Mexico'],
-];
-
 interface NavbarProps {
   page: AppPage;
   activeCategory: string;
-  countryCode: string;
   drawerOpen: boolean;
   setDrawerOpen: (open: boolean) => void;
   onNavigate: (page: AppPage) => void;
   onSelectCategory: (key: string, label: string) => void;
-  onSelectCountry: (code: string) => void;
   contentMode: ContentMode;
   onContentModeChange: (mode: ContentMode) => void;
 }
@@ -74,12 +49,10 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({
   page,
   activeCategory,
-  countryCode,
   drawerOpen,
   setDrawerOpen,
   onNavigate,
   onSelectCategory,
-  onSelectCountry,
   contentMode,
   onContentModeChange,
 }) => {
@@ -317,28 +290,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </div>
               </div>
 
-              <div>
-                <p className="mb-2 px-2 text-xs font-semibold tracking-wider text-zinc-400">
-                  Explore by Country
-                </p>
-                <div className="flex items-center gap-2">
-                  <Globe2 size={16} className="shrink-0 text-zinc-400" />
-                  <select
-                    aria-label="Select country"
-                    value={countryCode}
-                    onChange={(e) => {
-                      setDrawerOpen(false);
-                      onSelectCountry(e.target.value);
-                    }}
-                    className="w-full rounded-lg border border-white/10 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 focus:border-red-500 focus:outline-none"
-                  >
-                    {COUNTRY_OPTIONS.map(([code, name]) => (
-                      <option key={code} value={code}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
               </div>
             </div>
 
