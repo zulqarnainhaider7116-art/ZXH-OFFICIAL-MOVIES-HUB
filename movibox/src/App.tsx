@@ -1354,8 +1354,8 @@ export default function App() {
             youtubeClipResults={youtubeClipResults}
             youtubeLoading={youtubeSearchLoading}
             youtubeError={youtubeSearchError}
-            browseTrendingMovies={shelves['Popular Movies'] || shelves['Trending Now'] || []}
-            browseTrendingSeries={shelves['Popular TV Series'] || []}
+            browseTrendingMovies={filterAdultItems(shelves['Popular Movies'] || shelves['Trending Now'] || [])}
+            browseTrendingSeries={filterAdultItems(shelves['Popular TV Series'] || [])}
             exploreMusic={exploreMusic}
             exploreSportsClips={exploreSports}
             exploreLoading={exploreLoading}
