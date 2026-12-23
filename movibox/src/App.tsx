@@ -18,7 +18,7 @@ import {
   titleOf,
 } from './lib/catalogUtils';
 import { subscribeFallbackStatus, tmdbFetch } from './lib/tmdbClient';
-import { CATEGORY_ITEMS, COUNTRY_OPTIONS, Navbar } from './components/Navbar';
+import { CATEGORY_ITEMS, Navbar } from './components/Navbar';
 import { type ContentMode } from './components/ContentModeControl';
 import { Footer } from './components/Footer';
 import { DetailsModal } from './components/DetailsModal';
@@ -154,11 +154,6 @@ export default function App() {
       }
     }
   }, [activeCategory, playerEntry]);
-
-  const [countryCode, setCountryCode] = useState('PK');
-  const [countryShelves, setCountryShelves] = useState<Record<string, MediaItem[]>>({});
-  const [countryLoading, setCountryLoading] = useState(false);
-  const [countryError, setCountryError] = useState('');
 
   const [allCollection, setAllCollection] = useState<{
     title: string;
@@ -842,60 +837,6 @@ export default function App() {
     [navigateTo, contentMode],
   );
 
-  const selectCountry = useCallback(async (code: string) => {
-    window.history.pushState({ zxhPage: 'country' }, '', '#country');
-    setCountryCode(code);
-    setPage('country');
-    setCountryLoading(true);
-    setCountryError('');
-    setCountryShelves({});
-    window.scrollTo({ top: 0, behavior: 'auto' });
-
-    try {
-      const [movies, action, horror, series] = await Promise.all([
-        tmdbFetch<TmdbListResponse>('/discover/movie', {
-          region: code,
-          sort_by: 'popularity.desc',
-        }),
-        tmdbFetch<TmdbListResponse>('/discover/movie', {
-          region: code,
-          with_genres: '28',
-          sort_by: 'popularity.desc',
-        }),
-        tmdbFetch<TmdbListResponse>('/discover/movie', {
-          region: code,
-          with_genres: '27',
-          sort_by: 'popularity.desc',
-        }),
-        tmdbFetch<TmdbListResponse>('/discover/tv', {
-          with_origin_country: code,
-          sort_by: 'popularity.desc',
-        }),
-      ]);
-
-      const clean = (res: TmdbListResponse, type: 'movie' | 'tv') =>
-        dedupeMediaItems(
-          (res.results || [])
-            .filter((x) => x.poster_path || x.poster_url)
-            .map((x) => ({ ...x, media_type: type })),
-        );
-
-      const name = COUNTRY_OPTIONS.find((x) => x[0] === code)?.[1] || code;
-      setCountryShelves({
-        [`${name} Popular Movies`]: clean(movies, 'movie'),
-        [`${name} Action`]: clean(action, 'movie'),
-        [`${name} Horror`]: clean(horror, 'movie'),
-        [`${name} TV Series`]: clean(series, 'tv'),
-      });
-    } catch (err) {
-      setCountryError(
-        err instanceof Error ? err.message : 'Unable to load country collection.',
-      );
-    } finally {
-      setCountryLoading(false);
-    }
-  }, [contentMode]);
-
   const handleSubmitSearch = useCallback(
     async (e?: React.FormEvent, explicitValue?: string) => {
       e?.preventDefault();
@@ -1154,12 +1095,10 @@ export default function App() {
           activeCategory={activeCategory}
           contentMode={contentMode}
           onContentModeChange={changeContentMode}
-          countryCode={countryCode}
           drawerOpen={drawerOpen}
           setDrawerOpen={setDrawerOpen}
           onNavigate={navigateTo}
           onSelectCategory={selectCategory}
-          onSelectCountry={selectCountry}
         />
       )}
 
@@ -1268,86 +1207,6 @@ export default function App() {
             onToggleWatchlist={toggleWatchlist}
             onViewAll={openViewAll}
             onBack={() => window.history.back()}
-          />
-        )}
-
-        {page === 'country' && (
-          <CatalogPage
-            mode="country"
-            title={COUNTRY_OPTIONS.find((c) => c[0] === countryCode)?.[1] || countryCode}
-            subtitle="Regional cinema, genres, and television series."
-            shelves={Object.fromEntries(Object.entries(countryShelves).map(([name, items]) => [name, filterAdultItems(items)]))}
-            loading={countryLoading}
-            error={countryError}
-            onSelectItem={openDetails}
-            onWatchItem={watchDirectFromItem}
-            onTrailerItem={openHeroTrailer}
-            isSaved={isSaved}
-            onToggleWatchlist={toggleWatchlist}
-            onViewAll={openViewAll}
-            onBack={() => window.history.back()}
-          />
-        )}
-
-        {page === 'ranking' && (
-          <CatalogPage
-            mode="ranking"
-            title={allCollection.title || 'Collection'}
-            subtitle={`${allCollection.items.length} titles ranked`}
-            shelves={{}}
-            flatItems={allCollection.title.includes('Adult · 18+') ? (contentMode === 'private' ? allCollection.items.filter((item) => isAdultContent(item)) : []) : filterAdultItems(allCollection.items)}
-            loading={allCollection.loading}
-            error={allCollection.error}
-            canLoadMore={allCollection.page < allCollection.totalPages}
-            onLoadMore={loadMoreRanking}
-            onSelectItem={openDetails}
-            onWatchItem={watchDirectFromItem}
-            onTrailerItem={openHeroTrailer}
-            isSaved={isSaved}
-            onToggleWatchlist={toggleWatchlist}
-            onBack={() => window.history.back()}
-          />
-        )}
-
-        {page === 'list' && (
-          <CatalogPage
-            mode="list"
-            title="My List"
-            subtitle="Your saved movies and TV series."
-            shelves={{}}
-            flatItems={filterAdultItems(watchlist)}
-            loading={false}
-            error=""
-            onSelectItem={openDetails}
-            onWatchItem={watchDirectFromItem}
-            onTrailerItem={openHeroTrailer}
-            isSaved={isSaved}
-            onToggleWatchlist={toggleWatchlist}
-            onClearList={() => {
-              setWatchlist([]);
-              localStorage.setItem('zxh-watchlist', '[]');
-            }}
-          />
-        )}
-
-        {page === 'history' && (
-          <CatalogPage
-            mode="history"
-            title="Watch History"
-            subtitle="Titles you recently explored or streamed."
-            shelves={{}}
-            flatItems={filterAdultItems(history)}
-            loading={false}
-            error=""
-            onSelectItem={openDetails}
-            onWatchItem={watchDirectFromItem}
-            onTrailerItem={openHeroTrailer}
-            isSaved={isSaved}
-            onToggleWatchlist={toggleWatchlist}
-            onClearList={() => {
-              setHistory([]);
-              localStorage.setItem('zxh-history', '[]');
-            }}
           />
         )}
 
