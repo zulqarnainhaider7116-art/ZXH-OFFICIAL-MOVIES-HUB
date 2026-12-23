@@ -214,6 +214,12 @@ export function buildServerList(imdbId = ''): StreamServer[] {
       movie: (id) => `https://vidbolt.pro/movie/${id}`,
       tv: (id, s, e) => `https://vidbolt.pro/tv/${id}/${s}/${e}`,
     },
+    {
+      id: '13',
+      name: 'SERVER 13',
+      movie: (id) => `https://vidly.pro/movie/${id}`,
+      tv: (id, s, e) => `https://vidly.pro/tv/${id}/${s}/${e}`,
+    },
   ];
 }
 
