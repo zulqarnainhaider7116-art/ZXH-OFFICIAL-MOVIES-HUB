@@ -169,7 +169,7 @@ export function buildServerList(imdbId = ''): StreamServer[] {
       name: 'SERVER 6',
       movie: (id) => `https://anyplay.stream/embed/movie/68ca4cf7203ee8afe6ee44cf/${id}`,
       tv: (id, s, e) =>
-        `https://anyplay.stream/embed/movie/68ca4cf7203ee8afe6ee44cf/${id}/${s}/${e}`,
+        `https://anyplay.stream/embed/tv/68ca4cf7203ee8afe6ee44cf/${id}/${s}/${e}`,
     },
     {
       id: '7',
