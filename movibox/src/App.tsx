@@ -399,7 +399,7 @@ export default function App() {
       const clean = (res: TmdbListResponse, fallbackType: 'movie' | 'tv' = 'movie') =>
         dedupeMediaItems(
           (res.results || [])
-            .filter((x) => x.poster_path || x.poster_url)
+            .filter((x) => (x.poster_path || x.poster_url) && (adultCollection ? x.adult === true : contentMode === 'private' || x.adult !== true))
             .map((x) => ({ ...x, media_type: mediaTypeFor(x, fallbackType) })),
         );
 
@@ -631,12 +631,17 @@ export default function App() {
         'Hindi Movies': ['/discover/movie', { with_original_language: 'hi', region: 'IN' }],
         'Korean Series': ['/discover/tv', { with_original_language: 'ko' }],
         'Turkish Series': ['/discover/tv', { with_original_language: 'tr' }],
+        'Trending in Adult · 18+': ['/discover/movie', { include_adult: 'true', sort_by: 'popularity.desc' }],
+        'Popular Adult · 18+': ['/discover/movie', { include_adult: 'true', sort_by: 'vote_count.desc' }],
+        'Top Rated Adult · 18+': ['/discover/movie', { include_adult: 'true', sort_by: 'vote_average.desc', 'vote_count.gte': '40' }],
       };
 
       const cfg = configMap[title] || ['/trending/all/week', {}];
+      const adultCollection = title.includes('Adult · 18+');
+      const visibleSeedItems = adultCollection ? seedItems.filter((item) => item.adult === true) : filterAdultItems(seedItems);
       setAllCollection({
         title,
-        items: seedItems,
+        items: visibleSeedItems,
         loading: true,
         error: '',
         page: 1,
@@ -666,7 +671,7 @@ export default function App() {
         );
         setAllCollection((cur) => ({
           ...cur,
-          items: combined.length ? combined : seedItems,
+          items: combined.length ? combined : visibleSeedItems,
           loading: false,
           page: Math.min(3, totalPages),
           totalPages,
@@ -679,7 +684,7 @@ export default function App() {
         }));
       }
     },
-    [],
+    [contentMode, filterAdultItems],
   );
 
   const loadMoreRanking = useCallback(async () => {
@@ -691,8 +696,9 @@ export default function App() {
         ...allCollection.params,
         page: String(nextPage),
       });
+      const adultCollection = allCollection.title.includes('Adult · 18+');
       const more = (data.results || [])
-        .filter((x) => x.poster_path || x.poster_url)
+        .filter((x) => (x.poster_path || x.poster_url) && (adultCollection ? x.adult === true : contentMode === 'private' || x.adult !== true))
         .map((x) => ({
           ...x,
           media_type: mediaTypeFor(
@@ -709,7 +715,7 @@ export default function App() {
     } catch {
       setAllCollection((cur) => ({ ...cur, loading: false }));
     }
-  }, [allCollection]);
+  }, [allCollection, contentMode]);
 
   const selectCategory = useCallback(
     async (key: string, label: string) => {
