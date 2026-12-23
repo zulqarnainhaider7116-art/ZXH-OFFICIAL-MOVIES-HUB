@@ -39,6 +39,7 @@ export interface EpisodeSummary {
 export interface MediaItem {
   id: number;
   media_type?: MediaType;
+  adult?: boolean;
   title?: string;
   name?: string;
   original_title?: string;
