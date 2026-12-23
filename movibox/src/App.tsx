@@ -503,7 +503,14 @@ export default function App() {
         const data = await tmdbFetch<MediaItem>(`/${type}/${item.id}`, {
           append_to_response: 'credits,videos,recommendations',
         });
-        const enriched: MediaItem = { ...data, media_type: type };
+        const enriched: MediaItem = {
+          ...data,
+          media_type: type,
+          recommendations: data.recommendations ? {
+            ...data.recommendations,
+            results: filterAdultItems(data.recommendations.results || []),
+          } : data.recommendations,
+        };
         if (contentMode === 'family' && enriched.adult === true) return;
         addHistory(enriched);
         setSelectedDetail(enriched);
@@ -512,7 +519,7 @@ export default function App() {
         setSelectedDetail({ ...item, media_type: type });
       }
     },
-    [addHistory, contentMode],
+    [addHistory, contentMode, filterAdultItems],
   );
 
   const openPlayer = useCallback(
@@ -1406,6 +1413,7 @@ export default function App() {
         {page === 'player' && playerEntry && (
           <PlayerPage
             entry={playerEntry}
+            allowAdultContent={contentMode === 'private'}
             onBack={() => {
               if (window.history.state?.zxhPage === 'player') window.history.back();
               else navigateTo(playerBackPage || 'home');
