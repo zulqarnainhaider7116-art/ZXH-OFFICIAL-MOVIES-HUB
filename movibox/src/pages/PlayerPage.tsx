@@ -170,6 +170,10 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
   );
   const [selectedSeason, setSelectedSeason] = useState(Number(entry.season || 1));
   const [selectedEpisode, setSelectedEpisode] = useState(Number(entry.episode || 1));
+  const [vidlyAnimeId, setVidlyAnimeId] = useState<number | null>(null);
+  const [vidlyAnimeAudio, setVidlyAnimeAudio] = useState<'sub' | 'dub'>('sub');
+  const [vidlyAnimeLoading, setVidlyAnimeLoading] = useState(false);
+  const [vidlyAnimeError, setVidlyAnimeError] = useState('');
   const [seasonEpisodes, setSeasonEpisodes] = useState<EpisodeSummary[]>([]);
   const [seasonEpisodesLoading, setSeasonEpisodesLoading] = useState(false);
   const [seasonEpisodesError, setSeasonEpisodesError] = useState('');
@@ -215,6 +219,8 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
   const nativeVideoRef = useRef<HTMLVideoElement>(null);
 
   const playerTitle = entry.title || titleOf(detail) || 'Now Playing';
+  const isLikelyAnime = entry.mediaType === 'tv' && detail.original_language === 'ja' &&
+    (detail.genres?.some((genre) => genre.id === 16 || /animation/i.test(genre.name)) || /animation/i.test(entry.genre || ''));
   const playerYear = (detail.release_date || detail.first_air_date || entry.year || '').slice(
     0,
     4,
@@ -227,6 +233,46 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
   const playerCast = detail.credits?.cast || [];
   const activeServer =
     entry.source === 'direct-servers' ? entry.servers?.[activeServerIndex] : null;
+
+  // Resolve Japanese animated series to an AniList ID for VIDLY's dedicated anime endpoint.
+  useEffect(() => {
+    if (activeServer?.id !== '13' || !isLikelyAnime) {
+      setVidlyAnimeId(null);
+      setVidlyAnimeError('');
+      setVidlyAnimeLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setVidlyAnimeLoading(true);
+    setVidlyAnimeError('');
+    setVidlyAnimeId(null);
+    fetch('https://graphql.anilist.co', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        query: 'query ($search: String!) { Media(search: $search, type: ANIME) { id title { romaji english native } } }',
+        variables: { search: playerTitle },
+      }),
+    })
+      .then(async (response) => {
+        const payload = await response.json().catch(() => null);
+        if (!response.ok || !payload?.data?.Media?.id) {
+          throw new Error('Could not match this anime on AniList.');
+        }
+        return payload.data.Media as { id: number; title?: { romaji?: string; english?: string; native?: string } };
+      })
+      .then((media) => {
+        if (cancelled) return;
+        setVidlyAnimeId(Number(media.id));
+      })
+      .catch((error) => {
+        if (!cancelled) setVidlyAnimeError(error instanceof Error ? error.message : 'AniList lookup failed.');
+      })
+      .finally(() => {
+        if (!cancelled) setVidlyAnimeLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [activeServer?.id, isLikelyAnime, playerTitle]);
 
   // Load TV Season Episodes
   useEffect(() => {
@@ -374,7 +420,11 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
   ]);
 
   const directEmbedUrl = activeServer
-    ? activeServer.dynamic
+    ? activeServer.id === '13' && isLikelyAnime
+      ? vidlyAnimeId
+        ? `https://vidly.pro/anime/${vidlyAnimeId}/${selectedEpisode}/${vidlyAnimeAudio}?theme=aurora&color=ffffff`
+        : ''
+      : activeServer.dynamic
       ? server7SelectedUrl
       : entry.mediaType === 'tv'
         ? activeServer.tv(entry.tmdbId || '', selectedSeason, selectedEpisode)
@@ -687,6 +737,17 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
               Select a resolved stream source below.
             </div>
           )
+        ) : activeServer?.id === '13' && isLikelyAnime && vidlyAnimeLoading ? (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-zinc-950 p-6 text-center">
+            <Loader2 size={28} className="animate-spin text-white" />
+            <p className="text-sm text-zinc-200">Finding anime on AniList for VIDLY…</p>
+          </div>
+        ) : activeServer?.id === '13' && isLikelyAnime && vidlyAnimeError ? (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-zinc-950 p-6 text-center">
+            <AlertCircle size={28} className="text-amber-400" />
+            <p className="max-w-md text-sm text-zinc-200">{vidlyAnimeError}</p>
+            <p className="text-xs text-zinc-400">Try another server or check the anime title in the catalog.</p>
+          </div>
         ) : directEmbedUrl ? (
           <>
             {embedLoading && (
@@ -806,6 +867,29 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
               </button>
             ))}
           </div>
+
+          {activeServer?.id === '13' && isLikelyAnime && (
+            <div className="border-t border-white/[0.07] pt-3">
+              <p className="mb-2 text-xs font-semibold text-zinc-300">VIDLY Anime Audio</p>
+              <div className="flex flex-wrap gap-2">
+                {(['sub', 'dub'] as const).map((audio) => (
+                  <button
+                    key={audio}
+                    type="button"
+                    onClick={() => setVidlyAnimeAudio(audio)}
+                    className={`rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
+                      vidlyAnimeAudio === audio
+                        ? 'border-amber-300/70 bg-amber-300 text-slate-950'
+                        : 'border-white/10 bg-white/[0.06] text-zinc-300 hover:bg-white/15'
+                    }`}
+                  >
+                    {audio === 'sub' ? 'Subtitles (SUB)' : 'English Dub (DUB)'}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-[11px] text-zinc-500">AniList ID is matched automatically; episode selection uses the current episode number.</p>
+            </div>
+          )}
 
           {activeServer?.id === '7' && server7Data?.streams && server7Data.streams.length > 0 && (
             <div className="border-t border-white/[0.07] pt-3">
