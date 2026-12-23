@@ -289,8 +289,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                   })}
                 </div>
               </div>
-
-              </div>
             </div>
 
             <div className="border-t border-white/[0.08] px-5 py-4 text-xs text-zinc-400">
