@@ -504,6 +504,7 @@ export default function App() {
           append_to_response: 'credits,videos,recommendations',
         });
         const enriched: MediaItem = { ...data, media_type: type };
+        if (contentMode === 'family' && enriched.adult === true) return;
         addHistory(enriched);
         setSelectedDetail(enriched);
       } catch {
@@ -580,6 +581,7 @@ export default function App() {
       const detail = await tmdbFetch<MediaItem>(`/${type}/${item.id}`, {
         append_to_response: 'videos',
       });
+      if (contentMode === 'family' && detail.adult === true) return;
       const video =
         detail.videos?.results?.find(
           (v) => v.site === 'YouTube' && v.type === 'Trailer' && v.key,
@@ -607,7 +609,7 @@ export default function App() {
     } catch {
       setActionError('Could not load trailer.');
     }
-  }, []);
+  }, [contentMode]);
 
   const openViewAll = useCallback(
     async (title: string, seedItems: MediaItem[]) => {
