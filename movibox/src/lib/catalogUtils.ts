@@ -200,6 +200,12 @@ export function buildServerList(imdbId = ''): StreamServer[] {
           : `https://autoembed.co/tv/tmdb/${id}-${s}-${e}`,
     },
     {
+      id: '12',
+      name: 'SERVER 12',
+      movie: (id) => `https://vidbolt.pro/movie/${id}`,
+      tv: (id, s, e) => `https://vidbolt.pro/tv/${id}/${s}/${e}`,
+    },
+    {
       id: '11',
       name: 'SERVER 11',
       movie: (id) => (imdbId ? `https://www.2embed.cc/embed/${imdbId}` : `https://www.2embed.cc/embed/${id}`),
