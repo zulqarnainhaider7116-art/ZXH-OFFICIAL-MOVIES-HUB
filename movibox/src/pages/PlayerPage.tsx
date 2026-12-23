@@ -150,12 +150,14 @@ interface PlayerPageProps {
   entry: PlayerEntry;
   onBack: () => void;
   onSelectMedia: (item: MediaItem) => void;
+  allowAdultContent: boolean;
 }
 
 export const PlayerPage: React.FC<PlayerPageProps> = ({
   entry,
   onBack,
   onSelectMedia,
+  allowAdultContent,
 }) => {
   if (entry.kind === 'shortdrama') {
     return <ShortDramaPlayer entry={entry} onBack={onBack} />;
@@ -272,7 +274,7 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
             `/${type}/${id}/recommendations`,
           );
           const list = dedupeMediaItems(
-            (data.results || []).filter((x) => x.poster_path || x.poster_url),
+            (data.results || []).filter((x) => (x.poster_path || x.poster_url) && (allowAdultContent || x.adult !== true)),
           ).slice(0, 12);
           if (!cancelled && list.length > 0) {
             setRecommendations(list);
@@ -284,7 +286,7 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
         if (!cancelled) {
           setRecommendations(
             dedupeMediaItems(
-              (fallback.results || []).filter((x) => x.poster_path || x.poster_url),
+              (fallback.results || []).filter((x) => (x.poster_path || x.poster_url) && (allowAdultContent || x.adult !== true)),
             ).slice(0, 12),
           );
         }
@@ -298,7 +300,7 @@ export const PlayerPage: React.FC<PlayerPageProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [entry.tmdbId, detail.id, entry.mediaType, entry.kind]);
+  }, [entry.tmdbId, detail.id, entry.mediaType, entry.kind, allowAdultContent]);
 
   // Load SERVER 7 (/api/davidcyril/watch)
   useEffect(() => {
