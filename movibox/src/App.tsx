@@ -12,6 +12,7 @@ import {
   buildServerList,
   dedupeMediaItems,
   imgUrl,
+  isAdultContent,
   mediaTypeFor,
   parseSearchIntent,
   titleOf,
@@ -132,7 +133,7 @@ export default function App() {
   const [categoryError, setCategoryError] = useState('');
 
   const filterAdultItems = useCallback((items: MediaItem[]) =>
-    contentMode === 'family' ? items.filter((item) => item.adult !== true) : items,
+    contentMode === 'family' ? items.filter((item) => !isAdultContent(item)) : items,
   [contentMode]);
   const visibleShelves = useMemo(() => Object.fromEntries(
     Object.entries(shelves).map(([name, items]) => [name, filterAdultItems(items)]),
@@ -142,7 +143,7 @@ export default function App() {
     if (nextMode === 'family') {
       setSelectedDetail(null);
       setTrailerModal(null);
-      setCategoryShelves((current) => Object.fromEntries(Object.entries(current).map(([name, items]) => [name, items.filter((item) => item.adult !== true)])));
+      setCategoryShelves((current) => Object.fromEntries(Object.entries(current).map(([name, items]) => [name, items.filter((item) => !isAdultContent(item))])));
       if (playerEntry?.detail?.adult === true) {
         setPlayerEntry(null);
         setPage('home');
@@ -496,7 +497,7 @@ export default function App() {
 
   const openDetails = useCallback(
     async (item: MediaItem) => {
-      if (contentMode === 'family' && item.adult === true) return;
+      if (contentMode === 'family' && isAdultContent(item)) return;
       setActionError('');
       const type = mediaTypeFor(item);
       try {
@@ -511,7 +512,7 @@ export default function App() {
             results: filterAdultItems(data.recommendations.results || []),
           } : data.recommendations,
         };
-        if (contentMode === 'family' && enriched.adult === true) return;
+        if (contentMode === 'family' && isAdultContent(enriched)) return;
         addHistory(enriched);
         setSelectedDetail(enriched);
       } catch {
@@ -524,7 +525,7 @@ export default function App() {
 
   const openPlayer = useCallback(
     (entry: PlayerEntry) => {
-      if (contentMode === 'family' && entry.detail?.adult === true) return;
+      if (contentMode === 'family' && isAdultContent(entry.detail)) return;
       setPlayerBackPage((cur) => (page === 'player' ? cur : page));
       window.history.pushState({ zxhPage: 'player' }, '', '#player');
       setPlayerEntry(entry);
@@ -668,7 +669,7 @@ export default function App() {
         const combined = dedupeMediaItems(
           pages
             .flatMap((p) => p.results || [])
-            .filter((x) => (x.poster_path || x.poster_url) && (adultCollection ? x.adult === true : contentMode === 'private' || x.adult !== true))
+            .filter((x) => (x.poster_path || x.poster_url) && (adultCollection ? isAdultContent(x) : contentMode === 'private' || !isAdultContent(x)))
             .map((x) => ({
               ...x,
               media_type: mediaTypeFor(x, cfg[0].includes('/tv') ? 'tv' : 'movie'),
@@ -1425,7 +1426,7 @@ export default function App() {
 
       {page !== 'player' && <Footer onNavigate={navigateTo} />}
 
-      {selectedDetail && (contentMode === 'private' || selectedDetail.adult !== true) && (
+      {selectedDetail && (contentMode === 'private' || !isAdultContent(selectedDetail)) && (
         <DetailsModal
           item={selectedDetail}
           onClose={() => setSelectedDetail(null)}
